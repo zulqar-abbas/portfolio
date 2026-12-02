@@ -192,7 +192,6 @@ for (const width of PORTRAIT_WIDTHS) {
       const img = document.querySelector(".portrait .person img")?.getBoundingClientRect();
       const panel = document.querySelector(".portrait .panel")?.getBoundingClientRect();
       return {
-        portrait: rect(".portrait .person img")[0] ?? null,
         figure: rect(".portrait")[0] ?? null,
         others: [...rect(".hero h1"), ...rect(".hero .lede"), ...rect(".hero .acts .btn"), ...rect(".hero .where"), ...rect(".nums")],
         imgTop: img?.top ?? NaN,
@@ -208,3 +207,14 @@ for (const width of PORTRAIT_WIDTHS) {
     expect(boxes.imgTop, "portrait image top vs panel top").toBeLessThan(boxes.panelTop);
   });
 }
+
+// Catches: the phone portrait growing back into the LCP element (a wide image outweighs the h1 and Lighthouse's mobile
+// LCP jumps from ~1.2 s to ~3.9 s).
+test("hero portrait stays small on a phone (390px)", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto("/");
+  const box = await page.locator(".portrait .person img").boundingBox();
+  if (!box) throw new Error("portrait image not rendered");
+  expect(box.width, "portrait image width at 390").toBeLessThanOrEqual(240);
+});

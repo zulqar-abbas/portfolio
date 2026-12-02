@@ -13,15 +13,22 @@ function splitAround(text: string, emphasis: string): [string, string, string] {
   return [text.slice(0, at), emphasis, text.slice(at + emphasis.length)];
 }
 
+/** Portrait files: a 480px one for phones (shown ~220 CSS px wide) and the 1000px one for desktop. `sizes` mirrors hero.css. */
+const PORTRAIT_WEBP_SRCSET = "/images/portrait-480.webp 480w, /images/portrait.webp 1000w";
+const PORTRAIT_PNG_SRCSET = "/images/portrait-480.png 480w, /images/portrait.png 1000w";
+const PORTRAIT_SIZES = "(max-width: 820px) 220px, 520px";
+
 /**
  * Home hero and numbers row (R2 prototype `.hero` + `.nums`). One 12-column grid holds the `<h1>`
  * (`site.headline`, emphasis in `<em>`), the lede (`site.intro` with `site.introEmphasis` in `<b>`), and one
  * actions row: the solid "Get in touch" pill (jumps to the footer, `#contact`), the outlined Résumé link and
  * the dot line `site.now`. Below it, three numbers between two hairlines (`site.numbers`: big accent value,
  * label, muted sub-line) as a `<ul role="list">` (WebKit drops list semantics under `list-style: none`) named by
- * `labels.home.numbersAria`. Stacks under 820px. The text block (`.htext`, cols 1-7)
- * sits beside the black-and-white portrait (`PortraitParallax` figure, cols 8-12: petrol `.panel` + masked `.person`
- * cutout from `/images/portrait.{webp,png}`, alt `site.name`). Server component (the figure is a client island); `data-section="hero"` is what the section-order e2e reads. Styles in `hero.css`.
+ * `labels.home.numbersAria`. Stacks under 820px. The text block (`.htext`, cols 1-7) sits beside the
+ * black-and-white portrait (`PortraitParallax` figure, cols 8-12: decorative petrol `.panel` (aria-hidden) + masked
+ * `.person` cutout, alt `site.name`). Under 820px the portrait is ~220px wide so the h1 stays the Lighthouse LCP
+ * element; phones get `portrait-480.{webp,png}` via `srcset`/`sizes`. Server component (the figure is a client
+ * island); `data-section="hero"` is what the section-order e2e reads. Styles in `hero.css`.
  * Consumer: `app/page.tsx`.
  */
 export function Hero() {
@@ -31,33 +38,41 @@ export function Hero() {
     <section className="wrap hero" data-section="hero">
       <div className="grid12">
         <div className="htext">
-        <h1>
-          {hBefore}
-          <em>{hEm}</em>
-          {hAfter}
-        </h1>
-        <p className="lede">
-          {iBefore}
-          <b>{iEm}</b>
-          {iAfter}
-        </p>
-        <div className="acts">
-          <Button href={`#${anchors.contact}`}>{site.labels.cta.email}</Button>
-          <Button href={site.resumeHref} variant="secondary">
-            {site.labels.cta.resume}
-          </Button>
-          <span className="where">
-            <i aria-hidden="true" />
-            {site.now}
-          </span>
-        </div>
+          <h1>
+            {hBefore}
+            <em>{hEm}</em>
+            {hAfter}
+          </h1>
+          <p className="lede">
+            {iBefore}
+            <b>{iEm}</b>
+            {iAfter}
+          </p>
+          <div className="acts">
+            <Button href={`#${anchors.contact}`}>{site.labels.cta.email}</Button>
+            <Button href={site.resumeHref} variant="secondary">
+              {site.labels.cta.resume}
+            </Button>
+            <span className="where">
+              <i aria-hidden="true" />
+              {site.now}
+            </span>
+          </div>
         </div>
         <PortraitParallax>
-          <div className="panel" data-d="5" />
+          <div className="panel" data-d="5" aria-hidden="true" />
           <div className="person" data-d="12">
             <picture>
-              <source srcSet="/images/portrait.webp" type="image/webp" />
-              <img src="/images/portrait.png" alt={site.name} width={1000} height={1000} decoding="async" />
+              <source srcSet={PORTRAIT_WEBP_SRCSET} sizes={PORTRAIT_SIZES} type="image/webp" />
+              <img
+                src="/images/portrait.png"
+                srcSet={PORTRAIT_PNG_SRCSET}
+                sizes={PORTRAIT_SIZES}
+                alt={site.name}
+                width={1000}
+                height={1000}
+                decoding="async"
+              />
             </picture>
           </div>
         </PortraitParallax>
