@@ -375,10 +375,7 @@ const raw: unknown = {
     "engine-anim": {},
     "ads-anim": {},
     "jebmap-anim": {},
-    "studio-anim": {
-      label: "Illustration",
-      lines: ["[Placeholder: pending workshop]"],
-    },
+    "studio-anim": {},
   },
   meta: {
     title: "Zulqarnain Abbas · Senior AI Engineer & Tech Lead",

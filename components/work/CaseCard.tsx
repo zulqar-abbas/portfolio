@@ -14,7 +14,7 @@ export function CaseCard({ study }: { study: CaseStudy }) {
   return (
     <article className="wk-case" id={study.slug}>
       <div className="wk-vis">
-        <CaseVisual slot={study.visual} site={site} />
+        <CaseVisual slot={study.visual} />
       </div>
       <div className="wk-txt">
         <span className="wk-kick">{study.kicker}</span>

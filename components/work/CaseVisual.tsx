@@ -1,19 +1,17 @@
 import type { CaseStudy } from "@/lib/content/caseStudies";
-import type { Site } from "@/lib/site/schema";
 import { AdsReplay } from "./anim/AdsReplay";
 import { EngineReplay } from "./anim/EngineReplay";
 import { JebmapReplay } from "./anim/JebmapReplay";
-import { StudioPlaceholder } from "./visuals/StudioPlaceholder";
+import { StudioReplay } from "./anim/StudioReplay";
 
 /**
- * Maps a case study's `visual` slot to its visual: the replay animation where one exists
- * (`engine-anim`, `ads-anim` and `jebmap-anim` render the client components `EngineReplay`, `AdsReplay`
- * and `JebmapReplay`, copy in `lib/site/animations.ts`), else a
- * static fallback (words from `site.visuals`). The `switch` is exhaustive with a `never` check: adding a
+ * Maps a case study's `visual` slot to its replay animation (`engine-anim`, `ads-anim`, `jebmap-anim`
+ * and `studio-anim` render the client components `EngineReplay`, `AdsReplay`, `JebmapReplay` and
+ * `StudioReplay`; copy in `lib/site/animations.ts`). The `switch` is exhaustive with a `never` check: adding a
  * slot to `caseVisuals` without a visual here fails type-check. Server component.
  * Consumers: `CaseCard` (home cards) and `app/work/[slug]/page.tsx` (case study hero visual).
  */
-export function CaseVisual({ slot, site }: { slot: CaseStudy["visual"]; site: Site }) {
+export function CaseVisual({ slot }: { slot: CaseStudy["visual"] }) {
   switch (slot) {
     case "engine-anim":
       return <EngineReplay />;
@@ -22,7 +20,7 @@ export function CaseVisual({ slot, site }: { slot: CaseStudy["visual"]; site: Si
     case "jebmap-anim":
       return <JebmapReplay />;
     case "studio-anim":
-      return <StudioPlaceholder {...site.visuals["studio-anim"]} />;
+      return <StudioReplay />;
     default: {
       const unhandled: never = slot;
       throw new Error(`No fallback visual for slot ${String(unhandled)}`);

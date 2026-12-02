@@ -7,7 +7,7 @@
  * them without approval. `ariaLabel` is the accessible description of the whole stage (the stage is
  * `role="img"`; everything inside is decorative to assistive tech). Copy rules apply: no em dashes.
  *
- * Consumers: `EngineReplay`, `AdsReplay`, `JebmapReplay`, and later `StudioReplay` (A4).
+ * Consumers: `EngineReplay`, `AdsReplay`, `JebmapReplay`, `StudioReplay`.
  */
 
 /**
@@ -145,3 +145,49 @@ export const jebmapReplay = {
 
 /** Type of `jebmapReplay`. */
 export type JebmapCopy = typeof jebmapReplay;
+
+/**
+ * Studio replay (prototype `studio.html`): in the same WOW Webinar window, a request typed to Studio
+ * becomes a checked, structured change; only the touched parts of the live registration page update
+ * (the host line is the person's own edit and is kept); publishing asks first. `toast` ("Published")
+ * is the final-state text. The page, request and replies are made-up sample content. `ariaLabel` is
+ * new wording (not in the prototype) and needs owner approval.
+ */
+export const studioReplay = {
+  ariaLabel:
+    "Product replay with sample content: a request typed to Studio changes the headline and adds a benefit on a live webinar registration page while the host line stays as written, then the page is published after Studio asks first.",
+  brand: { mark: "WOW", name: "Webinar · Studio" },
+  state: { draft: "DRAFT", live: "LIVE" },
+  page: {
+    logo: "yourcompany",
+    register: "Register",
+    badge: "FREE LIVE WEBINAR",
+    headline: { before: "Grow without the guesswork", after: "Plan your next quarter in one hour" },
+    sub: "A 45-minute session on planning your next quarter with your own numbers.",
+    benefits: ["Read your numbers in ten minutes a week", "Spot the next bottleneck early", "Build a plan your team follows"],
+    addedBenefit: "Walk away with a one-page plan",
+    host: { name: "Your host", role: "Head of Growth, written by you" },
+    kept: "YOUR EDIT · KEPT",
+    formButton: "Save my seat",
+    toast: "Published",
+  },
+  chat: {
+    heading: "Studio",
+    placeholder: "Ask Studio to change anything…",
+    request: "Make the headline punchier and add a benefit about leaving with a plan.",
+    proposal: {
+      heading: "PROPOSED CHANGES",
+      changes: [
+        { label: "Headline", value: "\"Plan your next quarter in one hour\"" },
+        { label: "Benefits", value: "Add 1: \"Walk away with a one-page plan\"" },
+      ],
+      checks: ["✓ Allowed here", "✓ Your edits kept"],
+    },
+    done: "Done. New headline and a fourth benefit. Your host bio stayed exactly as you wrote it.",
+    publish: "Publish it",
+    confirm: { text: "Publish your page now? Registrations open right away.", yes: "Publish", no: "Not yet" },
+  },
+} as const;
+
+/** Type of `studioReplay`. */
+export type StudioCopy = typeof studioReplay;

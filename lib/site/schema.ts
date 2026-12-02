@@ -143,7 +143,7 @@ export const siteSchema = z
         "engine-anim": z.object({ caption: text.optional() }).strict(),
         "ads-anim": z.object({ caption: text.optional() }).strict(),
         "jebmap-anim": z.object({ caption: text.optional() }).strict(),
-        "studio-anim": z.object({ label: text, lines: z.array(text).min(1) }).strict(),
+        "studio-anim": z.object({ caption: text.optional() }).strict(),
       })
       .strict(),
     meta: z.object({ title: text, description: text }).strict(),

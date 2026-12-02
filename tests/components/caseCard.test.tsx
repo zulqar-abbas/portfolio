@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { CaseCard } from "@/components/work/CaseCard";
 import { loadCaseStudies, type CaseStudy } from "@/lib/content/caseStudies";
-import { adsReplay, engineReplay, jebmapReplay } from "@/lib/site/animations";
+import { adsReplay, engineReplay, jebmapReplay, studioReplay } from "@/lib/site/animations";
 import { site } from "@/lib/site/data";
 
 function study(overrides: Partial<CaseStudy>): CaseStudy {
@@ -51,10 +51,11 @@ describe("CaseCard", () => {
     expect(container.querySelector("#jebmap")).not.toBeNull();
   });
 
-  // Catches: an illustration passed off as real data (studio fallback loses its "Illustration" label).
-  it("studio fallback is labelled as an illustration", () => {
-    render(<CaseCard study={study({ visual: "studio-anim" })} />);
-    expect(screen.getByText(site.visuals["studio-anim"].label)).toBeInTheDocument();
+  // Catches: the studio replay reaching screen readers as moving fragments (or nothing) instead of one
+  // stable description from data.
+  it("studio card shows the replay as one labelled image", () => {
+    render(<CaseCard study={loaded("studio")} />);
+    expect(screen.getByRole("img", { name: studioReplay.ariaLabel })).toBeInTheDocument();
   });
 
   // Catches: the engine replay reaching screen readers as moving fragments (or nothing) instead of one

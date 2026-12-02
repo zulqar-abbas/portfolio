@@ -77,7 +77,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
       </header>
       <figure className="cs-fig">
         <div className="cs-fig-vis">
-          <CaseVisual slot={study.visual} site={site} />
+          <CaseVisual slot={study.visual} />
         </div>
         {caption ? <figcaption>{caption}</figcaption> : null}
       </figure>
