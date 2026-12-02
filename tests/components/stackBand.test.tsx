@@ -14,8 +14,8 @@ describe("Stack band (server HTML)", () => {
   // bolded), or the bold carried by CSS only so it vanishes for screen readers and text-only readers.
   it("wraps exactly the main items in <strong> and renders every item once, grouped under its heading", () => {
     const root = serverDom();
-    const groups = Array.from(root.querySelectorAll("section li")).length;
-    expect(groups).toBe(site.stack.reduce((n, g) => n + g.items.length, 0));
+    const itemCount = root.querySelectorAll("section li").length;
+    expect(itemCount).toBe(site.stack.reduce((n, g) => n + g.items.length, 0));
     const bold = Array.from(root.querySelectorAll("li strong")).map((el) => el.textContent);
     expect(bold).toEqual(site.stack.flatMap((g) => g.items.filter((i) => i.main).map((i) => i.name)));
     for (const group of site.stack) {

@@ -15,10 +15,10 @@ function flagStyle(r: GraphRowView): { insetInlineStart: string } | { insetInlin
  * Desktop career graph (mockup `.cg-wrap`): dashed year grid, one `<button aria-pressed>` row per
  * role with an outlined (build), filled (lead) or hatched (own) bar, an optional flag above the bar,
  * a filled lead segment from `leadAt`, and the label left or right of the bar. Rows carry
- * `data-role-id`. A flag on a late bar
- * (label on the left) with no lead segment is end-aligned to the bar so it can't run past the axis. Shown by
- * `career.css` only when the career container is ≥ 760px; `data-testid="career-graph"` is used by
- * unit tests and `tests/e2e/home.spec.ts`. Client component (selection); all text arrives in props.
+ * `data-role-id`. A flag on a late bar (label on the left) with no lead segment is end-aligned to the
+ * bar so it can't run past the axis. Shown by `career.css` only when the career container is ≥ 760px;
+ * `data-testid="career-graph"` is used by unit tests and `tests/e2e/home.spec.ts`. Client component
+ * (selection); all text arrives in props.
  */
 export function CareerGraph({ rows, ticks }: { rows: GraphRowView[]; ticks: AxisTick[] }) {
   const { selectedRoleId, selectRole } = useCareer();
