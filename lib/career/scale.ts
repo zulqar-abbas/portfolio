@@ -10,7 +10,7 @@ export interface Axis {
 export const AXIS_START = "2019-01" satisfies YearMonth;
 
 /**
- * The career graph's axis for a build month (R27): Jan 2019 (0%) to January of the year after
+ * The career axis for a build month (R27): Jan 2019 (0%) to January of the year after
  * `now` (100%), so an ongoing role ending at `now` always fits and the timeline stays to scale in
  * any build year. `now = "2026-12"` gives `{ start: "2019-01", end: "2027-01" }` (96 months).
  * Pure. Consumers: `lib/career/views.ts` (bars and year ticks) and tests.
@@ -63,12 +63,4 @@ export function barGeometry(
   };
   if (role.leadFrom === undefined) return geometry;
   return { ...geometry, leadAt: ((monthIndex(role.leadFrom) - startIdx) / spanMonths) * 100 };
-}
-
-/**
- * Which side of a bar its label goes on: `"left"` when the bar starts past 40% of the axis (so the
- * label doesn't run off the right edge), else `"right"`. Consumers: `lib/career/views.ts`.
- */
-export function labelSide(left: number): "left" | "right" {
-  return left > 40 ? "left" : "right";
 }

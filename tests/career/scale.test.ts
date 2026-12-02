@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AXIS_START, axisFor, barGeometry, labelSide, monthIndex, toPercent } from "@/lib/career/scale";
+import { AXIS_START, axisFor, barGeometry, monthIndex, toPercent } from "@/lib/career/scale";
 import type { Role } from "@/lib/site/schema";
 
 const dubizzle: Role = {
@@ -49,12 +49,5 @@ describe("career scale", () => {
     // start idx 24, end idx 47 -> 24 months wide; lead starts 12 months in -> 50%
     expect(g.width).toBeCloseTo((24 / 96) * 100, 2);
     expect(g.leadAt).toBeCloseTo(50, 2);
-  });
-
-  // Catches: labels placed on the wrong side, running off the right edge of the axis.
-  it("puts labels on the left of bars past 40% and on the right otherwise", () => {
-    expect(labelSide(44)).toBe("left");
-    expect(labelSide(30)).toBe("right");
-    expect(labelSide(40)).toBe("right");
   });
 });

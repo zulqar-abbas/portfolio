@@ -13,8 +13,8 @@ describe("currentYearMonth and the derived axis", () => {
     const views = buildCareerViews(site, now);
     const ongoing = site.roles.find((r) => r.end === "now");
     if (ongoing === undefined) throw new Error("fixture: site data has no ongoing role");
-    const bar = views.graph.find((r) => r.id === ongoing.id);
-    if (bar === undefined) throw new Error("ongoing role missing from the graph");
+    const bar = views.rows.find((r) => r.id === ongoing.id)?.bars.at(-1);
+    if (bar === undefined) throw new Error("ongoing role missing from the career rows");
     // Axis Jan 2019 to Jan 2028 is 108 months; the bar ends after Mar 2027 (month index 98, inclusive).
     expect(bar.left + bar.width).toBeCloseTo((99 / 108) * 100, 1);
     expect(bar.left + bar.width).toBeLessThanOrEqual(100);

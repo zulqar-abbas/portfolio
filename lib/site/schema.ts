@@ -15,10 +15,13 @@ export const yearMonthSchema = z
   .transform((v) => v as YearMonth); // regex guarantees the template-literal shape
 
 /**
- * One career role drawn as a bar on the career graph.
+ * One career role, drawn as an expandable row with a to-scale bar.
  * `end: "now"` means ongoing (the page resolves it via `currentYearMonth` in `lib/career/now.ts`). `kind` picks the
- * bar style (build, lead, own). `leadFrom` marks when leading started inside a build role.
- * `walkedInto` / `leftBehind` fill the detail panel. Consumers: `lib/career/` timeline, `components/career/`.
+ * bar style (build outlined, lead filled, own dashed). `leadFrom` marks when leading started inside a build role
+ * (the bar turns filled from there). `startPrecision: "year"` means only the start year is known: the bar is
+ * drawn from `start` (January) but the date line shows the year alone ("2019 – Aug 2020"), so no month is
+ * invented. `flag` is the small mono accent note after the company. `walkedInto` / `leftBehind` fill the
+ * open row. Consumers: `lib/career/` (scale and views), `components/career/`.
  */
 export const roleSchema = z
   .object({
@@ -29,6 +32,7 @@ export const roleSchema = z
     end: z.union([yearMonthSchema, z.literal("now")]),
     kind: z.enum(["build", "lead", "own"]),
     leadFrom: yearMonthSchema.optional(),
+    startPrecision: z.literal("year").optional(),
     flag: text.optional(),
     walkedInto: text,
     leftBehind: text,
@@ -79,8 +83,8 @@ export type WhatIDo = z.infer<typeof whatIDoSchema>;
 
 /**
  * Zod schema for all site facts and UI copy. `.strict()` everywhere so a misspelled key fails the
- * build. `headline.emphasis` must be a substring of `headline.text`. `career.defaultRoleId` (the role
- * the career detail card shows before any selection, and without JS) must be an existing role id. `testimonial` is optional and
+ * build. `headline.emphasis` must be a substring of `headline.text`. `career.defaultRoleId` (the career
+ * row that is open in the server HTML, so it reads without JS) must be an existing role id. `testimonial` is optional and
  * currently absent (nothing renders). `draft: true` would mark placeholder copy (the production build is
  * blocked while it is true, see `scripts/check-drafts.mjs`); it is `false` now that all copy is approved.
  * Consumers: `lib/site/data.ts` (parse at module load); every reader of `site` gets the parsed type.

@@ -137,6 +137,7 @@ const raw: unknown = {
       start: "2019-01",
       end: "2020-08",
       kind: "build",
+      startPrecision: "year",
       walkedInto: "My own clients, alongside my CS degree at FAST.",
       leftBehind:
         "Websites and web apps for small businesses, and the habit of owning a project from first call to launch.",
@@ -223,7 +224,7 @@ const raw: unknown = {
  * The validated site facts and UI copy: the single source for every visible word on the home page
  * and site chrome. Parsed through `siteSchema` at module load, so a malformed edit fails the build.
  * Treat as immutable. Consumers: `app/` (layout metadata, home page, case study pages, 404, manifest, OG
- * images) and `components/` (header, hero with numbers row, What I do, career graph, contract, case cards and
+ * images) and `components/` (header, hero with numbers row, What I do, career rows, contract, case cards and
  * case study labels, footer).
  */
 export const site: Site = siteSchema.parse(raw);

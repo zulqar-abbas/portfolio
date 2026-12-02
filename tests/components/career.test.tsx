@@ -1,53 +1,30 @@
 import { describe, expect, it } from "vitest";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { site } from "@/lib/site/data";
 import type { YearMonth } from "@/lib/site/schema";
-import { CareerProvider } from "@/components/career/CareerProvider";
 import { CareerSection } from "@/components/career/CareerSection";
 import { ContractSection } from "@/components/contract/ContractSection";
 
 const NOW: YearMonth = "2026-12";
 
-function roleById(id: string) {
-  const role = site.roles.find((r) => r.id === id);
-  if (role === undefined) throw new Error(`fixture role ${id} missing from site data`);
-  return role;
-}
-
-function renderCareer() {
-  return render(
-    <CareerProvider defaultRoleId={site.career.defaultRoleId}>
-      <CareerSection site={site} now={NOW} />
-    </CareerProvider>,
-  );
-}
-
-/** Role rows in a container, keyed by role id (rows carry `data-role-id`). */
-function rowsById(container: HTMLElement): Map<string, HTMLElement> {
-  const rows = Array.from(container.querySelectorAll<HTMLElement>("[data-role-id]"));
-  return new Map(rows.map((row) => [row.dataset.roleId ?? "", row]));
-}
-
-describe("career graph and contract", () => {
-  // Catches: an empty detail card on first load and without JS.
-  it("initial render shows WOW AI's walked-into and left-behind text", () => {
-    renderCareer();
-    const wow = roleById("wow");
-    expect(screen.getByText(wow.walkedInto)).toBeInTheDocument();
-    expect(screen.getByText(wow.leftBehind)).toBeInTheDocument();
-  });
-
-  // Catches: role selection not updating the card.
-  it("clicking the Autolabs bar shows Autolabs' left-behind text", () => {
-    renderCareer();
-    const autolabs = roleById("autolabs");
-    expect(screen.queryByText(autolabs.leftBehind)).not.toBeInTheDocument();
-    const row = rowsById(screen.getByTestId("career-graph")).get("autolabs");
-    if (row === undefined) throw new Error("Autolabs row missing from the graph");
-    fireEvent.click(row);
-    expect(screen.getByText(autolabs.leftBehind)).toBeInTheDocument();
-    expect(row).toHaveAttribute("aria-pressed", "true");
+describe("career rows and contract", () => {
+  // Catches: career content unreadable without JS (a role's text rendered only after a client interaction, or
+  // missing from the static HTML), or the wrong row open on load (the default role closed, or every row open).
+  it("server HTML has the default role's row open, the others closed, and every role's walked-into and left-behind text", () => {
+    const html = renderToStaticMarkup(<CareerSection site={site} now={NOW} />);
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    const rows = Array.from(doc.querySelectorAll<HTMLDetailsElement>("details[data-role-id]"));
+    expect(rows.map((r) => r.dataset.roleId).sort()).toEqual(site.roles.map((r) => r.id).sort());
+    const open = rows.filter((r) => r.hasAttribute("open")).map((r) => r.dataset.roleId);
+    expect(open).toEqual([site.career.defaultRoleId]);
+    for (const role of site.roles) {
+      const row = rows.find((r) => r.dataset.roleId === role.id);
+      expect(row?.querySelector("summary")?.textContent, `summary of ${role.id}`).toContain(role.company);
+      const body = Array.from(row?.children ?? []).filter((el) => el.tagName !== "SUMMARY").map((el) => el.textContent).join(" ");
+      expect(body, `walked into for ${role.id}`).toContain(role.walkedInto);
+      expect(body, `left behind for ${role.id}`).toContain(role.leftBehind);
+    }
   });
 
   // Catches: the contract unreadable without JS, or the wrong view first.

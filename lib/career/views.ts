@@ -1,45 +1,29 @@
 import type { Role, Site, YearMonth } from "@/lib/site/schema";
-import { type Axis, axisFor, barGeometry, labelSide, toPercent } from "./scale";
+import { type Axis, axisFor, barGeometry, toPercent } from "./scale";
 
-/** Bar position on the axis, in percent (rounded to 2 decimals). `leadAt` is % of the bar's own width. */
-export interface BarView {
+/**
+ * One drawn bar on a row's track, in percent of the axis (rounded to 2 decimals). `kind` picks the style:
+ * `lead` filled, `build` outlined, `own` dashed. A build role with `leadFrom` yields two segments.
+ */
+export interface BarSegment {
+  kind: Role["kind"];
   left: number;
   width: number;
-  leadAt?: number;
 }
 
-/** One row of the desktop career graph (`components/career/CareerGraph.tsx`). */
-export interface GraphRowView extends BarView {
+/** One expandable career row (`components/career/CareerRow.tsx`). */
+export interface CareerRowView {
   id: string;
   company: string;
   title: string;
-  kind: Role["kind"];
   flag?: string;
-  /** Label sits left of the bar when the bar starts late on the axis (see `labelSide`). */
-  side: "left" | "right";
-  /** Ongoing role: the bar gets the "continues" arrow. */
-  ongoing: boolean;
-}
-
-/** One row of the phone career list (`components/career/CareerList.tsx`). */
-export interface ListRowView extends BarView {
-  id: string;
-  company: string;
-  title: string;
-  kind: Role["kind"];
-  /** Year span such as `"2023–2025"`, `"2026–now"`, or `"2025"` when it starts and ends in one year. */
-  years: string;
-}
-
-/** Detail-card content for one role (`components/career/RoleDetail.tsx`). */
-export interface DetailView {
-  id: string;
-  company: string;
-  title: string;
-  /** Month span such as `"Feb 2026 – now"`. */
+  /** Date span such as `"Feb 2026 – now"`, or `"2019 – Aug 2020"` when the start month is unknown. */
   range: string;
   walkedInto: string;
   leftBehind: string;
+  /** Server-rendered `open` state: true only for `site.career.defaultRoleId`. */
+  open: boolean;
+  bars: BarSegment[];
 }
 
 /** One year tick on the axis: the year and its position in percent. */
@@ -48,17 +32,14 @@ export interface AxisTick {
   left: number;
 }
 
-/** All slim, serialisable props the career section passes to its client children. */
+/** Everything the career section renders: rows newest first, and the axis ticks. */
 export interface CareerViews {
-  graph: GraphRowView[];
-  list: ListRowView[];
-  details: DetailView[];
+  rows: CareerRowView[];
   ticks: AxisTick[];
 }
 
-/** Typographic separators for date spans (punctuation, not copy). */
-const MONTH_RANGE_SEPARATOR = " – ";
-const YEAR_RANGE_SEPARATOR = "–";
+/** Typographic separator for date spans (punctuation, not copy). */
+const RANGE_SEPARATOR = " – ";
 
 const round2 = (n: number): number => Math.round(n * 100) / 100;
 
@@ -76,64 +57,49 @@ export function formatMonth(ym: YearMonth, months: readonly string[]): string {
   return `${months[month - 1]} ${year}`;
 }
 
-function bar(role: Role, now: YearMonth, axis: Axis): BarView {
+/**
+ * Bar segments for a role, from `barGeometry` (the scale math). A role with `leadFrom` splits at the lead
+ * point: the part before keeps the role's own kind, the part after is `lead`.
+ */
+function bars(role: Role, now: YearMonth, axis: Axis): BarSegment[] {
   const g = barGeometry(role, now, axis);
-  const base = { left: round2(g.left), width: round2(g.width) };
-  return g.leadAt === undefined ? base : { ...base, leadAt: round2(g.leadAt) };
+  if (g.leadAt === undefined) return [{ kind: role.kind, left: round2(g.left), width: round2(g.width) }];
+  const before = (g.width * g.leadAt) / 100;
+  return [
+    { kind: role.kind, left: round2(g.left), width: round2(before) },
+    { kind: "lead", left: round2(g.left + before), width: round2(g.width - before) },
+  ];
 }
 
-function yearSpan(role: Role, nowLabel: string): string {
-  const startYear = String(splitYm(role.start).year);
-  const endYear = role.end === "now" ? nowLabel : String(splitYm(role.end).year);
-  return startYear === endYear ? startYear : `${startYear}${YEAR_RANGE_SEPARATOR}${endYear}`;
-}
-
-function monthSpan(role: Role, months: readonly string[], nowLabel: string): string {
+function range(role: Role, months: readonly string[], nowLabel: string): string {
+  const start = role.startPrecision === "year" ? String(splitYm(role.start).year) : formatMonth(role.start, months);
   const end = role.end === "now" ? nowLabel : formatMonth(role.end, months);
-  return `${formatMonth(role.start, months)}${MONTH_RANGE_SEPARATOR}${end}`;
+  return `${start}${RANGE_SEPARATOR}${end}`;
 }
 
 /**
- * Builds every view model the career section renders, from validated site data and the build-time
- * `now` (R8; never read a clock here). The axis is `axisFor(now)` (Jan 2019 to January after `now`,
- * R27), and the year ticks run over that same axis. Geometry comes from `barGeometry` / `labelSide`; percentages
- * are rounded to 2 decimals so server HTML stays small and hydration-stable. Role order is kept
- * (data order = top to bottom). Pure. Consumer: `components/career/CareerSection.tsx`.
+ * Builds the career section's view model from validated site data and the build-time `now` (R8; never
+ * read a clock here). Rows are newest first (by start month, descending; ties keep data order), the
+ * default role (`site.career.defaultRoleId`) is the only `open` row. The axis is `axisFor(now)` (Jan 2019
+ * to January after `now`, R27); bar geometry comes from `barGeometry`, and ticks run over the same axis.
+ * Percentages are rounded to 2 decimals so the server HTML stays small. Pure.
+ * Consumers: `components/career/CareerSection.tsx`, tests.
  */
 export function buildCareerViews(site: Site, now: YearMonth): CareerViews {
   const { months, now: nowLabel } = site.labels.career;
   const axis = axisFor(now);
-  const graph = site.roles.map((role): GraphRowView => {
-    const b = bar(role, now, axis);
-    return {
-      ...b,
+  const newestFirst = [...site.roles].sort((a, b) => (a.start === b.start ? 0 : a.start < b.start ? 1 : -1));
+  const rows = newestFirst.map(
+    (role): CareerRowView => ({
       id: role.id,
       company: role.company,
       title: role.title,
-      kind: role.kind,
       ...(role.flag === undefined ? {} : { flag: role.flag }),
-      side: labelSide(b.left),
-      ongoing: role.end === "now",
-    };
-  });
-  const list = site.roles.map(
-    (role): ListRowView => ({
-      ...bar(role, now, axis),
-      id: role.id,
-      company: role.company,
-      title: role.title,
-      kind: role.kind,
-      years: yearSpan(role, nowLabel),
-    }),
-  );
-  const details = site.roles.map(
-    (role): DetailView => ({
-      id: role.id,
-      company: role.company,
-      title: role.title,
-      range: monthSpan(role, months, nowLabel),
+      range: range(role, months, nowLabel),
       walkedInto: role.walkedInto,
       leftBehind: role.leftBehind,
+      open: role.id === site.career.defaultRoleId,
+      bars: bars(role, now, axis),
     }),
   );
   const firstYear = splitYm(axis.start).year;
@@ -142,5 +108,5 @@ export function buildCareerViews(site: Site, now: YearMonth): CareerViews {
     const year = firstYear + i;
     return { year, left: round2(toPercent(`${year}-01`, now, axis)) };
   });
-  return { graph, list, details, ticks };
+  return { rows, ticks };
 }

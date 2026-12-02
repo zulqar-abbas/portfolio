@@ -1,45 +1,58 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 const PHONE = { width: 390, height: 844 };
 
-// Catches: horizontal scroll on phones (page wider than the viewport), and the career section
-// showing the wide graph on a phone or the list on desktop (container-query switch broken).
-test("phone has no horizontal scroll and shows the career list; desktop shows the graph", async ({
-  page,
-}) => {
+// Catches: horizontal scroll on phones (page wider than the viewport) on the home page, case pages or the 404.
+test("phone has no horizontal scroll", async ({ page }) => {
   await page.setViewportSize(PHONE);
   for (const path of ["/", "/work/engine/", "/work/ads/", "/work/jebmap/", "/work/studio/", "/does-not-exist/"]) {
     await page.goto(path);
     const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
     expect(scrollWidth, `scrollWidth on ${path}`).toBe(PHONE.width);
   }
-
-  await page.goto("/");
-  await expect(page.getByTestId("career-list")).toBeVisible();
-  await expect(page.getByTestId("career-graph")).toBeHidden();
-
-  await page.setViewportSize({ width: 1300, height: 900 });
-  await expect(page.getByTestId("career-graph")).toBeVisible();
-  await expect(page.getByTestId("career-list")).toBeHidden();
 });
 
-// Catches: the career graph clipped inside a scroll box on tablets (720 to 830px viewports), where the
-// container is narrower than the graph's 720px minimum but still above the old 640px list switch.
-test("tablet shows the career list; wider viewports show a graph with no inner overflow", async ({ page }) => {
-  await page.setViewportSize({ width: 768, height: 1024 });
-  await page.goto("/");
-  await expect(page.getByTestId("career-list")).toBeVisible();
-  await expect(page.getByTestId("career-graph")).toBeHidden();
+/** A career row by role id, and its "Walked into / Left behind" body. */
+function careerRow(page: Page, id: string) {
+  const row = page.locator(`#path details[data-role-id="${id}"]`);
+  return { summary: row.locator("summary"), body: row.locator(".cr-more") };
+}
 
-  for (const width of [800, 850, 900, 1024, 1300]) {
-    await page.setViewportSize({ width, height: 900 });
-    const graph = page.getByTestId("career-graph");
-    const list = page.getByTestId("career-list");
-    const visible = (await graph.isVisible()) ? graph : list;
-    await expect(visible, `a career layout is visible at ${width}px`).toBeVisible();
-    const overflow = await visible.evaluate((el) => ({ scroll: el.scrollWidth, client: el.clientWidth }));
-    expect(overflow.scroll, `career layout overflows its box at ${width}px`).toBeLessThanOrEqual(overflow.client);
-  }
+// Catches: career rows not operable from the keyboard (summary taken out of the tab order, or Enter/Space not
+// opening the row), so keyboard users can't read what a role walked into and left behind.
+test("career: Tab reaches a closed row's summary and Enter or Space opens it", async ({ page }) => {
+  await page.goto("/");
+  const wow = careerRow(page, "wow");
+  const turing = careerRow(page, "turing");
+  const dive = careerRow(page, "dive");
+  await expect(wow.body).toBeVisible();
+  await expect(turing.body).toBeHidden();
+  await expect(dive.body).toBeHidden();
+
+  await wow.summary.focus();
+  await page.keyboard.press("Tab");
+  await expect(turing.summary).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(turing.body).toBeVisible();
+
+  await page.keyboard.press("Tab");
+  await expect(dive.summary).toBeFocused();
+  await page.keyboard.press("Space");
+  await expect(dive.body).toBeVisible();
+});
+
+test.describe("without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+
+  // Catches: career rows that only open with JS (e.g. a click handler replacing <details>, or the summary
+  // not receiving clicks), leaving every closed role unreadable for no-JS visitors.
+  test("career: clicking a closed row's summary opens it", async ({ page }) => {
+    await page.goto("/");
+    const autolabs = careerRow(page, "autolabs");
+    await expect(autolabs.body).toBeHidden();
+    await autolabs.summary.click();
+    await expect(autolabs.body).toBeVisible();
+  });
 });
 
 // Catches: sections rendered in the wrong order (R2 prototype order: Selected work straight after the hero numbers, then What I do, then the career path).

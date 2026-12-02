@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { CareerProvider } from "@/components/career/CareerProvider";
 import { CareerSection } from "@/components/career/CareerSection";
 import { ContractSection } from "@/components/contract/ContractSection";
 import { Hero } from "@/components/home/Hero";
@@ -27,8 +26,8 @@ const notes: readonly NoteTeaser[] = [];
 
 /**
  * Home page. Header and footer come from `app/layout.tsx`; `<main id="top">` is the header brand link target. Section order is the
- * R2 prototype's: Hero with numbers row, Selected work (`#work`), What I do (`#services`), career (`#path`, inside
- * `CareerProvider` for role selection) with the Stack band after it (T4 folds the Stack into the career section),
+ * R2 prototype's: Hero with numbers row, Selected work (`#work`), What I do (`#services`), career (`#path`, server-rendered
+ * `<details>` rows) with the Stack band after it,
  * working-with-me + recognition (`#how`), then the testimonial and notes teaser, both hidden until real data
  * exists. Spacing as in the prototype: the hero has no bottom padding, Selected work keeps its top `--sec`, and every
  * later section is `flush` (no top padding) because the previous section's bottom padding separates them. Also emits ProfilePage JSON-LD (`lib/seo/jsonld.ts`). `now` is computed once at build time (R8)
@@ -42,9 +41,7 @@ export default function HomePage() {
       <Hero />
       <SelectedWork studies={loadCaseStudies()} />
       <WhatIDo />
-      <CareerProvider defaultRoleId={site.career.defaultRoleId}>
-        <CareerSection site={site} now={now} />
-      </CareerProvider>
+      <CareerSection site={site} now={now} />
       <StackBand />
       <ContractSection site={site} />
       <Testimonial testimonial={site.testimonial} />
