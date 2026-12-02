@@ -19,7 +19,7 @@ function splitAround(text: string, emphasis: string): [string, string, string] {
  */
 const PORTRAIT_WEBP_SRCSET = "/images/portrait-720.webp 720w, /images/portrait.webp 1000w";
 const PORTRAIT_PNG_SRCSET = "/images/portrait-720.png 720w, /images/portrait.png 1000w";
-const PORTRAIT_SIZES = "(max-width: 820px) 220px, 520px";
+const PORTRAIT_SIZES = "(max-width: 820px) min(340px, 86vw), 520px";
 
 /**
  * Home hero and numbers row (R2 prototype `.hero` + `.nums`). One 12-column grid holds the `<h1>`
@@ -27,12 +27,13 @@ const PORTRAIT_SIZES = "(max-width: 820px) 220px, 520px";
  * actions row: the solid "Get in touch" pill (jumps to the footer, `#contact`), the outlined Résumé link and
  * the dot line `site.now`. Below it, three numbers between two hairlines (`site.numbers`: big accent value,
  * label, muted sub-line) as a `<ul role="list">` (WebKit drops list semantics under `list-style: none`) named by
- * `labels.home.numbersAria`. Stacks under 820px. The text block (`.htext`, cols 1-7) sits beside the
+ * `labels.home.numbersAria`. Stacks at 820px and below. The text block (`.htext`, cols 1-7) sits beside the
  * black-and-white portrait (`PortraitParallax` figure, cols 8-12, holding a `.box` with the decorative petrol `.panel`
  * (aria-hidden) and the masked `.person` cutout, alt `site.name`). On desktop the figure takes the text block's height
  * and the box is sized from it (hero.css), so the hair lines up with the h1 top and the panel with the buttons;
- * the e2e `tests/e2e/hero-layout.spec.ts` measures that. Under 820px the portrait is ~220px wide so the h1 stays the Lighthouse LCP
- * element; phones get `portrait-720.{webp,png}` via `srcset`/`sizes`. Server component (the figure is a client
+ * the e2e `tests/e2e/hero-layout.spec.ts` measures that. At 820px and below the portrait moves above the text,
+ * centred, min(340px, 86vw) wide (R2d; it is the agreed phone LCP element, see lighthouserc.json); phones get
+ * `portrait-720.{webp,png}` via `srcset`/`sizes`. Server component (the figure is a client
  * island); `data-section="hero"` is what the section-order e2e reads. Styles in `hero.css`.
  * Consumer: `app/page.tsx`.
  */

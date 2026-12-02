@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 /**
  * Hero portrait figure with a subtle cursor parallax (R2b prototype v4). Renders `<figure class="portrait">` around
@@ -9,10 +9,38 @@ import { useEffect, useRef, type ReactNode } from "react";
  * for pointer moves over the closest `.hero` section and eases the layers toward the pointer (factor 0.07) in ONE
  * requestAnimationFrame loop, writing `transform` inline. Otherwise (touch, reduced motion, SSR, no JS) the portrait
  * stays static. The loop and listeners are removed on unmount or when the media conditions stop matching.
- * No render-time clock or randomness. Consumer: components/home/Hero.tsx.
+ *
+ * Rise-in (R2d): the figure renders with `pre` (server HTML too, so hydration matches); once a quarter of it is in view
+ * (IntersectionObserver, observed from the next frame so the start position paints first) `pre` is dropped and the
+ * cutout eases up from 14% low. hero.css only applies the offset under `html.js` and never under reduced motion, so
+ * without JS or with motion off the class is inert. No render-time clock or randomness. Consumer: components/home/Hero.tsx.
  */
 export function PortraitParallax({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLElement>(null);
+  const [pre, setPre] = useState(true);
+
+  useEffect(() => {
+    const fig = ref.current;
+    if (!fig) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setPre(false);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setPre(false);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.25 },
+    );
+    const raf = requestAnimationFrame(() => io.observe(fig));
+    return () => {
+      cancelAnimationFrame(raf);
+      io.disconnect();
+    };
+  }, []);
 
   useEffect(() => {
     const fig = ref.current;
@@ -77,7 +105,7 @@ export function PortraitParallax({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <figure className="portrait" ref={ref}>
+    <figure className={pre ? "portrait pre" : "portrait"} ref={ref}>
       {children}
     </figure>
   );

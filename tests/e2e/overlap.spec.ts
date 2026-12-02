@@ -208,13 +208,23 @@ for (const width of PORTRAIT_WIDTHS) {
   });
 }
 
-// Catches: the phone portrait growing back into the LCP element (a wide image outweighs the h1 and Lighthouse's mobile
-// LCP jumps from ~1.2 s to ~3.9 s).
-test("hero portrait stays small on a phone (390px)", async ({ page }) => {
+// Catches: the phone hero losing the R2d layout (portrait back under the text or beside it, off centre, or shrunk back
+// to the old ~220px / grown past 340px). Replaces the P2 "<= 240px" test, superseded by the owner's R2d decision
+// (ruling R53): the bigger portrait above the h1 is now the agreed phone LCP element.
+test("phone portrait sits centred above the h1 at 335-340px wide (390px)", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
   await page.setViewportSize({ width: 390, height: 900 });
   await page.goto("/");
-  const box = await page.locator(".portrait .person img").boundingBox();
-  if (!box) throw new Error("portrait image not rendered");
-  expect(box.width, "portrait image width at 390").toBeLessThanOrEqual(240);
+  const m = await page.evaluate(() => {
+    const fig = document.querySelector(".portrait")?.getBoundingClientRect();
+    const img = document.querySelector(".portrait .person img")?.getBoundingClientRect();
+    const h1 = document.querySelector(".hero h1")?.getBoundingClientRect();
+    if (!fig || !img || !h1) return null;
+    return { figBottom: fig.bottom, h1Top: h1.top, imgWidth: img.width, left: fig.left, right: window.innerWidth - fig.right };
+  });
+  if (!m) throw new Error("portrait or h1 not rendered");
+  expect(m.figBottom, "portrait bottom vs h1 top").toBeLessThanOrEqual(m.h1Top);
+  expect(Math.abs(m.left - m.right), `side gaps ${m.left} / ${m.right}`).toBeLessThanOrEqual(2);
+  expect(m.imgWidth, "portrait image width at 390").toBeGreaterThanOrEqual(335);
+  expect(m.imgWidth, "portrait image width at 390").toBeLessThanOrEqual(340);
 });

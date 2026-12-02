@@ -32,10 +32,22 @@ export const metadata: Metadata = {
  * tighter display cut; without it they set wider than the approved prototype.
  * Wraps every page (home, 404, later case studies) in `SiteChrome` (site `Header` and `Footer`), then mounts the
  * sitewide R2c `Cursor` once (renders nothing on touch, coarse pointers, reduced motion, or without JS).
+ * `<head>` carries {@link PRE_PAINT_SCRIPT}; it changes `<html>`'s class before React hydrates, by design, so `<html>`
+ * has `suppressHydrationWarning` (it covers that element's own attributes only, not its children).
  */
+/**
+ * Runs in `<head>` before first paint: marks the document as scripted (`html.js`) so CSS can tell JS visitors from
+ * no-JS ones (the hero portrait's rise-in only applies with JS). A fixed string with no user data (ruling R54).
+ */
+const PRE_PAINT_SCRIPT = "document.documentElement.classList.add('js');";
+
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable} ${mono.variable}`}>
+    <html lang="en" className={`${display.variable} ${body.variable} ${mono.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Constant pre-paint class script (R54): no user input reaches this string. */}
+        <script dangerouslySetInnerHTML={{ __html: PRE_PAINT_SCRIPT }} />
+      </head>
       <body>
         <SiteChrome>{children}</SiteChrome>
         <Cursor />
