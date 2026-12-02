@@ -89,6 +89,20 @@ describe("sitemap, robots, manifest and JSON-LD (build output)", () => {
     expect(m).toMatchObject({ start_url: "/", display: "standalone" });
   });
 
+  // Catches: a favicon or manifest icon pointing at a file the build never emitted (the /favicon 404 Lighthouse flagged).
+  it("home links an icon, and it and every manifest icon exist in out/", () => {
+    const href = /<link rel="icon" href="([^"]*)"/.exec(home())?.[1];
+    expect(href).toBeTruthy();
+    const files = [href as string];
+    const m = JSON.parse(readOut("manifest.webmanifest").toString("utf8")) as { icons?: { src: string }[] };
+    expect(m.icons?.length ?? 0).toBeGreaterThan(0);
+    for (const icon of m.icons ?? []) files.push(icon.src);
+    for (const src of files) {
+      const rel = new URL(src, "https://x.test").pathname.slice(1);
+      expect(fs.existsSync(path.join(OUT, rel)), `out/${rel} (from ${src})`).toBe(true);
+    }
+  });
+
   // Catches: structured data missing or typed wrong, so search engines can't tell the page is about a person.
   it("home page has ProfilePage JSON-LD whose mainEntity is a Person, without email", () => {
     const m = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(home());

@@ -4,7 +4,7 @@ import { site } from "@/lib/site/data";
 
 export const dynamic = "force-static";
 
-/** Web app manifest: names and description from `site`, colours from the light Petrol tokens, the SVG favicon as the icon. */
+/** Web app manifest: names and description from `site`, colours from the light Petrol tokens, the Petrol mark `app/icon.svg` (Next emits it at `/icon.svg`) as the icon. */
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: site.name,
@@ -14,6 +14,6 @@ export default function manifest(): MetadataRoute.Manifest {
     display: "standalone",
     background_color: tokens.light.bg,
     theme_color: tokens.light.bg,
-    icons: [{ src: "/favicon.svg", sizes: "any", type: "image/svg+xml" }],
+    icons: [{ src: "/icon.svg", sizes: "any", type: "image/svg+xml" }],
   };
 }
