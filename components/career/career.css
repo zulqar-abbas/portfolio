@@ -9,7 +9,7 @@
   min-width: 0;
 }
 
-/* ---------- desktop graph (container >= 640px) ---------- */
+/* ---------- desktop graph (container >= 760px: the graph needs 720px plus the ongoing arrow and padding) ---------- */
 .cg-wrap { overflow-x: auto; margin-inline: -4px; padding: 4px; }
 .cg { position: relative; min-width: 720px; padding-top: 6px; margin-inline-end: 10px; } /* room for the ongoing arrow */
 .cg-grid span { position: absolute; top: 0; bottom: 30px; border-inline-start: 1px dashed var(--line); }
@@ -65,9 +65,9 @@
 .cg-axis span:first-child { transform: none; }
 .cg-axis span:last-child { transform: translateX(-100%); }
 
-/* ---------- phone list (container < 640px) ---------- */
+/* ---------- phone and tablet list (container < 760px, so the 720px graph never clips in its scroll box) ---------- */
 .cg-list { display: none; flex-direction: column; gap: 4px; }
-@container (max-width: 639.98px) {
+@container (max-width: 759.98px) {
   .cg-wrap { display: none; }
   .cg-list { display: flex; }
 }

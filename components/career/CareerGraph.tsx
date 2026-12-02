@@ -5,12 +5,19 @@ import { useCareer } from "./CareerProvider";
 
 const pct = (n: number): string => `${n}%`;
 
+/** Flag position: over the lead segment, else the bar start; late bars without a lead segment end-align. */
+function flagStyle(r: GraphRowView): { insetInlineStart: string } | { insetInlineEnd: number } {
+  if (r.leadAt !== undefined) return { insetInlineStart: pct(r.leadAt) };
+  return r.side === "left" ? { insetInlineEnd: 0 } : { insetInlineStart: pct(0) };
+}
+
 /**
  * Desktop career graph (mockup `.cg-wrap`): dashed year grid, one `<button aria-pressed>` row per
  * role with an outlined (build), filled (lead) or hatched (own) bar, an optional flag above the bar,
  * a filled lead segment from `leadAt`, and the label left or right of the bar. Rows carry
- * `data-role-id` and `data-dim="true"` while a selected skill excludes them. Shown by
- * `career.css` only when the career container is ≥ 640px; `data-testid="career-graph"` is used by
+ * `data-role-id` and `data-dim="true"` while a selected skill excludes them. A flag on a late bar
+ * (label on the left) with no lead segment is end-aligned to the bar so it can't run past the axis. Shown by
+ * `career.css` only when the career container is ≥ 760px; `data-testid="career-graph"` is used by
  * unit tests and the Task 11 e2e. Client component (selection); all text arrives in props.
  */
 export function CareerGraph({ rows, ticks }: { rows: GraphRowView[]; ticks: AxisTick[] }) {
@@ -53,7 +60,7 @@ export function CareerGraph({ rows, ticks }: { rows: GraphRowView[]; ticks: Axis
                     <i className="cg-leadpart" style={{ insetInlineStart: pct(r.leadAt) }} />
                   ) : null}
                   {r.flag !== undefined ? (
-                    <em className="cg-flag" style={{ insetInlineStart: pct(r.leadAt ?? 0) }}>
+                    <em className="cg-flag" style={flagStyle(r)}>
                       {r.flag}
                     </em>
                   ) : null}

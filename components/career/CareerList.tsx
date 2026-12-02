@@ -8,7 +8,7 @@ const pct = (n: number): string => `${n}%`;
 /**
  * Phone career list (mockup `.cg-list`): one `<button aria-pressed>` per role with company, year span,
  * title and a thin to-scale track, then the first and last axis years. Rows carry `data-role-id` and
- * `data-dim="true"` like the graph. Shown by `career.css` only when the career container is < 640px;
+ * `data-dim="true"` like the graph. Shown by `career.css` only when the career container is < 760px (phones and tablets);
  * `data-testid="career-list"` is used by unit tests and the Task 11 e2e. Client component (selection).
  */
 export function CareerList({ rows, ticks }: { rows: ListRowView[]; ticks: AxisTick[] }) {

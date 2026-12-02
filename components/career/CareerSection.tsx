@@ -9,7 +9,7 @@ import "./career.css";
 /**
  * Home-page career section (server component, R21): heading/intro from `site.sections.career`, then
  * the desktop graph AND the phone list (both in the HTML; `career.css` switches them with a container
- * query at 640px), the legend, and the detail card. Computes geometry and date spans once via
+ * query at 760px), the legend, and the detail card. Computes geometry and date spans once via
  * `buildCareerViews(site, now)` and passes only slim serialisable props to the client children.
  * `now` is the build-time month from `currentYearMonth()` (R8). Must render inside `CareerProvider`.
  * Consumers: `app/page.tsx` (Task 8 assembles the final page).
