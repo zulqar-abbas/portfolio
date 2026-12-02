@@ -1,3 +1,5 @@
+import { jebmapReplay as copy } from "@/lib/site/animations";
+
 /** Loop length: a new run starts every 11 s (prototype `LOOP`). */
 export const JEB_LOOP_MS = 11000;
 
@@ -18,8 +20,8 @@ const RULED_MS = 5000;
 const DASH_MS = 6700;
 const READY_MS = 7600;
 const FADE_MS = 10300;
-/** Number of activity rows (matches `jebmapReplay.activity.rows`). */
-const ROW_COUNT = 5;
+/** Number of activity rows: taken from the copy, so adding or removing a row keeps the timeline in step. */
+const ROW_COUNT = copy.activity.rows.length;
 /** Final (reduced-motion / server) frame: the dashboard with the toast, before the fade. */
 export const JEB_FINAL_MS = READY_MS;
 

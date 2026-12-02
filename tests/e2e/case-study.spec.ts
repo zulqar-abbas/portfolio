@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { loadCaseStudies } from "../../lib/content/caseStudies";
+import { jebmapReplay } from "../../lib/site/animations";
 import { site } from "../../lib/site/data";
 
 const studies = loadCaseStudies();
@@ -33,4 +34,22 @@ test("case study pages exist only for studies with hasPage", async ({ page }) =>
 
   const unknown = await page.goto("/work/does-not-exist/");
   expect(unknown?.status()).toBe(404);
+});
+
+// Catches: the JebMap replay's made-up amounts shown without their visible "SAMPLE DATA" label (label
+// dropped, hidden or faded out in the finished frame).
+test("the JebMap stage shows its SAMPLE DATA label in the finished frame", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/work/jebmap/");
+  const label = page.locator(".cs-fig .jm-stage").getByText(jebmapReplay.sample, { exact: true });
+  await expect(label).toBeVisible();
+  await expect
+    .poll(() =>
+      label.evaluate((el) => {
+        let opacity = 1;
+        for (let n: Element | null = el; n; n = n.parentElement) opacity *= Number(getComputedStyle(n).opacity);
+        return opacity;
+      }),
+    )
+    .toBe(1);
 });
