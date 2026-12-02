@@ -33,6 +33,12 @@
   --pad: clamp(20px, 5vw, 48px);
   --gap: 24px;
   --sec: clamp(72px, 8vw, 120px);
+  --sec-sm: calc(var(--sec) / 2);
+  /* Title steps shared by the home page and the case study pages: home section h2 (.shead h2), case study h1 (one
+     step under the hero h1) and case study section h2 (one step under the section title). */
+  --fs-sec-h2: clamp(30px, 1.4vw + 20px, 40px);
+  --fs-case-h1: clamp(36px, 1.6vw + 24px, 52px);
+  --fs-case-h2: clamp(26px, 0.8vw + 20px, 32px);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -127,7 +133,7 @@ a:hover .ar { transform: translateX(4px); }
 .shead { margin-block-end: clamp(40px, 4.5vw, 64px); row-gap: 14px; align-items: end; }
 .shead h2 {
   grid-column: 1 / span 6;
-  font: 700 clamp(30px, 1.4vw + 20px, 40px) / 1.08 var(--font-bricolage, sans-serif), "Arial Black", Arial, sans-serif;
+  font: 700 var(--fs-sec-h2) / 1.08 var(--font-bricolage, sans-serif), "Arial Black", Arial, sans-serif;
   letter-spacing: -0.03em;
 }
 .shead p { grid-column: 8 / -1; color: var(--muted); font-size: 16px; }

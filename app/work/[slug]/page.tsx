@@ -56,7 +56,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
     [labels.stack, study.stack.join(", ")],
   ].filter((cell): cell is [string, string] => cell[1] !== undefined);
   return (
-    <main className="cs">
+    <main className="cs wrap grid12">
       <a className="cs-back" href="/#work">
         {labels.allWork}
       </a>

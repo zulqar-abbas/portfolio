@@ -55,3 +55,15 @@ test("the footer heading starts at the same left edge on the home page and a cas
   await page.goto("/work/ads/");
   expect(await leftEdge(page, ".foot h2")).toBeCloseTo(home, 0);
 });
+
+// Catches: case study content using its own container (the old centred 900px column) instead of the home grid, so the
+// page title starts 130px right of the home title and the two pages read as different sites.
+test("the case study h1 starts at the home page h1 left edge at 1440", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const home = await leftEdge(page, "main h1");
+  for (const path of CASE_PATHS) {
+    await page.goto(path);
+    expect(await leftEdge(page, "main h1"), `h1 left on ${path}`).toBeCloseTo(home, 0);
+  }
+});
