@@ -373,14 +373,7 @@ const raw: unknown = {
   },
   visuals: {
     "engine-anim": {},
-    "ads-anim": {
-      label: "Illustration",
-      swatches: [
-        { color: "#ff4a2b", label: "Brand" },
-        { color: "#c9542f", label: "Before · ΔE 24" },
-        { color: "#fa4c2e", label: "After · ΔE 5" },
-      ],
-    },
+    "ads-anim": {},
     "jebmap-anim": {
       label: "Sample data",
       rows: [

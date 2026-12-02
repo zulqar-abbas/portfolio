@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { CaseCard } from "@/components/work/CaseCard";
 import { loadCaseStudies, type CaseStudy } from "@/lib/content/caseStudies";
-import { engineReplay } from "@/lib/site/animations";
+import { adsReplay, engineReplay } from "@/lib/site/animations";
 import { site } from "@/lib/site/data";
 
 function study(overrides: Partial<CaseStudy>): CaseStudy {
@@ -51,10 +51,10 @@ describe("CaseCard", () => {
     expect(container.querySelector("#jebmap")).not.toBeNull();
   });
 
-  // Catches: illustrations passed off as real data (ads and studio visuals lose their "Illustration" label).
-  it.each(["ads-anim", "studio-anim"] as const)("%s fallback is labelled as an illustration", (visual) => {
-    render(<CaseCard study={study({ visual })} />);
-    expect(screen.getByText(site.visuals[visual].label)).toBeInTheDocument();
+  // Catches: an illustration passed off as real data (studio fallback loses its "Illustration" label).
+  it("studio fallback is labelled as an illustration", () => {
+    render(<CaseCard study={study({ visual: "studio-anim" })} />);
+    expect(screen.getByText(site.visuals["studio-anim"].label)).toBeInTheDocument();
   });
 
   // Catches: made-up sample rows shown without the "Sample data" label.
@@ -69,5 +69,12 @@ describe("CaseCard", () => {
   it("engine card shows the replay as one labelled image", () => {
     render(<CaseCard study={loaded("engine")} />);
     expect(screen.getByRole("img", { name: engineReplay.ariaLabel })).toBeInTheDocument();
+  });
+
+  // Catches: the ads replay reaching screen readers as moving fragments (or nothing) instead of one
+  // stable description from data.
+  it("ads card shows the replay as one labelled image", () => {
+    render(<CaseCard study={loaded("ads")} />);
+    expect(screen.getByRole("img", { name: adsReplay.ariaLabel })).toBeInTheDocument();
   });
 });

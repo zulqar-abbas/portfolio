@@ -141,12 +141,7 @@ export const siteSchema = z
     visuals: z
       .object({
         "engine-anim": z.object({ caption: text.optional() }).strict(),
-        "ads-anim": z
-          .object({
-            label: text,
-            swatches: z.array(z.object({ color: z.string().regex(/^#[0-9a-fA-F]{6}$/), label: text }).strict()).length(3),
-          })
-          .strict(),
+        "ads-anim": z.object({ caption: text.optional() }).strict(),
         "jebmap-anim": z
           .object({
             label: text,

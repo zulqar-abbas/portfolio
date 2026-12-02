@@ -1,5 +1,5 @@
-/* Case study cards and their static fallback visuals. Mirrors mockup direction B (.case, .vis, .swatches,
-   .rows, .samp; lines 124-197). The engine slot is a replay animation (components/work/anim/). Imported by components/work/CaseCard.tsx.
+/* Case study cards and their static fallback visuals. Mirrors mockup direction B (.case, .vis,
+   .rows, .samp; lines 124-197). The engine and ads slots are replay animations (components/work/anim/). Imported by components/work/CaseCard.tsx.
    Colours are Petrol tokens from app/globals.css. */
 
 .wk-cases { display: flex; flex-direction: column; gap: 22px; container-type: inline-size; }
@@ -31,11 +31,6 @@
   font: 500 10.5px var(--font-jetbrains), ui-monospace, Menlo, monospace;
   color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em;
 }
-
-/* ads: swatches */
-.wk-swatches { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; width: 100%; max-width: 420px; padding-top: 14px; }
-.wk-sw { display: flex; flex-direction: column; gap: 8px; font: 500 12px var(--font-jetbrains), ui-monospace, Menlo, monospace; color: var(--ink); overflow-wrap: anywhere; }
-.wk-sw i { aspect-ratio: 1; border-radius: 12px; display: block; }
 
 /* jebmap: sample rows */
 .wk-rows { width: 100%; max-width: 420px; background: var(--bg); border-radius: 14px; padding: 6px 16px; margin-top: 14px; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08); }

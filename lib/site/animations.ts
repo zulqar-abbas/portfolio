@@ -7,7 +7,7 @@
  * them without approval. `ariaLabel` is the accessible description of the whole stage (the stage is
  * `role="img"`; everything inside is decorative to assistive tech). Copy rules apply: no em dashes.
  *
- * Consumers: `EngineReplay` (A1), and later `AdsReplay`, `JebmapReplay`, `StudioReplay` (A2 to A4).
+ * Consumers: `EngineReplay` and `AdsReplay`, and later `JebmapReplay`, `StudioReplay` (A3, A4).
  */
 
 /**
@@ -53,3 +53,34 @@ export const engineReplay = {
 
 /** Type of `engineReplay`; `keyof EngineCopy["steps"]` is the set of status-line keys. */
 export type EngineCopy = typeof engineReplay;
+
+/**
+ * Ads replay (prototype `ads-v3.html`): a typical AI ad (off-brand colours, made-up logo, mangled words)
+ * is fixed in three beats (colours, logo, words), then the finished ad spreads into four placement
+ * sizes. `wrong` and `right` are the ad's texts before and after the words beat (the letters settle
+ * from one to the other); `tag.ok` is the final-state text. `checks` keys are matched to timings in
+ * `components/work/anim/adsTimeline.ts`. Both ads are made up. `ariaLabel` needs owner approval (no prototype source).
+ */
+export const adsReplay = {
+  ariaLabel:
+    "Product replay with a made-up ad: a typical AI ad with off-brand colours, a fake logo and misspelled words is corrected to match the brand in three steps, then the finished ad appears in four placement sizes.",
+  brand: { mark: "WOW", name: "Webinar · Ads" },
+  tag: { generic: "Typical AI ad", ok: "On-brand · made with WOW" },
+  ad: {
+    fakeLogo: "LOGO·IPSM",
+    logo: "yourcompany",
+    badge: "LIVE WEBINAR",
+    wrong: { headline: "Grwo wihtout teh guesswrok", date: "THURSDAY 7PM ONLNE", button: "Sigm up nwo" },
+    right: { headline: "Grow without the guesswork", date: "THU · 7 PM · ONLINE", button: "Save my seat" },
+  },
+  lede: "WOW reads the brand, then checks every ad against it.",
+  checks: {
+    colours: { title: "Your colours", detail: "Matched to the brand, not a stock gradient" },
+    logo: { title: "Your logo", detail: "The real one, placed and legible" },
+    words: { title: "Your words", detail: "Spelled right, dated right, on message" },
+  },
+  sizes: ["4:5", "9:16", "1:1", "1.91:1"],
+} as const;
+
+/** Type of `adsReplay`; `keyof AdsCopy["checks"]` is the set of check keys. */
+export type AdsCopy = typeof adsReplay;
