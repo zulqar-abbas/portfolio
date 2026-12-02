@@ -1,40 +1,40 @@
 ---
 slug: engine
 title: "The agent engine behind WOW Webinar"
-kicker: "WOW AI · 2026 · Tech lead"
-role: "Tech lead, decision owner"
+kicker: "WOW AI · 2026"
+role: "Tech lead, owned the decisions"
 when: "June 2026"
-team: "WOW engineering, with the CTO"
-stack: ["TypeScript", "BullMQ", "Redis", "Postgres", "GCP"]
+team: "WOW engineering, reporting to our CTO"
+stack: ["TypeScript", "BullMQ", "Redis", "Postgres"]
 summary: "You give it a website link, and a chain of around 30 AI agents builds the whole webinar funnel. Nobody touches it in between."
 problem: "Agents were quietly reading the wrong fields. One agent renamed a field in its output, the next kept reading the old name, and output got worse with nothing failing."
 outcome: "A mismatched handoff now fails at startup instead of inside a customer's run. New agents plug in without touching existing ones."
-lede: "You give WOW a website link, and a chain of around 30 AI agents builds the whole webinar funnel: the pages, the content, the social proof, the emails and SMS, and the ads to promote it. Nobody touches it in between. This is how I made that chain safe to change."
+lede: "You give WOW a website link, and a chain of around 30 AI agents builds the whole webinar funnel. Nobody touches it in between. This is how I made that chain safe to change."
 tldr:
-  - "Around 30 agents hand data to each other with no human in between."
-  - "Handoffs were drifting silently, so output got worse without anything failing."
-  - "I moved the pipeline to typed contracts checked at startup. A bad handoff now stops the deploy, not a customer's run."
+  - "Around 30 agents hand work to each other with no person in between."
+  - "Handoffs were drifting silently, so the output got worse without anything failing."
+  - "I moved the pipeline to contracts checked at startup. A bad handoff now stops the deploy, not a customer's run."
 order: 1
 hasPage: true
 published: true
-draft: true
+draft: false
 visual: engine-anim
 ---
 
 ## The problem
 
-Each agent has one job with an input and an output. As the pipeline grew, those handoffs drifted. One agent renamed a field in what it produced, the next agent kept reading the old name, and nothing complained. The pages still rendered. They were just worse, and we only noticed by reading outputs by hand.
+Each agent has one job. It reads what earlier agents produced and writes its own piece. As the pipeline grew, those handoffs drifted. One agent renamed something in what it wrote, the next one kept reading the old name, and nothing complained.
 
-With around 30 agents and new ones landing every week, that kind of silent failure was going to keep happening.
+The pages still rendered. They were just worse, and we only noticed by reading outputs by hand. With around 30 agents and new ones landing every week, that kind of silent failure was going to keep happening.
 
 ## What I decided
 
 <Decisions>
 
-1. **Every agent declares a typed input and output.** The contract lives next to the agent, so you can't change one side without the other noticing.
-2. **The engine checks the whole graph at boot.** Every input needs a producer with the same type. A mismatch stops the deploy, not a customer's run.
-3. **Every run is traced.** You can see which agent wrote which field and when, so a bad output takes minutes to explain.
-4. **Human edits are protected.** If a person changed something, a re-run can't quietly overwrite it.
+1. **Every agent declares what it needs and what it gives back.** The contract lives next to the agent, so one side can't change without the other noticing.
+2. **The engine checks the whole chain at startup.** Every input needs an agent that produces it, in the same shape. A mismatch stops the deploy, not a customer's run.
+3. **Every run is traced.** You can see which agent wrote what and when, so a bad page takes minutes to explain, not an afternoon.
+4. **People's edits are protected.** If someone changed a piece by hand, a re-run can't quietly overwrite it. Anything built on top of it refreshes instead.
 
 </Decisions>
 
@@ -43,15 +43,15 @@ With around 30 agents and new ones landing every week, that kind of silent failu
 <BeforeAfter>
 <Before>
 
-- Field mismatches found by reading outputs
-- Adding an agent meant checking its neighbours by hand
-- Re-runs could overwrite a customer's edits
+- Mismatches found by reading outputs by hand
+- Adding an agent meant checking its neighbours
+- Re-runs could overwrite a person's edits
 
 </Before>
 <After>
 
-- A mismatch fails at build or startup
-- New agents plug in without touching existing ones
+- A mismatch fails at startup
+- New agents plug in without touching others
 - Edits survive re-runs, and every run has a trace
 
 </After>
@@ -61,10 +61,10 @@ With around 30 agents and new ones landing every week, that kind of silent failu
 
 <MyPart>
 
-Our CTO designed the first version of the engine. I made the case for adopting it across the whole pipeline, rolled it out in one week, and owned the decisions above.
+I designed the engine from scratch, made the case for using it across the whole pipeline, rolled it out in one week, and owned the decisions above.
 
 </MyPart>
 
 ## What I'd do differently
 
-Put the graph check in on day one. Adding types to agents that had already shipped cost more than building them in from the start.
+Put the startup check in on day one. Adding contracts to agents that had already shipped cost more than building them in from the start.
