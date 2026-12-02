@@ -129,20 +129,20 @@ export const siteSchema = z
       .strict(),
     visuals: z
       .object({
-        engine: z.object({ imageAlt: text, chipTitle: text, lines: z.array(visualLine).min(1) }).strict(),
-        ads: z
+        "engine-anim": z.object({ imageAlt: text, chipTitle: text, lines: z.array(visualLine).min(1) }).strict(),
+        "ads-anim": z
           .object({
             label: text,
             swatches: z.array(z.object({ color: z.string().regex(/^#[0-9a-fA-F]{6}$/), label: text }).strict()).length(3),
           })
           .strict(),
-        evals: z.object({ label: text, lines: z.array(visualLine).min(1) }).strict(),
-        jebmap: z
+        "jebmap-anim": z
           .object({
             label: text,
             rows: z.array(z.object({ title: text, detail: text, amount: text }).strict()).length(3),
           })
           .strict(),
+        "studio-anim": z.object({ label: text, lines: z.array(text).min(1) }).strict(),
         caseFigureCaption: text,
       })
       .strict(),
@@ -154,6 +154,11 @@ export const siteSchema = z
   })
   .strict()
   .superRefine((s, ctx) => {
+    const seen = new Set<string>();
+    s.roles.forEach((r, i) => {
+      if (seen.has(r.id)) ctx.addIssue({ code: "custom", path: ["roles", i, "id"], message: `Duplicate role id "${r.id}"` });
+      seen.add(r.id);
+    });
     if (!s.headline.text.includes(s.headline.emphasis)) {
       ctx.addIssue({ code: "custom", path: ["headline", "emphasis"], message: "Must be a substring of headline.text" });
     }

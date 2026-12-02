@@ -300,7 +300,7 @@ const raw: unknown = {
     social: { linkedin: "LinkedIn", github: "GitHub" },
   },
   visuals: {
-    engine: {
+    "engine-anim": {
       imageAlt: "WOW Webinar homepage",
       chipTitle: "Startup check · illustration",
       lines: [
@@ -309,7 +309,7 @@ const raw: unknown = {
         { kind: "plain", text: "deploy stopped before any customer run" },
       ],
     },
-    ads: {
+    "ads-anim": {
       label: "Illustration",
       swatches: [
         { color: "#ff4a2b", label: "Brand" },
@@ -317,23 +317,17 @@ const raw: unknown = {
         { color: "#fa4c2e", label: "After · ΔE 5" },
       ],
     },
-    evals: {
-      label: "Illustration",
-      lines: [
-        { kind: "plain", text: "$ run-task --seed fixed" },
-        { kind: "plain", text: "setting up environment…" },
-        { kind: "plain", text: "running reference solution…" },
-        { kind: "ok", text: "validators passed" },
-        { kind: "ok", text: "same result on every run" },
-      ],
-    },
-    jebmap: {
+    "jebmap-anim": {
       label: "Sample data",
       rows: [
         { title: "Grocery store", detail: 'Groceries · from statement line "POS 4471 ..."', amount: "Rs 6,420" },
         { title: "Electricity bill", detail: "Utilities · monthly", amount: "Rs 11,300" },
         { title: "Transfer to savings", detail: "Not spending · ignored in totals", amount: "Rs 40,000" },
       ],
+    },
+    "studio-anim": {
+      label: "Illustration",
+      lines: ["[Placeholder: pending workshop]"],
     },
     caseFigureCaption: "wow-webinar.com, the product the pipeline powers.",
   },

@@ -1,7 +1,10 @@
 import { z } from "zod";
 
-/** Visual variants a CaseCard can render (Task 7). */
-export const caseVisuals = ["wow-screenshot", "swatches", "terminal", "rows"] as const;
+/**
+ * Visual slots a CaseCard renders. Each slot maps to a static fallback visual now (Task 7) and can
+ * be swapped for an animation later. Consumers: `caseStudyMetaSchema`, Task 7 CaseCard.
+ */
+export const caseVisuals = ["engine-anim", "ads-anim", "jebmap-anim", "studio-anim"] as const;
 
 const text = z.string().trim().min(1);
 

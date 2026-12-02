@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { site } from "@/lib/site/data";
+import { siteSchema } from "@/lib/site/schema";
 
 /** Collects every string in a JSON-like value with its path, so a failure names where it is. */
 function collectStrings(value: unknown, path: string, out: Array<[string, string]> = []): Array<[string, string]> {
@@ -41,5 +42,12 @@ describe("site facts", () => {
       .filter(([, s]) => s.includes("—") || /tencent/i.test(s))
       .map(([p]) => p);
     expect(offenders).toEqual([]);
+  });
+
+  // Catches: a duplicate role id silently breaking the career-graph lookup
+  it("siteSchema rejects two roles sharing an id", () => {
+    const [first, ...rest] = site.roles;
+    const result = siteSchema.safeParse({ ...site, roles: [first, { ...first }, ...rest] });
+    expect(result.success).toBe(false);
   });
 });
