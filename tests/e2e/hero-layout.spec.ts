@@ -1,5 +1,14 @@
 import { expect, test } from "@playwright/test";
 
+declare global {
+  interface Window {
+    /** Calls to the stubbed `document.startViewTransition` (STUB_VIEW_TRANSITION below). */
+    __vtCalls: number;
+    /** Transition types passed to each stubbed call, in order (empty for the callback form). */
+    __vtTypes: string[][];
+  }
+}
+
 /**
  * Hero layout (R2d, prototype v8). Desktop: the portrait takes the hero text block's exact height, so the top of the
  * hair (the trimmed image's top edge) is level with the h1 top and the panel's bottom with the "Get in touch" button's
@@ -51,15 +60,14 @@ test.describe("without JavaScript", () => {
  * the transition types of each call on `window.__vtTypes`. Accepts both the callback and the `{ update, types }` form.
  */
 const STUB_VIEW_TRANSITION = () => {
-  const w = window as unknown as { __vtCalls: number; __vtTypes: string[][] };
-  w.__vtCalls = 0;
-  w.__vtTypes = [];
+  window.__vtCalls = 0;
+  window.__vtTypes = [];
   Object.defineProperty(document, "startViewTransition", {
     configurable: true,
     value: (arg?: (() => void) | { update?: (() => void) | null; types?: string[] | null }) => {
-      w.__vtCalls += 1;
+      window.__vtCalls += 1;
       const update = typeof arg === "function" ? arg : arg?.update;
-      w.__vtTypes.push(typeof arg === "function" || !arg?.types ? [] : [...arg.types]);
+      window.__vtTypes.push(typeof arg === "function" || !arg?.types ? [] : [...arg.types]);
       update?.();
       const done = Promise.resolve();
       return { finished: done, ready: done, updateCallbackDone: done, skipTransition: () => {} };
@@ -77,10 +85,7 @@ async function crossBreakpoint(page: import("@playwright/test").Page) {
   await page.waitForFunction(() => document.documentElement.classList.contains("narrow"));
   await page.setViewportSize({ width: 1024, height: 900 });
   await page.waitForFunction(() => !document.documentElement.classList.contains("narrow"));
-  const { calls, types } = await page.evaluate(() => {
-    const w = window as unknown as { __vtCalls: number; __vtTypes: string[][] };
-    return { calls: w.__vtCalls, types: w.__vtTypes };
-  });
+  const { calls, types } = await page.evaluate(() => ({ calls: window.__vtCalls, types: window.__vtTypes }));
   return { before, calls, types };
 }
 
