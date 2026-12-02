@@ -1,24 +1,25 @@
 <!doctype html>
 <!--
   Static page served at /claude-rollout/ (Next copies public/ into out/ as is; no React, no site chrome).
-  A six-slide interactive deck: each slide is one figure plus one interaction (tap, segmented buttons or a
-  range slider), all vanilla JS at the bottom. Colour tokens mirror app/globals.css (Petrol); violet marks
-  automation. All numbers are sample data and are labelled so on the slides.
+  A seven-slide interactive deck: slide 1 lists what an AI-enablement job post asks for, and each later slide
+  answers one ask with Zulqar's own work (one figure + one interaction each), all vanilla JS at the bottom.
+  Every fact traces to his profile and approved resume (fact-checked 2026-12-03); keep it that way.
+  Colour tokens mirror app/globals.css (Petrol); violet marks agents/automation.
   The build-output copy-rule test scans this file outside <script> (no em dashes, no job-search phrases);
-  the TASKS/BLOCKS/STAGES/FLOWS copy inside the script needs the same care by hand.
+  the ASKS/LAYERS/KIT/CASES/ROLES/AUD copy inside the script needs the same care by hand.
 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>How I roll out Claude · Zulqarnain Abbas</title>
-<meta name="description" content="How Zulqarnain Abbas would roll out Claude at a 300-person contractor in 13 weeks: find the repeated work, train every team, then automate the biggest job. Six interactive slides.">
+<meta name="description" content="What an AI enablement role asks for, answered with Zulqarnain Abbas's own work: his Claude setup, the workshop he built and ran, three real fixes, and what he has shipped. Seven interactive slides.">
 <link rel="canonical" href="https://zulqarnainabbas.dev/claude-rollout/">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Zulqarnain Abbas">
 <meta property="og:title" content="How I roll out Claude">
-<meta property="og:description" content="A 300-person contractor, from licences to daily use in 13 weeks. Six interactive slides.">
+<meta property="og:description" content="Leading a Claude rollout, training every role, finding where work breaks: answered with my own work. Seven interactive slides.">
 <meta property="og:url" content="https://zulqarnainabbas.dev/claude-rollout/">
 <meta property="og:image" content="https://zulqarnainabbas.dev/opengraph-image">
 <meta property="og:image:width" content="1200">
@@ -28,11 +29,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Geist:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
 <style>
-/* Layout: a six-slide horizontal deck; each slide = one figure + one interaction, minimal words. Petrol tokens from the portfolio; violet marks automation. */
+/* Layout: a seven-slide horizontal deck. Slide 1 lists what the job post asks for; each later slide answers one ask
+   with one figure + one interaction, from Zulqar's own work. Petrol tokens from the portfolio; violet = automation/agents. */
 :root{
   --bg:#f7faf9;--surface:#eaf1f0;--card:#ffffff;--ink:#0d1f22;--muted:#4f6467;--faint:#626e70;--line:#d6e2e1;
   --accent:#0b6a75;--accent-ink:#ffffff;--soft:#d9eeec;--auto:#5b4bb7;--auto-soft:#e9e6fb;--warn:#b4500f;--warn-soft:#fbe9dc;
-  --dot:#d6e2e1;--dot-mid:#8cc5cb;--hero-accent:#4fc6d2;
+  --bad:#b42318;--bad-soft:#fde4e1;--hero-accent:#4fc6d2;
   --display:"Bricolage Grotesque","Arial Black",Arial,sans-serif;
   --sans:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;
   --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
@@ -40,11 +42,11 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#0a1517;--surface:#112123;--card:#132729;--ink:#e5f0f0;--muted:#93a9ab;--faint:#7f9799;--line:#1f3436;
   --accent:#4fc6d2;--accent-ink:#0a1517;--soft:#123236;--auto:#b3a8ff;--auto-soft:#25214a;--warn:#f0a36b;--warn-soft:#3a2416;
-  --dot:#24393c;--dot-mid:#2c6d74;--hero-accent:#0b6a75;color-scheme:dark}}
+  --bad:#ff8a80;--bad-soft:#3a1a18;--hero-accent:#0b6a75;color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0a1517;--surface:#112123;--card:#132729;--ink:#e5f0f0;--muted:#93a9ab;--faint:#7f9799;--line:#1f3436;
   --accent:#4fc6d2;--accent-ink:#0a1517;--soft:#123236;--auto:#b3a8ff;--auto-soft:#25214a;--warn:#f0a36b;--warn-soft:#3a2416;
-  --dot:#24393c;--dot-mid:#2c6d74;--hero-accent:#0b6a75;color-scheme:dark}
+  --bad:#ff8a80;--bad-soft:#3a1a18;--hero-accent:#0b6a75;color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 img{max-width:100%}
@@ -62,21 +64,23 @@ button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .wrap{max-width:1040px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px calc(20px + env(safe-area-inset-bottom,0px))}
 .kick{font:500 11.5px/1.3 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--faint)}
-.sample{font:500 10.5px/1 var(--mono);letter-spacing:.06em;color:var(--warn);background:var(--warn-soft);padding:5px 8px;border-radius:6px;white-space:nowrap}
+.ask{justify-self:start;font:500 11px/1.2 var(--mono);letter-spacing:.05em;color:var(--accent);background:var(--soft);padding:6px 9px;border-radius:7px;display:inline-flex;gap:6px;align-items:center;max-width:100%}
+.ask::before{content:"YOUR POST";color:var(--faint)}
 .num{font-variant-numeric:tabular-nums}
 .ic{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .hint{font:500 11px/1.2 var(--mono);color:var(--faint);letter-spacing:.04em;display:inline-flex;align-items:center;gap:6px}
 .hint::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent);animation:ping 1.6s ease-out infinite}
 @keyframes ping{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 60%,transparent)}100%{box-shadow:0 0 0 8px transparent}}
+.tagline{font-size:14px;color:var(--muted)}
+.tagline b{color:var(--ink);font-weight:600}
 
 /* deck shell */
 .deck{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;scrollbar-width:none;outline:none}
 .deck::-webkit-scrollbar{display:none}
-.slide{flex:0 0 100%;min-width:0;scroll-snap-align:center;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(20px,3.4vw,40px);display:flex;flex-direction:column;gap:18px;min-height:min(600px,calc(100svh - 120px))}
-.sh{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
-.sh h2{font-size:clamp(24px,3.1vw,36px);line-height:1.08;font-weight:800;margin-top:6px}
+.slide{flex:0 0 100%;min-width:0;scroll-snap-align:center;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(20px,3.4vw,40px);display:flex;flex-direction:column;gap:16px;min-height:min(620px,calc(100svh - 120px))}
+.sh{display:grid;gap:8px}
+.sh h2{font-size:clamp(24px,3vw,36px);line-height:1.08;font-weight:800}
 .body{flex:1;display:grid;align-content:center;gap:16px;min-height:0}
-.note{font-size:14px;color:var(--muted)}
 .nav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px}
 .navb{width:46px;height:46px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);display:grid;place-items:center}
 .navb svg{width:20px;height:20px}
@@ -85,260 +89,291 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pips button{width:9px;height:9px;border-radius:999px;border:0;padding:0;background:var(--line);transition:width .25s,background .25s}
 .pips button[aria-current="true"]{width:28px;background:var(--ink)}
 .count{font:500 12px/1 var(--mono);color:var(--faint)}
-.seg{display:inline-flex;padding:4px;border-radius:999px;background:var(--surface);border:1px solid var(--line);gap:2px;flex-wrap:wrap}
+.seg{display:inline-flex;padding:4px;border-radius:999px;background:var(--surface);border:1px solid var(--line);gap:2px;flex-wrap:wrap;justify-self:start}
 .seg button{border:0;background:transparent;padding:8px 14px;border-radius:999px;font-weight:500;font-size:14px;color:var(--muted);white-space:nowrap;transition:background .2s,color .2s}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 
-/* 1 title */
-.s1{background:var(--ink);color:var(--bg);border-color:var(--ink);display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;gap:24px}
+/* 1 title: the job post as a menu */
+.s1{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .s1 .kick{color:color-mix(in srgb,var(--bg) 62%,transparent)}
-.s1 h1{font-size:clamp(30px,4.2vw,54px);line-height:1.02;font-weight:800;margin-block:12px 18px}
+.s1 h1{font-size:clamp(28px,3.8vw,48px);line-height:1.04;font-weight:800;max-width:20ch}
 .s1 h1 em{font-style:normal;color:var(--hero-accent)}
 .s1 .who{font-size:15px;color:color-mix(in srgb,var(--bg) 72%,transparent)}
-.s1 .who b{color:var(--bg);font-weight:600;display:block;font-size:17px}
-.s1 .hint{color:color-mix(in srgb,var(--bg) 62%,transparent);margin-top:22px}
+.s1 .who b{color:var(--bg);font-weight:600}
+.asks{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.asks button{width:100%;display:grid;grid-template-columns:34px minmax(0,1fr) 20px;gap:12px;align-items:center;text-align:start;padding:12px 14px;border-radius:14px;border:1px solid color-mix(in srgb,var(--bg) 18%,transparent);background:color-mix(in srgb,var(--bg) 6%,transparent);color:var(--bg);transition:background .2s,border-color .2s,transform .2s}
+.asks button:hover{background:color-mix(in srgb,var(--bg) 12%,transparent);border-color:var(--hero-accent);transform:translateY(-1px)}
+.asks .n{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--hero-accent);color:var(--ink);font:800 15px/1 var(--display)}
+.asks b{display:block;font-weight:600;font-size:15px;line-height:1.25}
+.asks small{display:block;font-size:12.5px;color:color-mix(in srgb,var(--bg) 62%,transparent);margin-top:2px}
+.asks .go{width:18px;height:18px;color:var(--hero-accent)}
+.s1 .hint{color:color-mix(in srgb,var(--bg) 62%,transparent)}
 .s1 .hint::before{background:var(--hero-accent)}
-.scene{width:100%;max-width:440px;justify-self:center;color:color-mix(in srgb,var(--bg) 78%,transparent)}
-.scene .acc{stroke:var(--hero-accent)}
-.scene .accf{fill:var(--hero-accent)}
-.scene .hook{transform-box:fill-box;transform-origin:50% 0;animation:sway 4s ease-in-out infinite}
-@keyframes sway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
-.scene .spark{transform-box:fill-box;transform-origin:center;animation:spark 2.4s ease-in-out infinite}
-@keyframes spark{0%,100%{transform:scale(.85);opacity:.8}50%{transform:scale(1.1);opacity:1}}
-@media (max-width:760px){.s1{grid-template-columns:1fr}.scene{max-width:300px;order:-1}}
+@media (max-width:640px){.asks{grid-template-columns:1fr}.asks button{padding:10px 12px}}
 
-/* 2 ranked tasks */
-.rank{display:grid;gap:8px}
-.rk{display:grid;grid-template-columns:36px 150px minmax(0,1fr) 58px;gap:12px;align-items:center;width:100%;text-align:start;border:1.5px solid transparent;background:transparent;border-radius:12px;padding:6px 8px;font-size:15px}
-.rk:hover{background:var(--surface)}
-.rk[aria-pressed="true"]{border-color:var(--accent);background:var(--soft)}
-.rk .ti{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--surface);color:var(--accent)}
-.rk[aria-pressed="true"] .ti{background:var(--card)}
-.rk .ti svg{width:20px;height:20px}
-.rk .rb{height:24px;border-radius:7px;min-width:8px;background:color-mix(in srgb,var(--accent) 32%,var(--card));transform-origin:left;transform:scaleX(0);transition:transform .8s cubic-bezier(.2,.8,.2,1)}
-.rk.top .rb{background:var(--accent)}
-.slide.on .rk .rb{transform:scaleX(1)}
-.rk .h{font:500 13px/1 var(--mono);color:var(--muted);text-align:end}
-.rk .lbl{font-weight:500}
-.tag{font:500 10px/1 var(--mono);letter-spacing:.06em;color:var(--accent);display:block;margin-top:3px}
-.detail{display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:12px;background:var(--surface);min-height:62px}
-.detail b{font:800 22px/1 var(--display);color:var(--accent);white-space:nowrap}
-.detail span{font-size:14.5px;color:var(--ink)}
-@media (max-width:560px){.rk{grid-template-columns:32px 96px minmax(0,1fr) 44px;gap:8px;font-size:13.5px;padding:5px 4px}.rk .ti{width:32px;height:32px}}
+/* 2 rollout stack */
+.stackwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:center}
+.stack{display:grid;gap:8px}
+.layer{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:start;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);transition:border-color .2s,background .2s,transform .25s;transform:translateX(calc(var(--i) * 10px))}
+.layer .li{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:var(--surface);color:var(--accent)}
+.layer .li svg{width:22px;height:22px}
+.layer b{font-weight:600}
+.layer .v{font:500 12.5px/1 var(--mono);color:var(--muted)}
+.layer[aria-pressed="true"]{border-color:var(--accent);background:var(--soft)}
+.layer[aria-pressed="true"] .li{background:var(--card)}
+.panel{border-radius:16px;background:var(--surface);padding:20px;display:grid;gap:10px;min-height:190px;align-content:start}
+.panel .big{font:800 clamp(34px,4vw,46px)/1 var(--display);color:var(--accent)}
+.panel .t{font:700 18px/1.2 var(--display)}
+.panel p{color:var(--muted);font-size:15px}
+.result{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;padding:12px 14px;border-radius:12px;border:1px dashed var(--line)}
+.result svg{width:20px;height:20px;color:var(--accent);flex:none;margin-top:2px}
+@media (max-width:760px){.stackwrap{grid-template-columns:1fr}.layer{transform:none}.panel{min-height:0}}
 
-/* 3 plan lanes + week slider */
-.lanes{display:grid;grid-template-columns:92px repeat(13,minmax(0,1fr));gap:6px 3px;align-items:center}
-.wkh{font:500 10.5px/1 var(--mono);color:var(--faint);text-align:center;border-radius:6px;padding:4px 0;transition:background .2s,color .2s}
-.wkh.cur{background:var(--ink);color:var(--bg)}
-.ln{font:600 14px/1.2 var(--display)}
-.ln small{display:block;font:500 10.5px/1.3 var(--mono);color:var(--faint);text-transform:uppercase;letter-spacing:.05em}
-.blk{min-height:54px;border-radius:10px;padding:6px 9px;font-size:13.5px;font-weight:500;display:flex;align-items:center;line-height:1.2;overflow-wrap:anywhere;border:1.5px solid transparent;text-align:start;opacity:.45;transition:opacity .25s,transform .25s,box-shadow .25s}
-.blk.t{background:var(--soft);border-color:color-mix(in srgb,var(--accent) 35%,transparent)}
-.blk.a{background:var(--auto-soft);border-color:color-mix(in srgb,var(--auto) 40%,transparent)}
-.blk.s{background:var(--surface);border:1.5px dashed var(--faint)}
-.blk.live{opacity:1;transform:translateY(-2px);box-shadow:0 10px 24px -14px color-mix(in srgb,var(--ink) 55%,transparent)}
-.weekctl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
-.weekctl output{font:800 22px/1 var(--display);white-space:nowrap}
-input[type=range]{width:100%;accent-color:var(--accent);height:28px}
-.now{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.nowc{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--surface);min-width:0}
-.nowc .d{width:10px;height:10px;border-radius:50%;margin-top:6px;flex:none;background:var(--accent)}
-.nowc.a .d{background:var(--auto)}
-.nowc b{display:block;font-weight:600;font-size:14.5px}
-.nowc span{font-size:13.5px;color:var(--muted)}
-@media (max-width:560px){.lanes{grid-template-columns:58px repeat(13,minmax(0,1fr))}.blk{font-size:10.5px;padding:4px 3px;min-height:60px}.wkh:not(.k):not(.cur){visibility:hidden}.now{grid-template-columns:1fr}}
+/* 3 power user tiles */
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tile{position:relative;border-radius:16px;border:1px solid var(--line);background:var(--surface);padding:18px;display:grid;gap:8px;align-content:start;text-align:start;min-height:200px}
+.tile .tb{font:800 clamp(38px,4.6vw,56px)/1 var(--display)}
+.tile .tl{font-weight:600}
+.tile .td{font-size:14px;color:var(--muted)}
+.tile .ti{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:var(--card);color:var(--accent)}
+.tile.au .ti{color:var(--auto)}
+.tile .ti svg{width:21px;height:21px}
+.meter{display:grid;gap:8px}
+.meter .bar{height:12px;border-radius:999px;background:var(--surface);overflow:hidden}
+.meter .fill{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--auto));border-radius:999px;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.slide.on .meter .fill{width:100%}
+.meter .ml{display:flex;justify-content:space-between;font:500 11.5px/1 var(--mono);color:var(--faint)}
+@media (max-width:760px){.tiles{grid-template-columns:1fr}.tile{min-height:0}}
 
-/* 4 dots */
-.dotwrap{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:24px;align-items:center}
-.dots{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:4px}
-.dots i{aspect-ratio:1;border-radius:50%;background:var(--dot);display:block;transition:background .35s,box-shadow .35s,transform .35s;transition-delay:var(--d,0s)}
-.dots i.p{background:var(--accent)}
-.dots i.m{background:var(--dot-mid)}
-.dots i.c{background:var(--card);box-shadow:inset 0 0 0 2.5px var(--accent);transform:scale(1.15)}
-.tally{display:grid;gap:6px}
-.tally b{font:800 clamp(40px,5vw,56px)/1 var(--display);color:var(--accent)}
-.tally span{font-size:14.5px;color:var(--muted)}
-.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13.5px;color:var(--muted)}
-.legend span{display:inline-flex;align-items:center;gap:7px}
-.legend i{width:12px;height:12px;border-radius:50%;display:inline-block;background:var(--dot)}
-.legend i.p{background:var(--accent)}.legend i.m{background:var(--dot-mid)}
-.legend i.c{background:var(--card);box-shadow:inset 0 0 0 2.5px var(--accent)}
-@media (max-width:720px){.dotwrap{grid-template-columns:1fr}.dots{grid-template-columns:repeat(20,minmax(0,1fr));gap:3px}}
+/* 4 workshop kit */
+.ws{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+.ws b{font:700 17px/1.2 var(--display)}
+.roles{display:flex;flex-wrap:wrap;gap:6px}
+.roles span{font:500 12px/1 var(--mono);padding:6px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.kit{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.kitem{display:grid;gap:8px;justify-items:start;text-align:start;padding:14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);transition:border-color .2s,background .2s,transform .2s}
+.kitem:hover{transform:translateY(-2px)}
+.kitem .ki{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--soft);color:var(--accent)}
+.kitem .ki svg{width:23px;height:23px}
+.kitem b{font-size:14.5px;font-weight:600;line-height:1.25}
+.kitem[aria-pressed="true"]{border-color:var(--accent);background:var(--soft)}
+.kitem[aria-pressed="true"] .ki{background:var(--card)}
+.kitout{min-height:52px;padding:12px 14px;border-radius:12px;background:var(--surface);font-size:14.5px;display:flex;gap:10px;align-items:center}
+.kitout b{font-weight:600;white-space:nowrap}
+@media (max-width:760px){.kit{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.kitem{grid-template-columns:34px minmax(0,1fr);align-items:center;justify-items:stretch;padding:10px;gap:10px}.kitem:hover{transform:none}.kitem .ki{width:34px;height:34px;border-radius:10px}.kitem .ki svg{width:19px;height:19px}.kitem b{font-size:13px}.kitout{flex-wrap:wrap;gap:4px 10px}.kitout b{white-space:normal}.seg button{padding:7px 11px;font-size:13px}}
 
-/* 5 flow + dial */
-.flowwrap{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:24px;align-items:center}
-.flow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:120px}
-.node{display:grid;justify-items:center;gap:8px;width:96px;text-align:center;font-size:13px;font-weight:500;line-height:1.25;animation:pop .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0s)}
-.node .nb{width:58px;height:58px;border-radius:16px;display:grid;place-items:center;background:var(--surface);color:var(--muted)}
-.node.cl .nb{background:var(--soft);color:var(--accent)}
-.node.au .nb{background:var(--auto-soft);color:var(--auto)}
-.node .nb svg{width:28px;height:28px}
-.arrow{color:var(--faint);animation:pop .45s both;animation-delay:var(--d,0s)}
-.arrow svg{width:22px;height:22px}
-@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.94)}to{opacity:1;transform:none}}
-.dial{position:relative;width:170px;height:170px;justify-self:center}
-.dial svg{width:100%;height:100%;transform:rotate(-90deg)}
-.dial .trk{stroke:var(--surface)}
-.dial .val{stroke:var(--ink);transition:stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1),stroke .3s}
-.dial[data-s="1"] .val{stroke:var(--accent)}
-.dial[data-s="2"] .val{stroke:var(--auto)}
-.dial .lab{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
-.dial .lab b{font:800 40px/1 var(--display)}
-.dial .lab span{font:500 11px/1.4 var(--mono);color:var(--faint);letter-spacing:.05em;text-transform:uppercase}
-@media (max-width:720px){.flowwrap{grid-template-columns:1fr}.dial{width:140px;height:140px;order:-1}.flow{justify-content:center;flex-wrap:nowrap;gap:2px}.node{width:64px;font-size:11.5px}.node .nb{width:46px;height:46px}.node .nb svg{width:24px;height:24px}.arrow svg{width:14px;height:14px}}
+/* 5 cases */
+.steps3{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr) 28px minmax(0,1fr);gap:8px;align-items:stretch}
+.st{border-radius:14px;padding:16px;display:grid;gap:8px;align-content:start;animation:pop .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0s)}
+.st .sl{font:500 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.st p{font-size:15px}
+.st.f{background:var(--bad-soft)}.st.f .sl{color:var(--bad)}
+.st.c{background:var(--auto-soft)}.st.c .sl{color:var(--auto)}
+.st.r{background:var(--soft)}.st.r .sl{color:var(--accent)}
+.st .sicon{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--card)}
+.st.f .sicon{color:var(--bad)}.st.c .sicon{color:var(--auto)}.st.r .sicon{color:var(--accent)}
+.st .sicon svg{width:20px;height:20px}
+.arr{display:grid;place-items:center;color:var(--faint);animation:pop .45s both;animation-delay:var(--d,0s)}
+.arr svg{width:22px;height:22px}
+.ba{display:grid;gap:6px;margin-top:4px}
+.ba .row{display:grid;grid-template-columns:52px minmax(0,1fr) 54px;gap:8px;align-items:center;font:500 12px/1 var(--mono);color:var(--muted)}
+.ba .b{height:14px;border-radius:999px;transform-origin:left;animation:grow .9s cubic-bezier(.2,.8,.2,1) both;animation-delay:.35s}
+.ba .b.o{background:color-mix(in srgb,var(--bad) 55%,var(--card))}
+.ba .b.n{background:var(--accent)}
+.ba .row span:last-child{text-align:end;color:var(--ink)}
+.where{font:500 12px/1.3 var(--mono);color:var(--faint)}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media (max-width:760px){.steps3{grid-template-columns:1fr}.arr{transform:rotate(90deg);height:20px}}
 
-/* 6 calculator */
-.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:stretch}
-.calcbox{border-radius:16px;background:var(--surface);padding:18px;display:grid;gap:12px;align-content:start}
-.calcbox label{font-size:14.5px;font-weight:500;display:flex;justify-content:space-between;gap:8px}
-.calcbox label output{font:800 18px/1 var(--display)}
-.res{display:grid;gap:4px}
-.res b{font:800 clamp(40px,5vw,58px)/1 var(--display);color:var(--accent)}
-.res span{font-size:14.5px;color:var(--muted)}
-.res small{font-size:13px;color:var(--faint)}
-.chips{display:grid;gap:10px;align-content:start}
-.chip{display:flex;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:14px}
-.chip .ci{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:var(--soft);color:var(--accent);flex:none}
-.chip.au .ci{background:var(--auto-soft);color:var(--auto)}
-.chip .ci svg{width:22px;height:22px}
-.chip b{display:block;font:700 18px/1.15 var(--display)}
-.chip span{font-size:13.5px;color:var(--muted)}
+/* 6 built */
+.built{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:18px;align-items:start}
+.blist{display:grid;gap:10px}
+.bcard{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:14px}
+.bcard .bi{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--auto-soft);color:var(--auto)}
+.bcard.cl .bi{background:var(--soft);color:var(--accent)}
+.bcard .bi svg{width:24px;height:24px}
+.bcard b{display:block;font-weight:600}
+.bcard span{font-size:13.5px;color:var(--muted)}
+.bcard .live{font:500 10px/1 var(--mono);letter-spacing:.06em;color:var(--accent);margin-inline-start:6px}
+.dash{border-radius:16px;border:1px solid var(--line);background:var(--surface);padding:16px;display:grid;gap:12px}
+.dash .dh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.dash .dh b{font:700 16px/1.2 var(--display)}
+.indesign{font:500 10.5px/1 var(--mono);letter-spacing:.06em;color:var(--warn);background:var(--warn-soft);padding:5px 8px;border-radius:6px;white-space:nowrap}
+.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.metric{background:var(--card);border-radius:12px;padding:12px;display:grid;gap:8px;animation:pop .4s both;animation-delay:var(--d,0s);min-width:0}
+.metric span{font-size:13.5px;font-weight:500;line-height:1.3}
+.metric svg{width:100%;height:26px}
+.metric .sk{stroke:var(--line);stroke-width:2;fill:none;stroke-dasharray:4 4}
+.dash .foot{font-size:12.5px;color:var(--faint)}
+@media (max-width:760px){.built{grid-template-columns:1fr}}
+
+/* 7 clients */
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:18px;align-items:start}
+.msg{border-radius:16px;background:var(--surface);padding:16px;display:grid;gap:12px}
+.bubble{background:var(--card);border-radius:14px 14px 14px 4px;padding:14px 16px;font-size:15px;line-height:1.5;border:1px solid var(--line);animation:pop .4s both}
+.bubble .to{display:block;font:500 11px/1 var(--mono);letter-spacing:.05em;color:var(--faint);text-transform:uppercase;margin-bottom:8px}
+.facts{display:grid;gap:8px}
+.fact{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;align-items:center;font-size:14.5px}
+.fact .fi{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--soft);color:var(--accent)}
+.fact .fi svg{width:20px;height:20px}
+.fact b{font-weight:600}
 .contact{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-size:15px;border-top:1px solid var(--line);padding-top:14px}
 .mail{user-select:all;font-weight:500}
-@media (max-width:720px){.calc{grid-template-columns:1fr}}
+@media (max-width:760px){.two{grid-template-columns:1fr}}
 
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
-  .rk .rb{transform:scaleX(1)}
+  .meter .fill{width:100%}
 }
 </style>
 </head>
 <body>
 
-<!-- SVG icon sprite -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="i-clip" viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 3h6v3H9zM9 11h6M9 15h4"/></symbol>
-  <symbol id="i-bill" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></symbol>
-  <symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 4v16M7 20h10M6 6h12M3 13l3-7 3 7a3 3 0 0 1-6 0zM15 13l3-7 3 7a3 3 0 0 1-6 0z"/></symbol>
-  <symbol id="i-notes" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></symbol>
-  <symbol id="i-q" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.5V14M12 17.5v.01"/></symbol>
-  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
-  <symbol id="i-key" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/></symbol>
+  <symbol id="i-rules" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></symbol>
   <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/></symbol>
-  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></symbol>
-  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
   <symbol id="i-box" viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7M12 11v10"/></symbol>
-  <symbol id="i-thumb" viewBox="0 0 24 24"><path d="M7 11v9H4v-9zM7 11l4-7a2 2 0 0 1 3 2l-1 4h6a2 2 0 0 1 2 2.3l-1.2 6A2 2 0 0 1 17.8 20H7"/></symbol>
-  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h7"/></symbol>
-  <symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></symbol>
+  <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/><path d="M7.5 15h9"/></symbol>
+  <symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 4v16M7 20h10M6 6h12M3 13l3-7 3 7a3 3 0 0 1-6 0zM15 13l3-7 3 7a3 3 0 0 1-6 0z"/></symbol>
+  <symbol id="i-slides" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h7"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+  <symbol id="i-wand" viewBox="0 0 24 24"><path d="M4 20L15 9M14 4v3M19 9h-3M17.5 5.5l-2 2M18 14v2M20 15h-2"/></symbol>
+  <symbol id="i-quiz" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.5V14M12 17.5v.01"/></symbol>
+  <symbol id="i-calc" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 18h8"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17v.01"/></symbol>
+  <symbol id="i-tool" viewBox="0 0 24 24"><path d="M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5l-2.5 2.5-2.5-2.5z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></symbol>
+  <symbol id="i-flow" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M7.5 12h4l5-6M11.5 12l5 6"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h7"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.3 7-12a7 7 0 0 0-14 0c0 5.7 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></symbol>
   <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5a5 5 0 0 1 5 5.5"/></symbol>
-  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-go" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
   <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
   <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
-  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M14 7l5 5-5 5"/></symbol>
 </svg>
 
 <header class="top"><a class="brand" href="/" aria-label="Zulqarnain Abbas, home page">Zulqarnain Abbas<small>Senior AI Engineer</small></a><a class="more" href="/#work">Case studies</a></header>
 
 <main class="wrap">
-  <div class="deck" id="deck" tabindex="0" aria-roledescription="carousel" aria-label="How I'd roll out Claude, 6 slides">
+  <div class="deck" id="deck" tabindex="0" aria-roledescription="carousel" aria-label="Your job post, answered with my own work, 7 slides">
 
-    <!-- 1 -->
-    <section class="slide s1" aria-label="Slide 1 of 6">
-      <div>
-        <p class="kick">How I'd roll out Claude</p>
-        <h1>A 300-person contractor, from licences to <em>daily use</em> in 13 weeks.</h1>
-        <p class="who"><b>Zulqarnain Abbas</b>Senior AI Engineer &amp; Tech Lead</p>
-        <p class="hint">Swipe, or use the arrows below</p>
+    <!-- 1 · the job post as a menu -->
+    <section class="slide s1" aria-label="Slide 1 of 7">
+      <div class="sh">
+        <p class="kick">AI Enablement Consultant &amp; Trainer · your job post, answered</p>
+        <h1>What you're hiring for, and <em>where I've already done it.</em></h1>
       </div>
-      <svg class="scene" viewBox="0 0 320 220" role="img" aria-label="A building site with a crane">
-        <g class="ic" stroke-width="2">
-          <path d="M10 200h300"/>
-          <path d="M150 200V96h80v104M150 122h80M150 148h80M150 174h80M176 96v104M204 96v104"/>
-          <path d="M60 200V40M52 200V48M60 40l-8 8M52 48h8M52 72h8M52 96h8M52 120h8M52 144h8M52 168h8M52 72l8-8M52 96l8-8M52 120l8-8M52 144l8-8M52 168l8-8"/>
-          <path d="M36 40h190M56 40L86 22h8l10 18M36 40v10h14V40"/>
-        </g>
-        <g class="hook"><path class="ic acc" stroke-width="2" d="M188 40v34"/><rect class="ic acc" stroke-width="2" x="176" y="74" width="24" height="16" rx="2"/></g>
-        <g class="ic" stroke-width="2" opacity=".55"><path d="M246 200v-20M240 186h12M270 200v-16M264 190h12M120 200v-18M114 188h12"/><circle cx="246" cy="174" r="4"/><circle cx="270" cy="178" r="4"/><circle cx="120" cy="176" r="4"/></g>
-        <path class="spark accf" d="M262 70l5 16 16 5-16 5-5 16-5-16-16-5 16-5z"/>
-      </svg>
-    </section>
-
-    <!-- 2 -->
-    <section class="slide" aria-label="Slide 2 of 6">
-      <div class="sh"><div><p class="kick">Step 1 · Weeks 1 to 2</p><h2>First, find the work people repeat.</h2></div><span class="sample">SAMPLE DATA</span></div>
       <div class="body">
-        <div class="rank" id="rank"></div>
-        <div class="detail" id="rankDetail" aria-live="polite"></div>
-        <p class="hint">Tap a task</p>
-      </div>
-    </section>
-
-    <!-- 3 -->
-    <section class="slide" aria-label="Slide 3 of 6">
-      <div class="sh"><div><p class="kick">Step 2 · The plan</p><h2>Two tracks at once.</h2></div></div>
-      <div class="body">
-        <div class="lanes" id="lanes"></div>
-        <div class="weekctl"><output id="wkOut" class="num" for="wk">Week 1</output><input id="wk" type="range" min="1" max="13" step="1" value="1" aria-label="Week"></div>
-        <div class="now" id="now" aria-live="polite"></div>
-        <p class="hint">Drag through the weeks</p>
-      </div>
-    </section>
-
-    <!-- 4 -->
-    <section class="slide" aria-label="Slide 4 of 6">
-      <div class="sh"><div><p class="kick">Step 3 · Weeks 3 to 11</p><h2>Everyone learns it on their own work.</h2></div><span class="sample">SAMPLE DATA</span></div>
-      <div class="body">
-        <div class="seg" role="group" aria-label="Training stage" id="trainSeg">
-          <button type="button" data-t="0" aria-pressed="true">Week 3</button>
-          <button type="button" data-t="1" aria-pressed="false">Week 6</button>
-          <button type="button" data-t="2" aria-pressed="false">Week 11</button>
+        <ul class="asks" id="asks"></ul>
+        <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center">
+          <p class="who"><b>Zulqarnain Abbas</b> · Senior AI Engineer &amp; Tech Lead · Lahore</p>
+          <p class="hint">Tap one, or swipe through</p>
         </div>
-        <div class="dotwrap">
-          <div class="dots" id="dots" role="img" aria-label="300 people"></div>
-          <div class="tally" aria-live="polite"><b class="num" id="tallyN">20</b><span id="tallyT">people in the pilot group</span></div>
-        </div>
-        <div class="legend"><span><i class="p"></i>Pilot group</span><span><i class="c"></i>Champions, 2 per team</span><span><i class="m"></i>Trained</span><span><i></i>Not yet</span></div>
       </div>
     </section>
 
-    <!-- 5 -->
-    <section class="slide" aria-label="Slide 5 of 6">
-      <div class="sh"><div><p class="kick">Step 4 · Weeks 4 to 13</p><h2>Then automate the biggest one.</h2></div><span class="sample">SAMPLE DATA</span></div>
+    <!-- 2 · lead a rollout -->
+    <section class="slide" aria-label="Slide 2 of 7">
+      <div class="sh"><span class="ask">Lead Claude rollouts, from setup to everyday use</span><h2>I built my Claude setup in layers, then drove adoption across my team.</h2></div>
       <div class="body">
-        <div class="seg" role="group" aria-label="Stage" id="flowSeg">
-          <button type="button" data-f="0" aria-pressed="true">Today</button>
-          <button type="button" data-f="1" aria-pressed="false">Trained</button>
-          <button type="button" data-f="2" aria-pressed="false">Automated</button>
+        <div class="stackwrap">
+          <div class="stack" id="stack"></div>
+          <div class="panel" id="stackPanel" aria-live="polite"></div>
         </div>
-        <div class="flowwrap">
-          <div class="flow" id="flow" aria-live="polite"></div>
-          <div class="dial" id="dial" data-s="0">
-            <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="trk" cx="60" cy="60" r="52" fill="none" stroke-width="12"/><circle class="val" id="dialVal" cx="60" cy="60" r="52" fill="none" stroke-width="12" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="0"/></svg>
-            <div class="lab"><b class="num" id="dialN">60</b><span>min a day</span></div>
+        <div class="result"><svg class="ic"><use href="#i-check"/></svg><span>The result at WOW Webinar: <b>Claude Code in daily development</b>, AI-assisted review standards on every pull request, and AI skill assessed in our last hiring round.</span></div>
+      </div>
+    </section>
+
+    <!-- 3 · power user -->
+    <section class="slide" aria-label="Slide 3 of 7">
+      <div class="sh"><span class="ask">A Claude power user who keeps up on their own</span><h2>I live in Claude, and I've written tasks for the benchmarks models are judged on.</h2></div>
+      <div class="body">
+        <div class="tiles">
+          <div class="tile"><span class="ti"><svg class="ic"><use href="#i-chat"/></svg></span><span class="tb num" data-count="8515">8,515</span><span class="tl">prompts to Claude Code</span><span class="td">Over 217 active days, Feb to Nov 2026. About 39 a day.</span></div>
+          <div class="tile au"><span class="ti"><svg class="ic"><use href="#i-flask"/></svg></span><span class="tb num" data-count="2">2</span><span class="tl">AI benchmarks I wrote tasks for</span><span class="td">Terminal Bench 1.0 and 2.0, used to train and judge frontier models. Top performer on both.</span></div>
+          <div class="tile"><span class="ti"><svg class="ic"><use href="#i-scale"/></svg></span><span class="tb num" data-count="1">1</span><span class="tl">scored bake-off to swap models</span><span class="td">When our models were being retired, I picked the replacements by test scores, not by feel.</span></div>
+        </div>
+        <div class="meter" aria-hidden="true"><div class="bar"><div class="fill"></div></div><div class="ml"><span>Feb 2026</span><span>Active days</span><span>Nov 2026</span></div></div>
+      </div>
+    </section>
+
+    <!-- 4 · training -->
+    <section class="slide" aria-label="Slide 4 of 7">
+      <div class="sh"><span class="ask">Structured training, and the material behind it</span><h2>I built a Claude workshop for every role, and ran it.</h2></div>
+      <div class="body">
+        <div class="ws"><b>"Adopting Agentic AI to Be 10× Productive"</b><span class="tagline"><b>60 min</b> · hands-on · <b>10 to 25</b> colleagues</span></div>
+        <div class="roles"><span>Engineering</span><span>Business</span><span>Ops</span><span>Leadership</span></div>
+        <div class="kit" id="kit"></div>
+        <div class="kitout" id="kitOut" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- 5 · find where it breaks -->
+    <section class="slide" aria-label="Slide 5 of 7">
+      <div class="sh"><span class="ask">Map the workflow, find where it breaks, propose the fix</span><h2>I find the real problem first. Three times it mattered.</h2></div>
+      <div class="body">
+        <div class="seg" role="group" aria-label="Case" id="caseSeg">
+          <button type="button" data-c="0" aria-pressed="true">Agent handoffs</button>
+          <button type="button" data-c="1" aria-pressed="false">Ad quality</button>
+          <button type="button" data-c="2" aria-pressed="false">Assistant accuracy</button>
+        </div>
+        <p class="where" id="caseWhere"></p>
+        <div class="steps3" id="caseSteps" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- 6 · built around real work -->
+    <section class="slide" aria-label="Slide 6 of 7">
+      <div class="sh"><span class="ask">Build automations, dashboards and artifacts around real work</span><h2>I build things that run in production.</h2></div>
+      <div class="body">
+        <div class="built">
+          <div class="blist">
+            <div class="bcard"><span class="bi"><svg class="ic"><use href="#i-flow"/></svg></span><div><b>~30 AI agents in one pipeline<span class="live">LIVE</span></b><span>One website link in, a whole webinar funnel out (WOW Webinar).</span></div></div>
+            <div class="bcard cl"><span class="bi"><svg class="ic"><use href="#i-chat"/></svg></span><div><b>Studio: chat that runs the whole webinar funnel</b><span>The AI proposes a change; code checks it before it's applied.</span></div></div>
+            <div class="bcard cl"><span class="bi"><svg class="ic"><use href="#i-file"/></svg></span><div><b>JebMap: bank statements explained<span class="live">LIVE</span></b><span>PDFs in, every rupee explained. I use it every day.</span></div></div>
+          </div>
+          <div class="dash">
+            <div class="dh"><b>Views by role</b><span class="indesign">IN DESIGN NOW</span></div>
+            <div class="seg" role="group" aria-label="Role" id="roleSeg">
+              <button type="button" data-r="0" aria-pressed="true">CTO</button>
+              <button type="button" data-r="1" aria-pressed="false">Eng manager</button>
+              <button type="button" data-r="2" aria-pressed="false">Product owner</button>
+            </div>
+            <div class="metrics" id="metrics" aria-live="polite"></div>
+            <p class="foot">Part of the AI operating system I'm designing for a software team: each role sees what it needs, nothing else.</p>
           </div>
         </div>
-        <p class="note">A superintendent's daily report.</p>
       </div>
     </section>
 
-    <!-- 6 -->
-    <section class="slide" aria-label="Slide 6 of 6">
-      <div class="sh"><div><p class="kick">By week 13</p><h2>What the company has at the end.</h2></div><span class="sample">SAMPLE DATA</span></div>
+    <!-- 7 · clients and US hours -->
+    <section class="slide" aria-label="Slide 7 of 7">
+      <div class="sh"><span class="ask">Explain AI to everyone, from frontline staff to the C-suite</span><h2>I explain the same change to engineers and to the business.</h2></div>
       <div class="body">
-        <div class="calc">
-          <div class="calcbox">
-            <label for="supers">Superintendents <output id="supOut" class="num" for="supers">40</output></label>
-            <input id="supers" type="range" min="10" max="80" step="5" value="40">
-            <div class="res"><b class="num" id="hrs">183 h</b><span>back every week, on daily reports alone</span><small id="fte">About 4.6 full-time people</small></div>
+        <div class="two">
+          <div class="msg">
+            <div class="seg" role="group" aria-label="Audience" id="audSeg">
+              <button type="button" data-a="0" aria-pressed="true">To the business</button>
+              <button type="button" data-a="1" aria-pressed="false">To engineers</button>
+            </div>
+            <div id="bubble" aria-live="polite"></div>
+            <p class="tagline">A real WOW Webinar change, explained for both audiences.</p>
           </div>
-          <div class="chips">
-            <div class="chip"><span class="ci"><svg class="ic"><use href="#i-users"/></svg></span><div><b>70% weekly use</b><span>The target for the whole team</span></div></div>
-            <div class="chip au"><span class="ci"><svg class="ic"><use href="#i-user"/></svg></span><div><b>An owner for each automation</b><span>And a person approves what it does</span></div></div>
-            <div class="chip"><span class="ci"><svg class="ic"><use href="#i-check"/></svg></span><div><b>Champions in every team</b><span>So it keeps going after I hand over</span></div></div>
+          <div class="facts">
+            <div class="fact"><span class="fi"><svg class="ic"><use href="#i-pin"/></svg></span><span><b>3+ years with US clients</b> in Austin and Miami</span></div>
+            <div class="fact"><span class="fi"><svg class="ic"><use href="#i-clock"/></svg></span><span><b>Works in any timezone</b>, US hours included</span></div>
+            <div class="fact"><span class="fi"><svg class="ic"><use href="#i-users"/></svg></span><span><b>Client meetings</b>, and delivery for a team split between Pakistan and Vietnam</span></div>
+            <div class="fact"><span class="fi"><svg class="ic"><use href="#i-check"/></svg></span><span><b>Report to the CTO</b> and own the technical decisions</span></div>
           </div>
         </div>
-        <div class="contact"><b>Zulqarnain Abbas</b><span class="mail">hello@zulqarnainabbas.dev</span><a href="https://zulqarnainabbas.dev" target="_blank" rel="noopener">zulqarnainabbas.dev</a></div>
+        <div class="contact"><b>Zulqarnain Abbas</b><span class="mail">hello@zulqarnainabbas.dev</span><a href="https://zulqarnainabbas.dev" target="_blank" rel="noopener">zulqarnainabbas.dev</a><a href="https://www.linkedin.com/in/zulqarabbas" target="_blank" rel="noopener">LinkedIn</a></div>
       </div>
     </section>
   </div>
@@ -346,7 +381,7 @@ input[type=range]{width:100%;accent-color:var(--accent);height:28px}
   <div class="nav">
     <button class="navb" type="button" id="prev" aria-label="Previous slide"><svg class="ic"><use href="#i-left"/></svg></button>
     <div class="pips" id="pips"></div>
-    <span class="count num" id="count">1 / 6</span>
+    <span class="count num" id="count">1 / 7</span>
     <button class="navb" type="button" id="next" aria-label="Next slide"><svg class="ic"><use href="#i-right"/></svg></button>
   </div>
 </main>
@@ -354,103 +389,129 @@ input[type=range]{width:100%;accent-color:var(--accent);height:28px}
 <script>
 (function(){
   "use strict";
+  // Every fact below comes from Zulqar's profile, his approved résumé, the application's answers.md, or (role views) ~/AirBridge/ai-native-os/DECISIONS.md. Checked by the verifier 2026-12-03. Keep it that way.
   var $=function(id){return document.getElementById(id);};
   var ico=function(id){return '<svg class="ic"><use href="#'+id+'"/></svg>';};
+  var esc=function(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;");};
 
-  /* ---- slide 2: ranked tasks ---- */
-  var TASKS=[
-    {n:"Daily reports",h:200,i:"i-clip",big:"200 h",d:"40 superintendents, about an hour each, every day."},
-    {n:"Pay applications",h:30,i:"i-bill",big:"30 h",d:"Monthly billing packages for each owner, put together by hand."},
-    {n:"Bid leveling",h:25,i:"i-scale",big:"25 h",d:"Comparing subcontractor bids line by line."},
-    {n:"Meeting minutes",h:20,i:"i-notes",big:"20 h",d:"Weekly site and owner meetings, written up afterwards."},
-    {n:"RFIs",h:15,i:"i-q",big:"15 h",d:"Questions to the architect, chased and logged."}
+  /* ---- slide 1: the six asks, each a jump link ---- */
+  var ASKS=[
+    ["Lead Claude rollouts","My setup, and my team's adoption",1],
+    ["Be a Claude power user","8,515 prompts this year",2],
+    ["Train every level, build the material","My workshop kit",3],
+    ["Map the workflow, find where it breaks","Three real cases",4],
+    ["Build automations and dashboards","What I've shipped",5],
+    ["Explain it to everyone, on US hours","Clients in Austin and Miami",6]
   ];
-  var rank=$("rank"), rd=$("rankDetail");
-  rank.innerHTML=TASKS.map(function(t,k){
-    return '<button type="button" class="rk'+(k===0?" top":"")+'" data-k="'+k+'" aria-pressed="'+(k===0)+'">'+
-      '<span class="ti">'+ico(t.i)+'</span><span class="lbl">'+t.n+(k===0?'<span class="tag">START HERE</span>':'')+'</span>'+
-      '<span class="rb" style="width:'+(t.h/2)+'%;transition-delay:'+(k*.08)+'s"></span><span class="h num">'+t.h+' h</span></button>';
+  $("asks").innerHTML=ASKS.map(function(a,k){
+    return '<li><button type="button" data-go="'+a[2]+'"><span class="n">'+(k+1)+'</span><span><b>'+a[0]+'</b><small>'+a[1]+'</small></span><svg class="ic go"><use href="#i-go"/></svg></button></li>';
   }).join("");
-  function pickTask(k){
-    [].forEach.call(rank.children,function(b,j){b.setAttribute("aria-pressed",String(j===k));});
-    rd.innerHTML='<b class="num">'+TASKS[k].big+'</b><span>a week. '+TASKS[k].d+'</span>';
-  }
-  rank.addEventListener("click",function(e){var b=e.target.closest(".rk"); if(b) pickTask(+b.dataset.k);});
-  pickTask(0);
+  $("asks").addEventListener("click",function(e){var b=e.target.closest("button[data-go]"); if(b) go(+b.dataset.go);});
 
-  /* ---- slide 3: plan lanes ---- */
-  var BLOCKS=[
-    {l:0,s:1,e:2,c:"s",n:"Listen + set up",d:"Sit with each team. Everyone gets Claude with the right access."},
-    {l:1,s:3,e:5,c:"t",n:"Pilot group",d:"20 people from different teams try it on their real work."},
-    {l:1,s:6,e:10,c:"t",n:"Training for everyone",d:"Short sessions by team, on their own tasks."},
-    {l:1,s:11,e:13,c:"t",n:"Scale",d:"Champions run it. Usage is checked every week."},
-    {l:2,s:3,e:5,c:"a",n:"First quick win",d:"Claude drafts the daily report from a voice note."},
-    {l:2,s:6,e:10,c:"a",n:"Build + test",d:"The report files itself in Procore. Tested on past reports."},
-    {l:2,s:11,e:13,c:"a",n:"Hand over",d:"A named owner, a person approving, and the docs."}
+  /* ---- slide 2: the setup stack ---- */
+  var LAYERS=[
+    {i:"i-rules",n:"Rules",v:"6 files",big:"6 files",t:"My rules Claude follows",d:"A CLAUDE.md plus five rule files: coding style, testing, git, security, and one for risky data work."},
+    {i:"i-spark",n:"Skills",v:"11 skills",big:"11 skills",t:"Repeatable workflows",d:"Three skills I wrote (planning, deep PR review, prototype breakdown), plus eight workflow skills I adapted from a client team's skills."},
+    {i:"i-shield",n:"Guardrails",v:"13 rules",big:"13 rules",t:"Things Claude can't do",d:"No force-push, no auto-merge, no reading secrets. A command guard tested on 21 cases."},
+    {i:"i-eye",n:"Review agents",v:"~277 PRs",big:"~277",t:"Pull requests I reviewed",d:"Using Claude review skills, including my own deep PR-review skill. A verifier agent checks my own work before I call it done."},
+    {i:"i-box",n:"One-command install",v:"dry run",big:"1 command",t:"So others can adopt it",d:"The whole setup installs with one command. It shows what it will change first and backs up the old setup."}
   ];
-  var lanes=$("lanes"), h='<span></span>';
-  for(var w=1;w<=13;w++) h+='<span class="wkh'+(w===1||w===6||w===13?" k":"")+'" data-w="'+w+'">'+(w===1?"wk 1":w)+'</span>';
-  // One grid row per lane: label in column 1, then each block placed by its weeks (week w = grid column w+1).
-  var LANE_LABELS=['Both<small>to start</small>','The team<small>learns it</small>','The work<small>gets automated</small>'];
-  LANE_LABELS.forEach(function(label,l){
-    h+='<span class="ln" style="grid-column:1">'+label+'</span>';
-    BLOCKS.forEach(function(b,k){
-      if(b.l!==l) return;
-      h+='<button type="button" class="blk '+b.c+'" data-k="'+k+'" style="grid-column:'+(b.s+1)+' / span '+(b.e-b.s+1)+'">'+b.n+'</button>';
-    });
-  });
-  lanes.innerHTML=h;
-  var wk=$("wk"), wkOut=$("wkOut"), now=$("now");
-  function setWeek(w){
-    wk.value=w; wkOut.textContent="Week "+w;
-    [].forEach.call(lanes.querySelectorAll(".wkh"),function(x){x.classList.toggle("cur",+x.dataset.w===w);});
-    var live=[];
-    [].forEach.call(lanes.querySelectorAll(".blk"),function(x){var b=BLOCKS[+x.dataset.k]; var on=w>=b.s&&w<=b.e; x.classList.toggle("live",on); if(on) live.push(b);});
-    now.innerHTML=live.map(function(b){return '<div class="nowc'+(b.c==="a"?" a":"")+'"><span class="d"></span><div><b>'+b.n+'</b><span>'+b.d+'</span></div></div>';}).join("");
+  var stack=$("stack"), sp=$("stackPanel");
+  stack.innerHTML=LAYERS.map(function(l,k){
+    return '<button type="button" class="layer" style="--i:'+k+'" data-k="'+k+'" aria-pressed="'+(k===0)+'"><span class="li">'+ico(l.i)+'</span><b>'+l.n+'</b><span class="v num">'+l.v+'</span></button>';
+  }).join("");
+  function pickLayer(k){
+    [].forEach.call(stack.children,function(b,j){b.setAttribute("aria-pressed",String(j===k));});
+    var l=LAYERS[k]; sp.innerHTML='<span class="big num">'+l.big+'</span><span class="t">'+l.t+'</span><p>'+l.d+'</p>';
   }
-  wk.addEventListener("input",function(){setWeek(+wk.value);});
-  lanes.addEventListener("click",function(e){var x=e.target.closest(".blk"); if(x) setWeek(BLOCKS[+x.dataset.k].s);});
-  setWeek(1);
+  stack.addEventListener("click",function(e){var b=e.target.closest(".layer"); if(b) pickLayer(+b.dataset.k);});
+  pickLayer(0);
 
-  /* ---- slide 4: dots ---- */
-  var dots=$("dots"), champs={22:1,29:1,35:1,41:1,47:1,53:1,59:1,65:1,71:1,77:1,83:1,89:1} /* 12 champions, all inside the first 92 trained */, dh="";
-  for(var i=0;i<300;i++) dh+='<i style="--d:'+(Math.floor(i/30)*0.03+ (i%30)*0.004).toFixed(3)+'s"></i>';
-  dots.innerHTML=dh;
-  var STAGES=[{n:20,t:"people in the pilot group"},{n:92,t:"trained, with a champion in every team"},{n:300,t:"trained. The whole company."}];
-  function setStage(s){
-    [].forEach.call($("trainSeg").children,function(b){b.setAttribute("aria-pressed",String(+b.dataset.t===s));});
-    [].forEach.call(dots.children,function(d,k){
-      var c=""; if(k<20) c="p"; else if(s>=1&&champs[k]) c="c"; else if(s===1&&k<92) c="m"; else if(s===2) c="m";
-      d.className=c;
+  /* ---- slide 3: count-up when the slide opens ---- */
+  function countUp(){
+    var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+    [].forEach.call(document.querySelectorAll("[data-count]"),function(el){
+      var to=+el.dataset.count, t0=null, dur=1100;
+      if(reduce||to<10){ el.textContent=to.toLocaleString("en-US"); return; }
+      function step(ts){ if(t0===null) t0=ts; var p=Math.min(1,(ts-t0)/dur), e=1-Math.pow(1-p,3); el.textContent=Math.round(to*e).toLocaleString("en-US"); if(p<1) requestAnimationFrame(step); }
+      requestAnimationFrame(step);
     });
-    $("tallyN").textContent=STAGES[s].n; $("tallyT").textContent=STAGES[s].t;
-    dots.setAttribute("aria-label","300 people: "+STAGES[s].n+" "+STAGES[s].t);
   }
-  $("trainSeg").addEventListener("click",function(e){var b=e.target.closest("button"); if(b) setStage(+b.dataset.t);});
-  setStage(0);
 
-  /* ---- slide 5: flow + dial ---- */
-  var FLOWS=[
-    {m:60,steps:[["i-notes","Notes all day",""],["i-cam","Photos",""],["i-key","Types it up",""],["i-doc","Report done",""]]},
-    {m:20,steps:[["i-mic","Voice note",""],["i-spark","Claude drafts it","cl"],["i-check","He checks it",""],["i-doc","Report done",""]]},
-    {m:5,steps:[["i-mic","Voice note",""],["i-gear","Runs on its own","au"],["i-box","Filed in Procore","au"],["i-thumb","He approves",""]]}
+  /* ---- slide 4: the workshop kit ---- */
+  var KIT=[
+    ["i-slides","24-slide deck","24 slides for a 60-minute, hands-on session."],
+    ["i-book","Setup guide","Step by step: getting Claude Code installed and set up."],
+    ["i-list","Prompt library by role","60+ prompts, sorted by role: engineering, business, ops, leadership."],
+    ["i-wand","CLAUDE.md wizard","Helps a team write its CLAUDE.md, the rules Claude follows."],
+    ["i-quiz","Quizzes","Checks along the way."],
+    ["i-calc","ROI calculator","Puts a number on the time AI saves."],
+    ["i-code","Demo project","A project to practice on."]
   ];
-  var flow=$("flow"), C=326.7;
-  function setFlow(f){
-    [].forEach.call($("flowSeg").children,function(b){b.setAttribute("aria-pressed",String(+b.dataset.f===f));});
-    flow.innerHTML=FLOWS[f].steps.map(function(s,k){
-      return (k?'<span class="arrow" style="--d:'+(k*.12-.06)+'s">'+ico("i-arrow")+'</span>':'')+
-        '<div class="node '+s[2]+'" style="--d:'+(k*.12)+'s"><span class="nb">'+ico(s[0])+'</span>'+s[1]+'</div>';
-    }).join("");
-    $("dial").dataset.s=f; $("dialVal").style.strokeDashoffset=(C*(1-FLOWS[f].m/60)).toFixed(1); $("dialN").textContent=FLOWS[f].m;
+  var kit=$("kit"), ko=$("kitOut");
+  kit.innerHTML=KIT.map(function(x,k){return '<button type="button" class="kitem" data-k="'+k+'" aria-pressed="'+(k===2)+'"><span class="ki">'+ico(x[0])+'</span><b>'+x[1]+'</b></button>';}).join("");
+  function pickKit(k){
+    [].forEach.call(kit.children,function(b,j){b.setAttribute("aria-pressed",String(j===k));});
+    ko.innerHTML='<b>'+KIT[k][1]+'</b><span>'+KIT[k][2]+'</span>';
   }
-  $("flowSeg").addEventListener("click",function(e){var b=e.target.closest("button"); if(b) setFlow(+b.dataset.f);});
-  setFlow(0);
+  kit.addEventListener("click",function(e){var b=e.target.closest(".kitem"); if(b) pickKit(+b.dataset.k);});
+  pickKit(2);
 
-  /* ---- slide 6: calculator (sample: 55 min saved a day, 5 days) ---- */
-  var sup=$("supers");
-  function calc(){ var n=+sup.value, hrs=Math.round(n*55*5/60); $("supOut").textContent=n; $("hrs").textContent=hrs+" h"; $("fte").textContent="About "+(hrs/40).toFixed(1)+" full-time people"; }
-  sup.addEventListener("input",calc); calc();
+  /* ---- slide 5: three cases, found → changed → result ---- */
+  var CASES=[
+    {w:"WOW Webinar · ~30 AI agents",
+     f:"Agents were quietly reading the wrong fields. The output got worse and nothing raised an error.",
+     c:"I gave every handoff a typed contract, checked when the system starts.",
+     r:"A bad handoff now fails at build or startup, not in a customer's run.", ba:null},
+    {w:"WOW Webinar · AI ads for Meta, LinkedIn and X",
+     f:"63 of the 64 prompt lines were the same across four ad styles, so the four styles were nearly one prompt.",
+     c:"I rewrote the near-identical prompts across the four styles and made the ads brand-aware.",
+     r:"Color error dropped from ΔE 24 to 5. Lower means closer to the brand's real colors.", ba:[["Before",24,"ΔE 24"],["After",5,"ΔE 5"]]},
+    {w:"Autolabs (US client) · assistant on Amazon Lex",
+     f:"The assistant got only 25% of intents right.",
+     c:"I led a generative-AI layer on OpenAI, with an evaluation workflow, then rolled it out.",
+     r:"Intent accuracy went from 25% to 90%.", ba:[["Before",25,"25%"],["After",90,"90%"]]}
+  ];
+  function setCase(c){
+    [].forEach.call($("caseSeg").children,function(b){b.setAttribute("aria-pressed",String(+b.dataset.c===c));});
+    var x=CASES[c]; $("caseWhere").textContent=x.w;
+    var bars="";
+    if(x.ba){ var max=Math.max(x.ba[0][1],x.ba[1][1]); bars='<div class="ba">'+x.ba.map(function(r,k){return '<div class="row"><span>'+r[0]+'</span><div class="b '+(k?"n":"o")+'" style="width:'+(r[1]/max*100)+'%"></div><span>'+esc(r[2])+'</span></div>';}).join("")+'</div>'; }
+    $("caseSteps").innerHTML=
+      '<div class="st f" style="--d:0s"><span class="sicon">'+ico("i-alert")+'</span><span class="sl">What I found</span><p>'+esc(x.f)+'</p></div>'+
+      '<span class="arr" style="--d:.1s">'+ico("i-go")+'</span>'+
+      '<div class="st c" style="--d:.15s"><span class="sicon">'+ico("i-tool")+'</span><span class="sl">What I changed</span><p>'+esc(x.c)+'</p></div>'+
+      '<span class="arr" style="--d:.25s">'+ico("i-go")+'</span>'+
+      '<div class="st r" style="--d:.3s"><span class="sicon">'+ico("i-check")+'</span><span class="sl">Result</span><p>'+esc(x.r)+'</p>'+bars+'</div>';
+  }
+  $("caseSeg").addEventListener("click",function(e){var b=e.target.closest("button"); if(b) setCase(+b.dataset.c);});
+  setCase(0);
+
+  /* ---- slide 6: role dashboards (decided design, not built yet) ---- */
+  var ROLES=[
+    ["How often we ship","Time from code to production","How often a release breaks","Time to recover"],
+    ["Items delivered per week","Time from start to delivered","Time PRs wait for review","Blocked and in-progress work"],
+    ["Delivered vs planned this sprint","What shipped, in plain words","Approvals and sign-offs waiting on me"]
+  ];
+  var spark='<svg viewBox="0 0 100 26" preserveAspectRatio="none" aria-hidden="true"><path class="sk" d="M0 20 L20 16 L40 18 L60 10 L80 12 L100 6"/></svg>';
+  function setRole(r){
+    [].forEach.call($("roleSeg").children,function(b){b.setAttribute("aria-pressed",String(+b.dataset.r===r));});
+    $("metrics").innerHTML=ROLES[r].map(function(m,k){return '<div class="metric" style="--d:'+(k*.06)+'s"><span>'+m+'</span>'+spark+'</div>';}).join("");
+  }
+  $("roleSeg").addEventListener("click",function(e){var b=e.target.closest("button"); if(b) setRole(+b.dataset.r);});
+  setRole(0);
+
+  /* ---- slide 7: one change, two audiences ---- */
+  var AUD=[
+    ["To the business","Our AI agents can no longer quietly pass each other the wrong data. If they do, it fails at build or startup, not in a customer's webinar."],
+    ["To engineers","Every agent now has typed inputs and outputs, and the graph is validated at startup. A schema mismatch fails at build or startup instead of drifting silently in production. Runs are traced."]
+  ];
+  function setAud(a){
+    [].forEach.call($("audSeg").children,function(b){b.setAttribute("aria-pressed",String(+b.dataset.a===a));});
+    $("bubble").innerHTML='<div class="bubble"><span class="to">'+AUD[a][0]+'</span>'+esc(AUD[a][1])+'</div>';
+  }
+  $("audSeg").addEventListener("click",function(e){var b=e.target.closest("button"); if(b) setAud(+b.dataset.a);});
+  setAud(0);
 
   /* ---- deck navigation ---- */
   var deck=$("deck"), slides=[].slice.call(deck.children), pips=$("pips"), prev=$("prev"), next=$("next"), cur=-1;
@@ -460,12 +521,13 @@ input[type=range]{width:100%;accent-color:var(--accent);height:28px}
     slides.forEach(function(s,j){s.classList.toggle("on",j===i);});
     [].forEach.call(pips.children,function(b,j){b.setAttribute("aria-current",String(j===i));});
     prev.disabled=i===0; next.disabled=i===slides.length-1; $("count").textContent=(i+1)+" / "+slides.length;
-    if(i===4) setFlow(+$("dial").dataset.s); // replay the flow when the slide comes into view
+    if(i===2) countUp();
+    if(i===4) setCase(+($("caseSeg").querySelector('[aria-pressed="true"]').dataset.c)); // replay the case animation
   }
   function go(i){ i=Math.max(0,Math.min(slides.length-1,i)); mark(i); deck.scrollTo({left:slides[i].offsetLeft-deck.offsetLeft,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}); }
   prev.addEventListener("click",function(){go(cur-1);});
   next.addEventListener("click",function(){go(cur+1);});
-  // Left/Right always change the slide, even when a range slider has focus (its value still moves with Up/Down or a drag).
+  // Left/Right always change the slide, even when a control has focus.
   document.addEventListener("keydown",function(e){ if(e.altKey||e.ctrlKey||e.metaKey) return; if(e.key==="ArrowRight"){e.preventDefault();go(cur+1);} if(e.key==="ArrowLeft"){e.preventDefault();go(cur-1);} });
   var t; deck.addEventListener("scroll",function(){ clearTimeout(t); t=setTimeout(function(){ mark(Math.round(deck.scrollLeft/Math.max(1,deck.clientWidth+16))); },80); },{passive:true});
   mark(0);
