@@ -1,0 +1,24 @@
+/* Selected work gallery (R2 prototype `.cases` / `.case`, lines 79-89): a 2x2 grid of live replays with the text
+   under each, one column under 900px. All four slots are replay animations (components/work/anim/) shown on
+   the dark `.wk-vis` stage. Imported by components/work/CaseCard.tsx. Tokens from app/globals.css; `.kick`,
+   `.result`, `.more` are the shared foundations there. */
+
+.wk-cases { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(48px, 5vw, 72px) var(--gap); }
+.wk-case { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+/* isolation keeps the replays' own z-indexes (toasts) inside the stage, under the card link's overlay. */
+.wk-vis { border-radius: 20px; overflow: hidden; background: var(--stage); aspect-ratio: 1.56; display: grid; align-items: center; isolation: isolate; }
+/* The replay brings its own frame (radius, shadow); the stage here is the frame. */
+.wk-vis .rs { border-radius: 0; box-shadow: none; }
+@media (max-width: 520px) { .wk-vis { aspect-ratio: auto; } }
+.wk-txt { display: flex; flex-direction: column; gap: 12px; padding-inline-end: 12px; min-width: 0; }
+.wk-txt h3 {
+  font: 700 clamp(22px, 0.6vw + 17px, 26px) / 1.15 var(--font-bricolage, sans-serif), "Arial Black", Arial, sans-serif;
+  letter-spacing: -0.025em; overflow-wrap: anywhere;
+}
+.wk-txt .result { font-size: 15.5px; margin: 0; }
+.wk-txt .more { margin-block-start: 4px; align-self: flex-start; }
+/* Whole-card link (CaseCard `linked`): the one "Read the case study" link covers the card with its ::after, so the
+   stage and text click through to the case study without a second link or tab stop. */
+.wk-case.linked { position: relative; }
+.wk-case.linked .more::after { content: ""; position: absolute; inset: 0; }
+@media (max-width: 900px) { .wk-cases { grid-template-columns: 1fr; } }

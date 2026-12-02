@@ -1,0 +1,47 @@
+/* Shared stage for the case-study replays (ReplayStage.tsx). The stage is a deliberate dark screen in
+   both themes, so it uses its own colours, not the page tokens. The scene is authored at a fixed size
+   (--rs-w x --rs-h, unitless px set inline) and scaled to the stage width with container units:
+   tan(atan2(100cqw, W)) is the unitless ratio stage-width / W. Below 420px the stacked size is used.
+   Support for the CSS path: Chrome/Edge 111+, Safari 16+, Firefox 110+. Elsewhere the @supports block
+   is skipped, the sentinel --rs-css-scale is absent, and ReplayStage's ResizeObserver sets --rs-scale. */
+
+.rs {
+  container: replay / inline-size;
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--rs-bg, radial-gradient(120% 90% at 30% 20%, #14423f 0%, #081a1d 70%));
+  box-shadow: 0 24px 60px -24px rgba(6, 24, 28, 0.55);
+  color-scheme: light;
+}
+
+.rs-fit {
+  --w: var(--rs-w);
+  --h: var(--rs-h);
+  position: relative;
+  width: 100%;
+  aspect-ratio: var(--w) / var(--h);
+}
+
+@container replay (max-width: 419.98px) {
+  .rs-fit {
+    --w: var(--rs-sw);
+    --h: var(--rs-sh);
+  }
+}
+
+.rs-scene {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  width: calc(var(--w) * 1px);
+  height: calc(var(--h) * 1px);
+  transform-origin: 0 0;
+  transform: scale(var(--rs-scale, 1));
+}
+
+@supports (transform: scale(tan(atan2(1px, 1px)))) and (width: 1cqw) {
+  .rs-fit { --rs-css-scale: 1; }
+  .rs-scene { transform: scale(tan(atan2(100cqw, calc(var(--w) * 1px)))); }
+}

@@ -1,0 +1,73 @@
+---
+slug: ads
+title: "Brand-aware ads for Meta, LinkedIn and X"
+kicker: "WOW AI · 2026 · Built it"
+pageKicker: "WOW AI · 2026"
+role: "Built it"
+when: "September 2026"
+team: "WOW engineering"
+stack: ["TypeScript", "image models", "BullMQ"]
+summary: "Most AI ad tools give you something that looks like an ad, just not like yours."
+problem: "The first ads were off-brand: the colour error was ΔE 24, a clearly different colour."
+outcome: "I added a brief step, rewrote the styles and checked every ad. Colour error dropped to ΔE 5."
+lede: "Most AI ad tools give you something that looks like an ad, just not like yours. I built WOW's ads engine so every ad starts from the brand and gets checked against it before anyone sees it."
+tldr:
+  - "The first ads were off-brand: the colour error was ΔE 24, a clearly different colour."
+  - "Four \"different\" styles shared 63 of their 64 prompt lines."
+  - "I added a brief step, rewrote the styles and checked every ad. Colour error dropped to ΔE 5."
+order: 2
+hasPage: true
+published: true
+draft: false
+visual: ads-anim
+---
+
+## The problem
+
+The first version made ads that looked fine at a glance and wrong up close. The colours were near the brand but not on it, and the four styles we offered looked almost the same.
+
+When I dug in, the styles shared 63 of their 64 prompt lines, and nothing checked the result against the brand before it reached the customer.
+
+## What I decided
+
+<Decisions>
+
+1. **Work out the creative direction before drawing anything.** A brief step reads the webinar, the site and the brand first, so every ad starts from what this company actually is, not a stock template.
+2. **Make the four styles genuinely different.** 63 of the 64 prompt lines were the same across the four styles, so they weren't really four styles. I rewrote them so each one looks like itself.
+3. **Check every ad before anyone sees it.** The text must match exactly, the logo must be there, and the brand colour must be present. An ad that fails goes to review instead of quietly re-rolling.
+4. **Design once, then fit every placement.** One master design is adapted to square, story and wide sizes, so the set stays consistent.
+
+</Decisions>
+
+## Before and after
+
+<BeforeAfter>
+<Before>
+
+- Colour error of ΔE 24 against the brand
+- Four styles sharing 63 of 64 prompt lines
+- Nothing checked an ad against the brand before the customer saw it
+
+</Before>
+<After>
+
+- Colour error cut from ΔE 24 to 5
+- Four styles that read as four styles
+- Text, logo and colour checked on every ad
+
+</After>
+</BeforeAfter>
+
+<Note>ΔE measures how different two colours look to the eye. Around 24 is a clearly different colour; 5 is a close match you'd only notice side by side.</Note>
+
+## My part
+
+<MyPart>
+
+I built the ads engine: the brief step, the rewritten styles, the checks and the sizing.
+
+</MyPart>
+
+## What I'd do differently
+
+Measure the colour from day one. We only saw how far off the ads were once we put a number on it.

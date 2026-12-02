@@ -1,0 +1,74 @@
+/* Working with me (prototype `.wwm`, `.views`, `.code`, `.plain`, `.recog`, CSS lines 152-175): sticky intro
+   left, dark contract panel right, CSS-only view toggle, recognition row. Imported by ContractSection.tsx.
+   Grid helpers (.grid12, .wrap, .sec) live in app/globals.css. */
+
+.ct { row-gap: 32px; align-items: start; }
+.ct-intro { grid-column: 1 / span 4; position: sticky; top: 96px; }
+.ct-intro h2 {
+  font: 700 clamp(30px, 1.4vw + 20px, 40px) / 1.08 var(--font-bricolage, sans-serif), "Arial Black", Arial, sans-serif;
+  letter-spacing: -0.03em;
+}
+.ct-intro p { margin-block-start: 16px; color: var(--muted); }
+
+/* The visible "View" label is the owner-approved addition to the prototype's unlabelled group. */
+.ct-view { margin-block-start: 24px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.ct-tog { position: relative; display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; font-size: 13.5px; }
+/* Native radios stay focusable and operable (arrow keys) but are visually hidden; the labels are the pills. */
+.ct-radio { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
+.ct-tog label { padding: 7px 13px; border-radius: 999px; cursor: pointer; color: var(--muted); }
+.ct-radio:checked + label { background: var(--ink); color: var(--bg); }
+.ct-radio:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* The accent ring is low contrast on the ink (checked) pill in both themes; use the page background there. */
+.ct-radio:checked:focus-visible + label { outline-color: var(--bg); outline-offset: -3px; }
+@media (forced-colors: active) {
+  .ct-radio:checked + label { outline: 2px solid Highlight; outline-offset: -2px; background: Highlight; color: HighlightText; }
+  .ct-radio:checked:focus-visible + label { outline-color: HighlightText; }
+}
+
+.ct-panel { grid-column: 6 / -1; min-width: 0; position: relative; }
+
+/* One view on screen at a time, no transitions (R35). Screen readers always read the plain-words lists: while
+   the code view shows, .ct-cols is visually hidden (sr-only) but stays in the accessibility tree, and the <pre>
+   is aria-hidden in the markup. With "In plain words" checked the lists show and the <pre> is display:none.
+   No :has() support: both selectors below are invalid there and dropped, so both views show (the fallback).
+   COUPLING: #ct-view-plain is the `ID.plain` constant in WorkingContract.tsx; change both together. */
+.ct:not(:has(#ct-view-plain:checked)) .ct-cols {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+.ct:has(#ct-view-plain:checked) .ct-code { display: none; }
+
+.ct-code {
+  margin: 0; background: var(--stage); color: #d7e6e6; border-radius: 20px; padding: clamp(22px, 2.6vw, 36px);
+  font: 400 13.5px / 1.8 var(--font-jetbrains, monospace), ui-monospace, Menlo, monospace;
+  overflow-x: auto; white-space: pre;
+}
+.c-k, .c-p { color: #4fc6d2; }
+.c-s { color: #b9cfcf; }
+/* Comment colour: the prototype's #6f8b8d is 4.14:1 / 4.43:1 on the light / dark stage (fails AA), so it is
+   lightened to #80999b (4.99:1 / 5.35:1), as ruling R43 did for --faint. Guarded by tests/design/contrast.test.ts. */
+.c-c { color: #80999b; }
+
+.ct-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); }
+.ct-cols > div { border-block-start: 2px solid var(--accent); padding-block-start: 16px; }
+.ct-cap { font: 700 17px / 1.3 var(--font-bricolage, sans-serif), "Arial Black", Arial, sans-serif; }
+.ct-cols ul {
+  margin: 12px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px;
+  font-size: 15px; color: var(--muted);
+}
+
+.recog { margin-block-start: clamp(48px, 5vw, 72px); row-gap: 24px; }
+.recog > div { grid-column: span 3; border-block-start: 1px solid var(--line); padding-block-start: 16px; }
+.recog b { display: block; font-weight: 600; font-size: 15px; }
+.recog span { display: block; margin-block-start: 4px; font-size: 13.5px; color: var(--muted); }
+
+@media (max-width: 1000px) {
+  .ct-intro { grid-column: 1 / -1; position: static; }
+  .ct-panel { grid-column: 1 / -1; }
+  .recog > div { grid-column: span 6; }
+}
+@media (max-width: 560px) {
+  .ct-cols { grid-template-columns: 1fr; }
+  .recog > div { grid-column: 1 / -1; }
+  .ct-code { font-size: 12px; }
+}

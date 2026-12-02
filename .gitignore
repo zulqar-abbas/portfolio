@@ -34,3 +34,12 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# test artefacts
+/test-results
+/playwright-report
+/.lighthouseci
+/blob-report
+
+# tooling scratch
+/.superpowers/

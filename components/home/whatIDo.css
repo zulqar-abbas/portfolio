@@ -1,0 +1,25 @@
+/* "What I do" numbered rows (R2 prototype `.svc`, `.srow`). Imported by components/home/WhatIDo.tsx. */
+.svc { border-block-start: 1px solid var(--line); }
+.srow { align-items: baseline; padding-block: 30px; border-block-end: 1px solid var(--line); row-gap: 10px; }
+.srow .n { grid-column: 1 / span 1; font: 700 15px / 1 var(--font-jetbrains, monospace), ui-monospace, Menlo, monospace; color: var(--accent); }
+.srow h3 {
+  grid-column: 2 / span 4;
+  font: 700 21px / 1.25 var(--font-bricolage, sans-serif), "Arial Black", Arial, sans-serif; letter-spacing: -0.015em;
+}
+/* The tag follows a real word space (WhatIDo.tsx, so assistive tech reads "AI-native Core"); that space is 4.5px
+   in the fixed 21px heading, so 5.5px of margin keeps the prototype's 10px gap. */
+.srow h3 .core {
+  display: inline-block; margin-inline-start: 5.5px; vertical-align: 4px;
+  font: 500 10.5px / 1 var(--font-jetbrains, monospace), ui-monospace, Menlo, monospace;
+  letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); background: var(--soft);
+  padding: 5px 7px; border-radius: 5px;
+}
+.srow p { grid-column: 6 / span 4; color: var(--muted); font-size: 15.5px; }
+.srow .pf {
+  grid-column: 10 / -1; font-size: 13.5px; line-height: 1.5; color: var(--ink);
+  padding-inline-start: 14px; border-inline-start: 2px solid var(--line);
+}
+.svc-cta { margin-block-start: 32px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+@media (max-width: 900px) {
+  .srow .n, .srow h3, .srow p, .srow .pf { grid-column: 1 / -1; }
+}

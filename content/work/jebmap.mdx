@@ -1,0 +1,64 @@
+---
+slug: jebmap
+title: "JebMap: every rupee explained"
+kicker: "Own product · 2026"
+role: "Designed and built it"
+when: "2026"
+status: "Live, used daily (private)"
+stack: ["Next.js", "Supabase", "AI SDK"]
+summary: "Bank and wallet statements in, every row cleaned, sorted and explained."
+problem: "An AI that guesses about money is worse than no AI at all."
+outcome: "Every statement is checked against itself before import, and the AI never does the maths."
+lede: "I wanted to know where every rupee went, and no app could read my Pakistani bank statements. So I built JebMap: statement PDFs in, every transaction explained, and an assistant I can ask about my money. I use it every day."
+tldr:
+  - "Bank and wallet statements in, every row cleaned, sorted and explained."
+  - "Every statement is checked against itself before import, and the AI never does the maths."
+  - "4 eval suites, cost logged on every AI call, row-level security on every table."
+order: 3
+hasPage: true
+published: true
+draft: false
+visual: jebmap-anim
+---
+
+## The problem
+
+Pakistani bank and wallet statements come as PDFs with cryptic lines like "IBFT TO OWN A/C" and "POS 4471". Budgeting apps don't read them, and copying rows into a spreadsheet every month never lasts.
+
+And an AI that guesses about money is worse than no AI at all. It had to be right, or it was useless.
+
+## What I decided
+
+<Decisions>
+
+1. **Check every statement against itself before importing it.** Each row's balance has to follow from the row before, and the totals have to match the header. If anything is off, nothing is imported, and the screen says exactly which row broke.
+2. **The AI never does the maths.** Every number in an answer comes from code. If the assistant states an amount no tool returned, the sentence is replaced instead of shown.
+3. **Test the AI like code.** Four eval suites test the AI: reading bank wording, placing rows, the assistant (115 scripted conversations, including prompt-injection attempts) and receipts.
+4. **Know what every AI call costs.** Each call is logged with its purpose, model, tokens and cost, and the assistant has a monthly cap.
+5. **Lock the data down.** Row-level security on every table, with database tests that prove one person can't read another's rows.
+
+</Decisions>
+
+## The numbers
+
+<Numbers>
+
+- **4** AI eval suites
+- **115** scripted assistant conversations
+- **90%** coverage gate on core logic
+- **20** database security test files
+- **5 days** to the first working version
+
+</Numbers>
+
+## My part
+
+<MyPart>
+
+Everything. I designed it, built it and run it, using my own AI-native setup: written plans, recorded decisions, eval suites and a verifier agent checking the work.
+
+</MyPart>
+
+## What I'd do differently
+
+Write the statement checks before the parser. Every bank's PDF has its own surprises, and the checks are what caught them.
