@@ -13,9 +13,12 @@ function splitAround(text: string, emphasis: string): [string, string, string] {
   return [text.slice(0, at), emphasis, text.slice(at + emphasis.length)];
 }
 
-/** Portrait files: a 480px one for phones (shown ~220 CSS px wide) and the 1000px one for desktop. `sizes` mirrors hero.css. */
-const PORTRAIT_WEBP_SRCSET = "/images/portrait-480.webp 480w, /images/portrait.webp 1000w";
-const PORTRAIT_PNG_SRCSET = "/images/portrait-480.png 480w, /images/portrait.png 1000w";
+/**
+ * Portrait files (`scripts/make-portrait.mjs`, trimmed so the image starts at the top of the hair; aspect 1000/914):
+ * a 720px one for phones and the 1000px one for desktop and 3x phones. `sizes` mirrors hero.css.
+ */
+const PORTRAIT_WEBP_SRCSET = "/images/portrait-720.webp 720w, /images/portrait.webp 1000w";
+const PORTRAIT_PNG_SRCSET = "/images/portrait-720.png 720w, /images/portrait.png 1000w";
 const PORTRAIT_SIZES = "(max-width: 820px) 220px, 520px";
 
 /**
@@ -27,7 +30,7 @@ const PORTRAIT_SIZES = "(max-width: 820px) 220px, 520px";
  * `labels.home.numbersAria`. Stacks under 820px. The text block (`.htext`, cols 1-7) sits beside the
  * black-and-white portrait (`PortraitParallax` figure, cols 8-12: decorative petrol `.panel` (aria-hidden) + masked
  * `.person` cutout, alt `site.name`). Under 820px the portrait is ~220px wide so the h1 stays the Lighthouse LCP
- * element; phones get `portrait-480.{webp,png}` via `srcset`/`sizes`. Server component (the figure is a client
+ * element; phones get `portrait-720.{webp,png}` via `srcset`/`sizes`. Server component (the figure is a client
  * island); `data-section="hero"` is what the section-order e2e reads. Styles in `hero.css`.
  * Consumer: `app/page.tsx`.
  */
@@ -70,7 +73,7 @@ export function Hero() {
                 sizes={PORTRAIT_SIZES}
                 alt={site.name}
                 width={1000}
-                height={1000}
+                height={914}
                 decoding="async"
               />
             </picture>
