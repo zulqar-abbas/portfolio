@@ -8,6 +8,8 @@
   padding: 10px 14px; border-bottom: 1px solid var(--line);
   font: 500 12.5px var(--font-jetbrains), ui-monospace, Menlo, monospace; color: var(--muted);
 }
+.ct-view { display: inline-flex; align-items: center; gap: 10px; }
+.ct-view-label { text-transform: uppercase; letter-spacing: 0.08em; font-size: 11.5px; }
 .ct-tog { position: relative; display: inline-flex; overflow: hidden; border: 1px solid var(--line); border-radius: 999px; }
 /* Native radios stay focusable and operable (arrow keys) but are visually hidden; the labels are the pills. */
 .ct-radio { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
@@ -17,11 +19,22 @@
 }
 .ct-radio:checked + label { background: var(--ink); color: var(--bg); }
 .ct-radio:focus-visible + label { outline: 2px solid var(--accent); outline-offset: -3px; }
+/* The accent ring is low contrast on the ink (checked) pill in both themes; use the page background there. */
+.ct-radio:checked:focus-visible + label { outline-color: var(--bg); }
+@media (forced-colors: active) {
+  .ct-radio:checked + label { outline: 2px solid Highlight; outline-offset: -2px; background: Highlight; color: HighlightText; }
+  .ct-radio:checked:focus-visible + label { outline-color: HighlightText; }
+}
 
-/* One view at a time: display:none removes the other from layout and the accessibility tree. No transitions. */
+/* One view at a time: display:none removes the other from layout and the accessibility tree. No transitions.
+   COUPLING: #ct-view-plain is the `ID.plain` constant in WorkingContract.tsx; change both together. */
 .ct-cols { display: none; }
 .ct:has(#ct-view-plain:checked) .ct-cols { display: grid; }
 .ct:has(#ct-view-plain:checked) .ct-code { display: none; }
+/* No :has() support: the toggle cannot hide a view, so show both (plain words are the only readable one). */
+@supports not selector(:has(*)) {
+  .ct-cols { display: grid; }
+}
 
 .ct-code {
   margin: 0; padding: 22px clamp(16px, 3cqi, 30px); overflow-x: auto; white-space: pre; color: var(--ink);

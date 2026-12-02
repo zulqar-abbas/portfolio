@@ -96,7 +96,9 @@ describe("career graph, skills and contract", () => {
     const code = doc.querySelector(`[aria-label="${site.labels.contract.codeAria}"]`);
     expect(code?.textContent).toContain(site.labels.contract.interfaceName);
     for (const line of allLines) expect(code?.textContent).toContain(line);
-    const group = doc.querySelector(`[role="radiogroup"][aria-label="${site.labels.contract.viewGroup}"]`);
+    const group = doc.querySelector(`[role="radiogroup"]`);
+    const labelEl = doc.getElementById(group?.getAttribute("aria-labelledby") ?? "");
+    expect(labelEl?.textContent).toBe(site.labels.contract.viewGroup);
     const radios = Array.from(group?.querySelectorAll<HTMLInputElement>("input[type=radio]") ?? []);
     expect(radios).toHaveLength(2);
     const checked = radios.filter((r) => r.hasAttribute("checked"));
@@ -110,7 +112,7 @@ describe("career graph, skills and contract", () => {
     const contract = screen.getByRole("radio", { name: site.labels.contract.toggleContract });
     const plain = screen.getByRole("radio", { name: site.labels.contract.togglePlain });
     expect(contract).toBeChecked();
-    fireEvent.click(plain);
+    fireEvent.click(screen.getByText(site.labels.contract.togglePlain, { selector: "label" }));
     expect(plain).toBeChecked();
     expect(contract).not.toBeChecked();
   });
