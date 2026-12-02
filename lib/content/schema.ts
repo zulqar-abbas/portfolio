@@ -1,0 +1,50 @@
+import { z } from "zod";
+
+/** Visual variants a CaseCard can render (Task 7). */
+export const caseVisuals = ["wow-screenshot", "swatches", "terminal", "rows"] as const;
+
+const text = z.string().trim().min(1);
+
+/**
+ * Zod schema for case study frontmatter (`content/work/*.mdx`).
+ *
+ * Behaviour: `.strict()` so unknown or misspelled keys fail the build. `role`, `when`, `team`,
+ * `lede` and `tldr` are required only when `hasPage` is true (card-only studies take role/when
+ * from their kicker). `draft` defaults to false.
+ * Consumers: `lib/content/caseStudies.ts` (validation), Task 7 CaseCard, Task 8 home, Task 9 page.
+ */
+export const caseStudyMetaSchema = z
+  .object({
+    slug: text,
+    title: text,
+    kicker: text,
+    role: text.optional(),
+    when: text.optional(),
+    team: text.optional(),
+    stack: z.array(text).min(1),
+    summary: text,
+    problem: text,
+    outcome: text,
+    tldr: z.array(text).default([]),
+    order: z.number().int(),
+    hasPage: z.boolean(),
+    published: z.boolean(),
+    visual: z.enum(caseVisuals),
+    lede: text.optional(),
+    draft: z.boolean().default(false),
+  })
+  .strict()
+  .superRefine((meta, ctx) => {
+    if (!meta.hasPage) return;
+    for (const key of ["role", "when", "team", "lede"] as const) {
+      if (meta[key] === undefined) {
+        ctx.addIssue({ code: "custom", path: [key], message: `Required when hasPage is true` });
+      }
+    }
+    if (meta.tldr.length < 1) {
+      ctx.addIssue({ code: "custom", path: ["tldr"], message: "Needs at least 1 item when hasPage is true" });
+    }
+  });
+
+/** Validated case study frontmatter. */
+export type CaseStudyMeta = z.infer<typeof caseStudyMetaSchema>;
