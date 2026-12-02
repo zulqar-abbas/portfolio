@@ -1,0 +1,642 @@
+<!doctype html>
+<!--
+  Static page served at /claude-rollout/ (Next copies public/ into out/ as is; no React, no site chrome).
+  Self-contained on purpose: its own CSS and vanilla JS loops. Colour tokens mirror app/globals.css (Petrol);
+  keep them in step if the site palette changes. The build-output copy-rule test scans this file too
+  (no em dashes, no job-search phrases), but only outside <script>, so the FIRMS copy in the script needs
+  the same care by hand.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How I roll out Claude · Zulqarnain Abbas</title>
+<meta name="description" content="How Zulqarnain Abbas rolls out Claude in two tracks, team adoption and workflow automation, shown on a sample contractor and a sample clinic.">
+<link rel="canonical" href="https://zulqarnainabbas.dev/claude-rollout/">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Zulqarnain Abbas">
+<meta property="og:title" content="How I roll out Claude">
+<meta property="og:description" content="Two tracks at once: the whole team learns Claude on their own work, and the work they repeat gets built for them. Shown on a sample contractor and a sample clinic.">
+<meta property="og:url" content="https://zulqarnainabbas.dev/claude-rollout/">
+<meta property="og:image" content="https://zulqarnainabbas.dev/opengraph-image">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Geist:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+:root{
+  --bg:#f7faf9;--surface:#eaf1f0;--card:#ffffff;--ink:#0d1f22;--muted:#4f6467;--faint:#626e70;--line:#d6e2e1;
+  --accent:#0b6a75;--accent-ink:#ffffff;--soft:#d9eeec;--warn:#b4500f;--warn-soft:#fbe9dc;--ok:#1f7a4d;--ok-soft:#ddf1e6;
+  --bad:#b42318;--bad-soft:#fde4e1;--violet:#5b4bb7;--violet-soft:#e9e6fb;--shadow:0 18px 50px -28px rgba(13,31,34,.35);
+  --display:"Bricolage Grotesque","Arial Black",Arial,sans-serif;
+  --sans:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0a1517;--surface:#112123;--card:#132729;--ink:#e5f0f0;--muted:#93a9ab;--faint:#7f9799;--line:#1f3436;
+  --accent:#4fc6d2;--accent-ink:#0a1517;--soft:#123236;--warn:#f0a36b;--warn-soft:#3a2416;--ok:#5fd39a;--ok-soft:#12302a;
+  --bad:#ff8a80;--bad-soft:#3a1a18;--violet:#b3a8ff;--violet-soft:#25214a;--shadow:0 18px 50px -28px rgba(0,0,0,.7);color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0a1517;--surface:#112123;--card:#132729;--ink:#e5f0f0;--muted:#93a9ab;--faint:#7f9799;--line:#1f3436;
+  --accent:#4fc6d2;--accent-ink:#0a1517;--soft:#123236;--warn:#f0a36b;--warn-soft:#3a2416;--ok:#5fd39a;--ok-soft:#12302a;
+  --bad:#ff8a80;--bad-soft:#3a1a18;--violet:#b3a8ff;--violet-soft:#25214a;--shadow:0 18px 50px -28px rgba(0,0,0,.7);color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+img{max-width:100%}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+h1,h2,h3{margin:0;text-wrap:balance}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.wrap{max-width:1080px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.kick{font:500 11.5px/1.2 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--faint)}
+.btn{display:inline-flex;align-items:center;gap:8px;height:46px;padding-inline:20px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;font-weight:500;font-size:15px;text-decoration:none;color:var(--ink);white-space:nowrap}
+.btn.solid{background:var(--ink);color:var(--bg)}
+
+/* sticky bar */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:58px;padding-block:8px;flex-wrap:wrap}
+.brand{display:inline-flex;align-items:baseline;gap:10px;font:600 15px/1.2 var(--display);color:var(--ink);text-decoration:none}
+.brand small{font:500 12px/1.2 var(--mono);color:var(--faint)}
+@media (max-width:640px){.brand small{display:none}}
+.seg{display:inline-flex;padding:4px;border-radius:999px;background:var(--surface);border:1px solid var(--line);gap:2px}
+.seg button{border:0;background:transparent;padding:7px 14px;border-radius:999px;font-weight:500;font-size:14px;color:var(--muted);transition:background .2s,color .2s;white-space:nowrap}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+
+/* hero */
+.hero{padding-block:clamp(44px,7vw,88px) clamp(28px,4vw,44px)}
+.hero h1{font:800 clamp(34px,5vw,62px)/1.03 var(--display);letter-spacing:-.035em;max-width:17ch;margin-top:16px}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero .lede{font-size:clamp(17px,1.4vw,19px);color:var(--muted);max-width:58ch;margin-top:20px}
+.hero .lede b{color:var(--ink);font-weight:600}
+.hero .ctas{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+.client{margin-top:34px;display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.client b{font:600 16px/1.3 var(--display)}
+.client span:not(.kick):not(.sample){color:var(--muted);font-size:14.5px}
+.client .sample{margin-inline-start:auto}
+.sample{font:500 10.5px/1 var(--mono);letter-spacing:.06em;color:var(--warn);background:var(--warn-soft);padding:5px 8px;border-radius:6px;white-space:nowrap}
+
+/* two-lane timeline */
+.tl{margin-top:14px;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:14px 16px 16px}
+.tl-grid{display:grid;grid-template-columns:76px repeat(13,minmax(0,1fr));gap:6px 3px;align-items:center}
+.tl-wk{font:500 10px/1 var(--mono);color:var(--faint);text-align:center;white-space:nowrap}
+.tl-lane{font:600 12.5px/1.2 var(--display);color:var(--ink)}
+.tl-lane small{display:block;font:500 10px/1.2 var(--mono);color:var(--faint);text-transform:uppercase;letter-spacing:.05em;margin-top:2px}
+.tl a{display:flex;align-items:center;min-height:34px;padding:5px 8px;border-radius:8px;font:500 12px/1.2 var(--sans);text-decoration:none;color:var(--ink);transition:transform .2s}
+.tl a:hover{transform:translateY(-1px)}
+.tl .A{background:var(--soft);border:1px solid color-mix(in srgb,var(--accent) 45%,transparent)}
+.tl .B{background:var(--violet-soft);border:1px solid color-mix(in srgb,var(--violet) 45%,transparent)}
+.tl .S{background:var(--surface);border:1px dashed var(--faint)}
+@media (max-width:640px){.tl-grid{grid-template-columns:50px repeat(13,minmax(0,1fr))}.tl a{font-size:9.5px;padding:4px 3px;min-height:40px;overflow-wrap:anywhere;letter-spacing:-.01em}.tl-wk:not(.k){visibility:hidden}.tl-lane{font-size:11.5px}}
+
+/* track headers */
+.trackhead{padding-block:clamp(40px,5vw,64px) 0;display:flex;align-items:baseline;gap:8px 16px;flex-wrap:wrap;border-top:1px solid var(--line)}
+.trackhead .tag{font:600 12px/1 var(--mono);padding:7px 10px;border-radius:7px;letter-spacing:.04em}
+.trackhead.A .tag{background:var(--soft);color:var(--accent)}
+.trackhead.B .tag{background:var(--violet-soft);color:var(--violet)}
+.trackhead h2{font:800 clamp(24px,2.6vw,34px)/1.1 var(--display);letter-spacing:-.025em}
+.trackhead p{flex-basis:100%;color:var(--muted);max-width:60ch;font-size:16px}
+
+/* phase sections */
+.phase{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,56px);align-items:center;padding-block:clamp(40px,6vw,72px);scroll-margin-top:60px}
+.phase.lined{border-top:1px solid var(--line)}
+.phase.flip .text{order:2}
+@media (max-width:860px){.phase{grid-template-columns:minmax(0,1fr)}.phase.flip .text{order:0}}
+.text .num{font:500 12px/1 var(--mono);color:var(--accent)}
+.B .text .num,.phase.B .num{color:var(--violet)}
+.text h3{font:800 clamp(25px,2.6vw,36px)/1.08 var(--display);letter-spacing:-.03em;margin-top:12px}
+.text .body{color:var(--muted);margin-top:14px;font-size:16.5px;max-width:52ch}
+.text .body b{color:var(--ink);font-weight:600}
+.obj{margin-top:20px;border-radius:14px;background:var(--surface);padding:14px 16px;display:grid;gap:10px;max-width:52ch}
+.obj .who{font:500 11px/1 var(--mono);color:var(--faint);text-transform:uppercase;letter-spacing:.06em}
+.obj .they{font-size:15.5px;font-style:italic}
+.obj .ans{font-size:15.5px;padding-inline-start:12px;border-inline-start:2px solid var(--accent)}
+.obj .ans b{color:var(--accent);font-style:normal}
+
+/* loop card */
+.loop{position:relative;border-radius:18px;background:var(--surface);border:1px solid var(--line);padding:10px;box-shadow:var(--shadow);min-width:0}
+.screen{position:relative;height:384px;border-radius:12px;background:var(--bg);border:1px solid var(--line);overflow:hidden}
+@media (max-width:560px){.screen{height:420px}}
+.sbar{display:flex;justify-content:space-between;align-items:center;gap:8px;height:36px;padding-inline:12px;border-bottom:1px solid var(--line);background:var(--card)}
+.sbar .app{font:500 12px/1 var(--mono);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sbody{position:absolute;inset:36px 0 0;padding:16px;display:flex;flex-direction:column}
+.lprog{height:3px;border-radius:3px;background:var(--line);margin:9px 4px 2px;overflow:hidden}
+.lprog i{display:block;height:100%;width:0;background:var(--accent)}
+
+/* shared animation bits */
+.hide{opacity:0;transform:translateY(8px);transition:opacity .35s ease,transform .35s ease}
+.on{opacity:1 !important;transform:none !important}
+.caret::after{content:"";display:inline-block;width:2px;height:1em;background:var(--accent);margin-inline-start:2px;vertical-align:-2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.big{font:800 clamp(28px,3vw,38px)/1 var(--display);letter-spacing:-.03em}
+.lab{font:500 10.5px/1 var(--mono);color:var(--faint);text-transform:uppercase;letter-spacing:.06em}
+.pill{font:600 11px/1 var(--mono);padding:6px 8px;border-radius:6px;background:var(--soft);color:var(--accent);white-space:nowrap}
+
+/* discover: quote + ranked list */
+.quote{display:flex;gap:10px;align-items:flex-start}
+.avatar{width:34px;height:34px;flex:none;border-radius:50%;background:var(--soft);color:var(--accent);display:grid;place-items:center;font:600 13px/1 var(--display)}
+.bubble{background:var(--card);border:1px solid var(--line);border-radius:4px 14px 14px 14px;padding:9px 12px;font-size:13.5px;line-height:1.45;min-height:42px}
+.bubble small{display:block;font:500 10.5px/1.2 var(--mono);color:var(--faint);margin-bottom:3px;text-transform:uppercase;letter-spacing:.05em}
+.rank{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:8px}
+.rank .rh{display:flex;justify-content:space-between;gap:8px}
+.ri{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;transition:opacity .35s,transform .35s}
+.ri .rt{font-size:13px;font-weight:500;line-height:1.3;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ri .rv{font:500 12px/1 var(--mono);color:var(--muted)}
+.ri .rb{grid-column:1/-1;height:6px;border-radius:6px;background:var(--surface);overflow:hidden}
+.ri .rb i{display:block;height:100%;width:0;border-radius:6px;background:var(--faint)}
+.ri.top .rb i{background:var(--warn)}
+.start{font:600 10px/1 var(--mono);color:var(--warn);background:var(--warn-soft);padding:4px 6px;border-radius:5px;opacity:0;transition:opacity .3s}
+.ri.top.lit .start{opacity:1}
+
+/* access */
+.plan{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.plan b{font:700 16px/1.2 var(--display)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:2px 12px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-block:6px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .k{font-weight:500;font-size:13.5px;line-height:1.3}
+.row .v{font-size:11.5px;color:var(--muted);line-height:1.3}
+.sw{width:36px;height:22px;flex:none;border-radius:999px;background:var(--line);position:relative;transition:background .3s}
+.sw::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .3s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.sw.yes{background:var(--accent)}
+.sw.yes::after{transform:translateX(14px)}
+.badge{font:600 10.5px/1 var(--mono);padding:5px 7px;border-radius:6px;white-space:nowrap;opacity:0;transition:opacity .3s}
+.badge.off{color:var(--bad);background:var(--bad-soft)}
+.badge.chip{color:var(--accent);background:var(--soft)}
+
+/* training series */
+.series{display:grid;gap:5px}
+.si{display:grid;grid-template-columns:64px minmax(0,1fr) 20px;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:5px 10px;transition:opacity .35s,transform .35s}
+.si .w{font:500 11px/1.2 var(--mono);color:var(--accent)}
+.si .t{font-size:12.5px;font-weight:600;line-height:1.2}
+.si .t small{display:block;font-weight:400;color:var(--muted);font-size:11px}
+.si .c{color:var(--ok);font-weight:700;opacity:0;transition:opacity .3s}
+.si.chk .c{opacity:1}
+.promote{margin-top:auto;padding-top:8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;font:600 11px/1.3 var(--mono)}
+.promote span{padding:6px 8px;border-radius:6px;background:var(--surface);color:var(--ink)}
+.promote span.g{background:var(--ok-soft);color:var(--ok)}
+.promote i{font-style:normal;color:var(--faint)}
+
+/* day one */
+.feed{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:7px;overflow:hidden;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 28px);mask-image:linear-gradient(to bottom,transparent 0,#000 28px)}
+.feed>*{transition:opacity .3s,transform .3s}
+.feed>.hide:not(.on){display:none}
+.feed>.on{animation:pop .3s ease}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.you{align-self:flex-end;background:var(--ink);color:var(--bg);border-radius:14px 14px 4px 14px;padding:7px 11px;font-size:13px;max-width:85%}
+.ai{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:7px 11px;font-size:13px;max-width:92%}
+.voice{display:flex;align-items:center;gap:7px}
+.wave{display:flex;gap:2px;align-items:center;height:16px}
+.wave i{display:block;width:3px;border-radius:2px;background:currentColor;opacity:.8}
+.photos{align-self:flex-end;display:flex;gap:4px}
+.photos i{width:36px;height:36px;border-radius:7px;background:linear-gradient(135deg,#8aa9a6,#3f6265)}
+.photos i:nth-child(2){background:linear-gradient(135deg,#c9a77a,#6b5134)}
+.photos i:nth-child(3){background:linear-gradient(135deg,#9aa3ad,#4b5560)}
+.doc{align-self:stretch;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:7px 11px}
+.doc .dt{font:600 12.5px/1.3 var(--sans);padding-bottom:5px;border-bottom:1px solid var(--line)}
+.dr{display:flex;justify-content:space-between;gap:10px;font-size:12px;padding-block:3px;transition:opacity .25s}
+.dr .dk{color:var(--muted)}
+.dr .dv{font-weight:500;text-align:end}
+.dr .dv.ok::after{content:" ✓";color:var(--ok)}
+.dr .dv.miss{color:var(--warn)}
+.donebar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:9px;border-top:1px dashed var(--line);margin-top:8px;flex-wrap:wrap}
+.done{font:600 11.5px/1 var(--mono);color:var(--ok);background:var(--ok-soft);padding:7px 10px;border-radius:999px;white-space:nowrap}
+.vs{display:flex;align-items:baseline;gap:8px}
+.vs .big{font-size:26px;color:var(--accent)}
+.vs s{font:600 15px/1 var(--display);color:var(--faint)}
+
+/* build */
+.flow{flex:1;display:grid;gap:12px;align-content:center}
+.lane{display:grid;grid-template-columns:minmax(0,1fr) 26px minmax(0,1fr) 26px minmax(0,1fr);align-items:center}
+.box{border:1.5px solid var(--line);border-radius:12px;background:var(--card);padding:9px 10px;font-size:12.5px;line-height:1.3;font-weight:500;min-height:66px;display:flex;flex-direction:column;justify-content:center;gap:4px;transition:opacity .35s,transform .35s}
+.box small{font:600 9.5px/1.2 var(--mono);color:var(--faint);text-transform:uppercase;letter-spacing:.05em}
+.box.cl{border-color:var(--violet);background:var(--violet-soft)}
+.box.cl small{color:var(--violet)}
+.wire{position:relative;height:2px;background:var(--line);margin-inline:3px}
+.wire i{position:absolute;top:-3px;inset-inline-start:0;width:8px;height:8px;border-radius:50%;background:var(--accent);opacity:0}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:3px;border:1.5px solid var(--line);background:var(--card)}
+.legend i.c{border-color:var(--violet);background:var(--violet-soft)}
+.guard{font:500 11.5px/1.45 var(--mono);color:var(--ok);background:var(--ok-soft);padding:8px 10px;border-radius:8px;margin-top:auto}
+
+/* measure */
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
+.tile .big{font-size:26px;margin-top:6px}
+.tile .tg{font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.3}
+.chart{flex:1;margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;min-height:0;display:flex;flex-direction:column}
+.chart svg{flex:1;width:100%;min-height:0;display:block}
+.chart text{font-family:var(--mono);font-size:10px;fill:var(--faint)}
+@media (max-width:560px){.chart text{font-size:18px}}
+
+/* close */
+.close{padding-block:clamp(56px,8vw,96px);border-top:1px solid var(--line);scroll-margin-top:60px}
+.close h2{font:800 clamp(30px,3.6vw,46px)/1.05 var(--display);letter-spacing:-.03em;max-width:20ch;margin-top:12px}
+.fitline{margin-top:22px;font:600 clamp(17px,1.6vw,20px)/1.4 var(--display);max-width:60ch;padding-inline-start:14px;border-inline-start:2px solid var(--accent)}
+.bio{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px;margin-top:36px;align-items:start}
+@media (max-width:760px){.bio{grid-template-columns:minmax(0,1fr)}}
+.bio p{color:var(--muted);font-size:15.5px}
+.bio p b{color:var(--ink)}
+.contact{display:grid}
+.contact>div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-block:10px;border-bottom:1px solid var(--line);font-size:15px;flex-wrap:wrap}
+.contact .lbl{color:var(--faint);font:500 11.5px/1.7 var(--mono);text-transform:uppercase;letter-spacing:.06em}
+.copy{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:4px 9px;font-size:12.5px}
+.mail{user-select:all;font-weight:500}
+footer{border-top:1px solid var(--line);padding-block:22px calc(28px + env(safe-area-inset-bottom,0px));font-size:12.5px;color:var(--faint)}
+footer a{color:var(--muted)}
+@media (prefers-reduced-motion:reduce){.hide,.sw,.sw::after,.box,.ri,.si{transition:none}.caret::after{animation:none}.feed>.on{animation:none}}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Zulqarnain Abbas, home page">Zulqarnain Abbas<small>Senior AI Engineer</small></a>
+    <div class="seg" role="group" aria-label="Example client">
+      <button type="button" data-firm="contractor" aria-pressed="true">Contractor</button>
+      <button type="button" data-firm="clinic" aria-pressed="false">Clinic</button>
+    </div>
+  </div>
+</header>
+
+<main id="top" class="wrap">
+  <section class="hero">
+    <p class="kick">Field guide · How I roll out Claude</p>
+    <h1>I train your team on Claude, and <em>build what training can't fix.</em></h1>
+    <p class="lede">I run a rollout as <b>two tracks at once</b>. Adoption: the whole team gets the right access and learns to use Claude on their own work. Workflow: the work people repeat every day gets done for them. Shown on a typical client: pick one at the top.</p>
+    <div class="ctas"><a class="btn solid" href="#contact">Get in touch</a><a class="btn" href="#discover">See the playbook</a></div>
+    <div class="client" aria-live="polite"><span class="kick">Example client</span><b id="clientName"></b><span id="clientNote"></span><span class="sample">SAMPLE DATA</span></div>
+    <nav class="tl" aria-label="13-week plan in two tracks">
+      <div class="tl-grid">
+        <span></span>
+        <span class="tl-wk k">wk 1</span><span class="tl-wk">2</span><span class="tl-wk">3</span><span class="tl-wk">4</span><span class="tl-wk">5</span><span class="tl-wk k">6</span><span class="tl-wk">7</span><span class="tl-wk">8</span><span class="tl-wk">9</span><span class="tl-wk">10</span><span class="tl-wk">11</span><span class="tl-wk">12</span><span class="tl-wk k">13</span>
+        <span class="tl-lane">Both<small>Start</small></span>
+        <a class="S" href="#discover" style="grid-column:2 / span 2">Discover</a><span style="grid-column:4 / span 11"></span>
+        <span class="tl-lane">Adoption<small>Track A</small></span>
+        <a class="A" href="#access" style="grid-column:2 / span 2">Access</a>
+        <a class="A" href="#training" style="grid-column:4 / span 3">Pilot + champions</a>
+        <a class="A" href="#training" style="grid-column:7 / span 5">Training series</a>
+        <a class="A" href="#measure" style="grid-column:12 / span 3">Scale</a>
+        <span class="tl-lane">Workflow<small>Track B</small></span>
+        <span style="grid-column:2 / span 2"></span>
+        <a class="B" href="#dayone" style="grid-column:4 / span 3">Day-one Skill</a>
+        <a class="B" href="#build" style="grid-column:7 / span 5">Build + test</a>
+        <a class="B" href="#measure" style="grid-column:12 / span 3">Hand over</a>
+      </div>
+    </nav>
+  </section>
+
+  <section class="phase lined" id="discover"><div class="text" data-text="0"></div><div class="loop" data-loop="0"></div></section>
+
+  <div class="trackhead A"><span class="tag">TRACK A · ADOPTION</span><h2>The whole team uses it, safely.</h2><p>Accounts, access and training. This is what turns licences into daily use.</p></div>
+  <section class="phase flip" id="access"><div class="text" data-text="1"></div><div class="loop" data-loop="1"></div></section>
+  <section class="phase" id="training"><div class="text" data-text="2"></div><div class="loop" data-loop="2"></div></section>
+
+  <div class="trackhead B"><span class="tag">TRACK B · WORKFLOW</span><h2>The repeated work gets done for them.</h2><p>Start with what a Skill can do on day one, then build what a chat window can't.</p></div>
+  <section class="phase flip B" id="dayone"><div class="text" data-text="3"></div><div class="loop" data-loop="3"></div></section>
+  <section class="phase B" id="build"><div class="text" data-text="4"></div><div class="loop" data-loop="4"></div></section>
+
+  <section class="phase flip lined" id="measure"><div class="text" data-text="5"></div><div class="loop" data-loop="5"></div></section>
+
+  <section class="close" id="contact">
+    <p class="kick">Working with me</p>
+    <h2>The Claude 101 and the integration after it, from one person.</h2>
+    <p class="fitline">I'd run this inside your method: the staff survey, Claude 101 to 103, champions in every team, exec 1:1s, and a build backlog your engineers can pick up.</p>
+    <div class="bio">
+      <div>
+        <p><b>I'm Zulqarnain (Zulqar), a senior AI engineer and tech lead in Lahore.</b> I work in Claude every day, I build AI agent systems for a living (my current product runs around 30 agents end to end), and this year I built and ran a hands-on agentic AI workshop for a mixed team, from engineers to business and ops. Three years with US clients, US hours. This page was built with Claude Code.</p>
+      </div>
+      <div class="contact">
+        <div><span class="lbl">Email</span><span style="display:flex;gap:8px;align-items:center"><span class="mail" id="mail">hello@zulqarnainabbas.dev</span><button class="copy" type="button" id="copyMail">Copy</button></span></div>
+        <div><span class="lbl">LinkedIn</span><a href="https://www.linkedin.com/in/zulqarabbas" target="_blank" rel="noopener">linkedin.com/in/zulqarabbas</a></div>
+        <div><span class="lbl">GitHub</span><a href="https://github.com/zulqar-abbas" target="_blank" rel="noopener">github.com/zulqar-abbas</a></div>
+        <div><span class="lbl">Product I lead</span><a href="https://wow-webinar.com" target="_blank" rel="noopener">wow-webinar.com</a></div>
+        <div><span class="lbl">More</span><span><a href="/#work">Case studies</a> · <a href="/resume.pdf">Résumé (PDF)</a></span></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    Example clients, people and numbers are illustrative. Plan features, HIPAA scope, pilot size and the 70% weekly-active target come from Anthropic's
+    <a href="https://academy.claude.com/tutorials/claude-enterprise-administrator-guide" target="_blank" rel="noopener">Claude Enterprise deployment playbook</a>,
+    <a href="https://claude.com/pricing" target="_blank" rel="noopener">plans page</a> and
+    <a href="https://support.claude.com/en/articles/8114513" target="_blank" rel="noopener">HIPAA article</a>. © 2026 Zulqarnain Abbas.
+  </div>
+</footer>
+
+<script>
+(function(){
+"use strict";
+var REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function h(tag, cls, html){var e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e;}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];});}
+function clamp(x){return x<0?0:x>1?1:x;}
+function type(el, text, p){el.textContent=text.slice(0,Math.round(text.length*p)); el.classList.toggle("caret", p>0 && p<1);}
+function show(el, p){el.classList.toggle("on", p>=1);}
+function count(el, a, b, p, fmt){var v=a+(b-a)*p; el.textContent=fmt?fmt(v):Math.round(v);}
+function wave(){var s='<span class="wave">'; [6,12,8,15,10,13,7,12,9,14,6,11].forEach(function(x){s+='<i style="height:'+x+'px"></i>';}); return s+"</span>";}
+
+/* ================= CONTENT ================= */
+var FIRMS = {
+contractor: {
+  name:"A 300-person commercial contractor", note:"40 superintendents · Procore, Sage, Microsoft 365",
+  text:[
+    { h:"I start with the work people repeat every day.",
+      b:"I meet the person who knows how the company runs, then people in each department. Together we list the work they repeat every day, high volume, messy inputs like notes or emails, and an output a person can check, and <b>rank it by hours lost</b>. We start with the top item.",
+      who:"Head of operations", they:"We tried ChatGPT last year. Nobody used it.",
+      me:"Because nobody showed your people their own job in it. Give me a morning on one site and I'll show you exactly where the hours go." },
+    { h:"Access by role, set before anyone logs in.",
+      b:"<b>Claude Enterprise</b>, because custom roles, SCIM and group-level plugins need it. Accounts follow the company directory, each team gets a role, and every connector runs on <b>the person's own login</b>, so Claude only sees what they can. The Procore MCP I build is scoped per role, never one shared key.",
+      who:"IT manager", they:"What stops someone pasting payroll into it?",
+      me:"Two different problems. Pasting is policy and training: I name what never goes in and teach it in the 101. Access is permissions: payroll is never connected, and every connector runs on the person's own login." },
+    { h:"Training is a series, not a one-off session.",
+      b:"The president opens the kickoff and names one goal. A <b>50-person pilot</b> goes first: champions plus a few skeptics. Then Claude 101 for everyone, sessions for each team on their own work, a follow-up and <b>office hours for 60 days</b>. The best prompts become Skills in the field team's plugin.",
+      who:"Superintendent", they:"I don't have time to learn another app.",
+      me:"You won't. You already talk into your phone all day. Twenty minutes in the trailer, and tomorrow's log takes a third of the time." },
+    { h:"Day one, nothing to build: Claude drafts, people check.",
+      b:"With the daily log Skill, a superintendent talks through the day and Claude drafts the log in the company's format. It <b>asks about anything missing</b> instead of guessing. The super checks it and pastes it into Procore.",
+      who:"Project manager", they:"Will it make things up?",
+      me:"It's told to ask when something isn't in the notes, and the super signs off on every log. Nothing goes in unchecked." },
+    { h:"Code does the steps that never change. Claude does the one that needs reading.",
+      b:"By week six I build what a chat window can't do. Fetching, transcribing and posting to Procore is plain code: cheap, testable, the same every run. Claude only turns the transcript and photos into the log. Every automation has <b>a named owner, a test set and a person approving</b> until it proves reliable.",
+      who:"President", they:"Do we need to hire developers for that?",
+      me:"Not for this. I build it on the Claude API with full logging, and hand over a runbook so your team can run it." },
+    { h:"Both tracks meet here: if I can't measure it, it isn't rolled out.",
+      b:"Every Friday: <b>weekly active seats against Anthropic's 70% target</b>, hours saved per person, and one business number agreed in week one. For this client, daily logs in on time. If a team stalls, I go back to that team." }
+  ],
+  loops:{
+    disc:{ app:"Discovery · Ranked repeated work", who:"Superintendent", init:"MR",
+      quote:"I type the daily log at 6 pm from memory. Honestly, nobody reads it unless there's a claim.",
+      items:[["Daily logs, retyped from notes",200],["Owner pay app prep",30],["Bid leveling",25],["Meeting minutes to action items",20],["RFI drafting",15]] },
+    access:{ app:"Claude admin · Contractor", plan:"Claude Enterprise", seats:"Pilot: 50 of 180 seats",
+      rows:[["SSO + SCIM","Entra groups map to roles","on"],["Microsoft 365 connector","Each person's own login","on"],["Custom role · Field","Procore allowed · Sage blocked","chip:Field"],["Procore MCP (I build)","OAuth scopes per role, no shared key","on"],["Plugin · Field toolkit","Daily log Skill inside","chip:Required"],["Spend caps · audit logs","Who used what, and when","on"]] },
+    train:{ app:"Training plan · Contractor",
+      rows:[["Wk 3","Kickoff","The president names one goal"],["Wk 3–5","Pilot · 50 people","Champions plus a few skeptics"],["Wk 6","Claude 101","Everyone, 45 minutes"],["Wk 7–8","Team sessions","Field, office, estimating, on their own work"],["Wk 10","Follow-up","What stuck, what didn't"],["Wk 3–11","Office hours","Every Tuesday for 60 days"]],
+      promote:[["Best prompt",0],["Skill: Daily log writer",0],["Field plugin ✓",1]] },
+    day:{ app:"Claude · Superintendent's phone", frame:"phone",
+      docTitle:"Daily log · Riverside · Tue",
+      rows:[["Weather","54°F, clear"],["Manpower","",true],["Work done","L2 slab pour, east wing"],["Delays","Pump truck 40 min late"],["Safety","Toolbox talk: fall protection"]],
+      missLabel:"Apex Electric: ?", ask:"No headcount for Apex Electric. How many today?", answer:"6", fixed:"Apex Electric 6 · total 38",
+      done:"Checked, pasted into Procore ✓", now:"20 min", before:"1 h" },
+    build:{ app:"Week 6 · What I build",
+      lanes:[[["Fetch voice notes + photos, transcribe","Code"],["Transcript + photos → daily log","Claude"],["Post to Procore","Code"]],[["Collect the week's logs","Code"],["Spot delays + safety notes","Claude"],["Friday digest to each PM","Code"]]],
+      guard:"Owner: PM lead · tested on 50 past logs · a person approves each post until it proves reliable" },
+    measure:{ app:"Adoption report · Week 13",
+      tiles:[["Weekly active",74,"%","Target 70%"],["Hours saved",3.4," h","Per person, per week"],["Logs on time",96,"%","Was 61%"]] }
+  }
+},
+clinic: {
+  name:"A 60-person orthopedic clinic", note:"12 providers · an EHR, payer portals, Microsoft 365",
+  text:[
+    { h:"I start with the work people repeat every day.",
+      b:"I meet the practice manager, then the front desk, billing and clinical staff. Together we list the work they repeat every day and <b>rank it by hours lost</b>. Prior authorizations come out on top, so we start there.",
+      who:"Practice manager", they:"We can't use AI here. It's patient data.",
+      me:"You can, if it's set up right. There's a HIPAA path, and I'll show you exactly what goes where before anyone logs in." },
+    { h:"HIPAA shapes the access, so it goes first.",
+      b:"<b>Claude Enterprise with the HIPAA configuration on</b> and the BAA accepted by the Primary Owner. Chat and Projects are covered; connectors and Skills are not, so <b>they stay off and patient data stays out of them</b>. Accounts follow the directory, and each team gets a role.",
+      who:"Compliance lead", they:"How do I know nobody breaks the rules?",
+      me:"Uncovered features stay off, the one-page policy says what never goes in, and audit logs back it up. I check them in the weekly report." },
+    { h:"Training is a series, not a one-off session.",
+      b:"The owner opens the kickoff and names one goal. A small pilot goes first: the coordinators who'll champion it plus a skeptic or two. Then Claude 101 for everyone, team sessions on real requests, a follow-up and <b>office hours for 60 days</b>. The best prompts are saved as <b>Project templates, not Skills</b>, because Skills sit outside the BAA.",
+      who:"Prior auth coordinator", they:"Payers all want different things. AI won't know that.",
+      me:"It will if we give it each payer's criteria. We load them once, and Claude checks every request against them." },
+    { h:"Day one, nothing to build: Claude drafts, staff check.",
+      b:"With the Project template, a coordinator pastes the chart notes and Claude drafts the letter against the payer's criteria, quoting the note for each one. It <b>flags any criterion the notes don't support</b> before the request goes out.",
+      who:"Physician", they:"I'm not signing something a machine wrote.",
+      me:"You shouldn't have to trust it blindly. Every claim in the letter points to your own note, and you sign off as you do today." },
+    { h:"Code does the steps that never change. Claude does the one that needs reading.",
+      b:"I request EHR access in week one, then build on the <b>Claude API under its BAA</b>. Pulling notes and checking status is plain code. Claude only does the reading: notes against the payer's criteria. Every automation has <b>a named owner, a test set and a physician signing</b> every letter.",
+      who:"Clinic owner", they:"Is that safe to connect?",
+      me:"It runs on the API under a BAA, with the minimum data needed, full logs and a physician approving every letter. I build it and hand over a runbook." },
+    { h:"Both tracks meet here: if I can't measure it, it isn't rolled out.",
+      b:"Every Friday: <b>weekly active seats against Anthropic's 70% target</b>, hours saved per person, and one business number agreed in week one. For this client, approvals on the first try. If a team stalls, I go back to that team." }
+  ],
+  loops:{
+    disc:{ app:"Discovery · Ranked repeated work", who:"Prior auth coordinator", init:"DL",
+      quote:"Every MRI needs a prior auth. I dig through notes, check the payer's rules and write the letter. Then a third come back denied.",
+      items:[["Prior auth letters",25],["Patient message triage",18],["Referral intake",12],["Insurance appeal letters",10]] },
+    access:{ app:"Claude admin · Clinic", plan:"Claude Enterprise + BAA", seats:"Pilot: 15 of 45 seats",
+      rows:[["HIPAA configuration","Primary Owner, BAA accepted","on"],["SSO + SCIM","Directory groups map to roles","on"],["Custom role · Front office","Connector access: none","chip:Front office"],["Connectors","Off at launch: outside the BAA","off"],["Skills","Off: the HIPAA default","off"],["Retention · audit logs","Set by policy · who used what, when","on"]] },
+    train:{ app:"Training plan · Clinic",
+      rows:[["Wk 3","Kickoff","The owner names one goal"],["Wk 3–5","Pilot · 15 people","Coordinators plus a skeptic or two"],["Wk 6","Claude 101","Everyone, with the HIPAA rules"],["Wk 7–8","Team sessions","Front desk, billing, clinical"],["Wk 10","Follow-up","What stuck, what didn't"],["Wk 3–11","Office hours","Every Tuesday for 60 days"]],
+      promote:[["Best prompt",0],["Project template",0],["Not a Skill: outside the BAA",1]] },
+    day:{ app:"Claude · Prior auth Project", frame:"desk",
+      docTitle:"Lumbar MRI · payer criteria",
+      rows:[["Pain over 6 weeks","Note 10/02"],["6 weeks of physical therapy","",true],["Neurological signs","Note 10/16"],["X-ray first","Done 09/28"]],
+      missLabel:"Not in notes", ask:"The notes don't show 6 weeks of PT. Is it documented elsewhere?", answer:"PT notes 9/01 to 10/14, attached", fixed:"PT notes 9/01–10/14",
+      done:"Ready for the physician to sign ✓", now:"12 min", before:"50 min" },
+    build:{ app:"Week 6 · What I build",
+      lanes:[[["Pull notes from the EHR","Code"],["Notes vs payer criteria → letter","Claude"],["Queue for physician sign-off","Code"]],[["Status from EHR or clearinghouse","Code"],["Read the denial reason","Claude"],["Appeal queue, same day","Code"]]],
+      guard:"Owner: prior auth lead · tested on 40 past requests · a physician signs every letter" },
+    measure:{ app:"Adoption report · Week 13",
+      tiles:[["Weekly active",78,"%","Target 70%"],["Hours saved",3.2," h","Per person, per week"],["First-pass approvals",82,"%","Was 66%"]] }
+  }
+}
+};
+
+/* ================= LOOP BUILDERS: return {app, dur, el, tracks:[[at,dur,fn(p)]]} ================= */
+function bDisc(d){
+  var el=h("div","sbody");
+  var q=h("div","quote hide"); q.appendChild(h("div","avatar",d.init));
+  var b=h("div","bubble"); b.appendChild(h("small",null,esc(d.who))); var qt=h("span"); b.appendChild(qt); q.appendChild(b); el.appendChild(q);
+  var rk=h("div","rank hide"); var rh=h("div","rh"); rh.appendChild(h("span","lab","Repeated work, ranked")); rh.appendChild(h("span","lab","hours / week")); rk.appendChild(rh);
+  var max=d.items[0][1];
+  var rows=d.items.map(function(it,i){
+    var r=h("div","ri hide"+(i===0?" top":""));
+    var t=h("div","rt"); t.appendChild(document.createTextNode(it[0])); if(i===0) t.appendChild(h("span","start","START HERE")); r.appendChild(t);
+    var v=h("div","rv","0"); r.appendChild(v);
+    var bar=h("div","rb"), fill=h("i"); bar.appendChild(fill); r.appendChild(bar); rk.appendChild(r);
+    return [r,v,fill,it[1]];
+  });
+  el.appendChild(rk);
+  var tr=[[0,300,function(p){show(q,p);}],[300,2400,function(p){type(qt,d.quote,p);}],[2900,300,function(p){show(rk,p);}]];
+  rows.forEach(function(r,i){
+    var t0=3200+i*350;
+    tr.push([t0,250,function(p){show(r[0],p);}]);
+    tr.push([t0+150,1600,function(p){ r[2].style.width=(r[3]/max*100*p)+"%"; count(r[1],0,r[3],p); }]);
+  });
+  tr.push([6400,10,function(p){ rows[0][0].classList.toggle("lit",p>=1); }]);
+  return {app:d.app,dur:8500,el:el,tracks:tr};
+}
+function bAccess(d){
+  var el=h("div","sbody");
+  var pl=h("div","plan hide"); pl.appendChild(h("b",null,esc(d.plan))); pl.appendChild(h("span","pill",esc(d.seats))); el.appendChild(pl);
+  var pnl=h("div","panel"), rows=d.rows.map(function(r){
+    var row=h("div","row hide"); var l=h("div"); l.appendChild(h("div","k",esc(r[0]))); l.appendChild(h("div","v",esc(r[1]))); row.appendChild(l);
+    var kind=r[2], c;
+    if(kind==="on") c=h("span","sw");
+    else if(kind==="off") c=h("span","badge off","Off");
+    else c=h("span","badge chip",esc(kind.slice(5)));
+    row.appendChild(c); pnl.appendChild(row); return [row,c,kind];});
+  el.appendChild(pnl);
+  var tr=[[0,300,function(p){show(pl,p);}]];
+  rows.forEach(function(r,i){ tr.push([400+i*650,250,function(p){show(r[0],p);}]); tr.push([800+i*650,10,function(p){ if(r[2]==="on") r[1].classList.toggle("yes",p>=1); else r[1].style.opacity=p>=1?1:0; }]); });
+  return {app:d.app,dur:7800,el:el,tracks:tr};
+}
+function bTrain(d){
+  var el=h("div","sbody"), s=h("div","series"); el.appendChild(s);
+  var items=d.rows.map(function(r){
+    var it=h("div","si hide"); it.appendChild(h("span","w",esc(r[0])));
+    var t=h("span","t",esc(r[1])); t.appendChild(h("small",null,esc(r[2]))); it.appendChild(t); it.appendChild(h("span","c","✓")); s.appendChild(it); return it;});
+  var pr=h("div","promote"), parts=[];
+  d.promote.forEach(function(x,i){ if(i) { var a=h("i",null,"→"); a.classList.add("hide"); pr.appendChild(a); parts.push(a); } var sp=h("span",(x[1]?"g ":"")+"hide",esc(x[0])); pr.appendChild(sp); parts.push(sp); });
+  el.appendChild(pr);
+  var tr=[];
+  items.forEach(function(it,i){ tr.push([200+i*600,250,function(p){show(it,p);}]); tr.push([700+i*600,10,function(p){it.classList.toggle("chk",p>=1);}]); });
+  parts.forEach(function(x,i){ tr.push([4300+i*300,250,function(p){show(x,p);}]); });
+  return {app:d.app,dur:7800,el:el,tracks:tr};
+}
+function bDay(d){
+  var el=h("div","sbody"), feed=h("div","feed"); el.appendChild(feed);
+  var tr=[];
+  function add(n){n.classList.add("hide"); feed.appendChild(n); return n;}
+  if(d.frame==="phone"){
+    var v=add(h("div","you voice",'<svg width="11" height="11" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2l10 6-10 6z"/></svg>'+wave()+"<span>0:42</span>"));
+    var ph=add(h("div","photos","<i></i><i></i><i></i>"));
+    tr.push([200,250,function(p){show(v,p);}],[900,250,function(p){show(ph,p);}]);
+  } else {
+    var a0=add(h("div","you","Chart notes pasted · Lumbar MRI request"));
+    tr.push([200,250,function(p){show(a0,p);}]);
+  }
+  var doc=add(h("div","doc")); doc.appendChild(h("div","dt",esc(d.docTitle)));
+  var drows=d.rows.map(function(r){var row=h("div","dr"); row.style.opacity=0; row.appendChild(h("span","dk",esc(r[0]))); var dv=h("span","dv"+(r[2]?" miss":" ok"),esc(r[2]?d.missLabel:r[1])); row.appendChild(dv); doc.appendChild(row); return [row,dv,r];});
+  tr.push([1700,250,function(p){show(doc,p);}]);
+  drows.forEach(function(r,i){tr.push([1900+i*420,200,function(p){r[0].style.opacity=p;}]);});
+  var ask=add(h("div","ai",esc(d.ask))), ans=add(h("div","you",esc(d.answer)));
+  var miss=drows.filter(function(r){return r[2][2];})[0];
+  var inputs=[v,ph,a0].filter(Boolean);
+  tr.push([4400,10,function(p){ if(p>=1) inputs.forEach(function(n){n.classList.remove("on");}); }]);
+  tr.push([4400,250,function(p){show(ask,p);}],[6000,250,function(p){show(ans,p);}],
+    [6600,10,function(p){ if(miss){ miss[1].textContent=p>=1?d.fixed:d.missLabel; miss[1].classList.toggle("miss",p<1); miss[1].classList.toggle("ok",p>=1);} }]);
+  var db=h("div","donebar hide"); db.appendChild(h("span","done",esc(d.done)));
+  var vs=h("span","vs"); vs.appendChild(h("span","big",d.now)); vs.appendChild(h("s",null,d.before)); db.appendChild(vs);
+  el.appendChild(db);
+  tr.push([7300,300,function(p){show(db,p);}]);
+  return {app:d.app,dur:10500,el:el,tracks:tr};
+}
+function bBuild(d){
+  var el=h("div","sbody"), fl=h("div","flow"); el.appendChild(fl);
+  var tr=[], t0=200;
+  d.lanes.forEach(function(lane, li){
+    var row=h("div","lane"); var boxes=[], wires=[];
+    lane.forEach(function(bx, bi){
+      var b=h("div","box hide"+(bx[1]==="Claude"?" cl":"")); b.appendChild(h("small",null,esc(bx[1]))); b.appendChild(document.createTextNode(bx[0])); row.appendChild(b); boxes.push(b);
+      if(bi<lane.length-1){ var w=h("div","wire"), dot=h("i"); w.appendChild(dot); row.appendChild(w); wires.push(dot); }
+    });
+    fl.appendChild(row);
+    boxes.forEach(function(b,bi){ tr.push([t0+li*1900+bi*500,300,function(p){show(b,p);}]); });
+    wires.forEach(function(dot,wi){
+      var start=t0+li*1900+wi*500+350, len=8500-start;
+      tr.push([start,10,function(p){dot.style.opacity=p>=1?1:0;}]);
+      tr.push([start,len,function(p){ var c=(p*len/1400)%1; dot.style.insetInlineStart="calc("+(c*100).toFixed(1)+"% - 4px)"; }]);
+    });
+  });
+  el.appendChild(h("div","legend","<span><i></i>Code: the steps that never change</span><span><i class=\"c\"></i>Claude: the step that needs reading</span>"));
+  var g=h("div","guard hide",esc(d.guard)); el.appendChild(g);
+  tr.push([4400,300,function(p){show(g,p);}]);
+  return {app:d.app,dur:8500,el:el,tracks:tr};
+}
+function bMeasure(d){
+  var el=h("div","sbody");
+  var tiles=h("div","tiles"), vals=d.tiles.map(function(t){
+    var x=h("div","tile hide"); x.appendChild(h("div","lab",esc(t[0])));
+    var v=h("div","big","0"); x.appendChild(v); x.appendChild(h("div","tg",esc(t[3]))); tiles.appendChild(x); return [x,v,t];});
+  el.appendChild(tiles);
+  var c=h("div","chart hide"); c.appendChild(h("div","lab","Weekly active users, weeks 1 to 13"));
+  var end=d.tiles[0][1], pts=[4,12,21,30,38,45,52,58,63,67,70,72,end];
+  var X0=34,X1=470,Y0=8,Y1=126, xs=function(i){return X0+(X1-X0)*i/12;}, ys=function(v){return Y1-(Y1-Y0)*v/100;};
+  var path=pts.map(function(v,i){return (i?"L":"M")+xs(i).toFixed(1)+" "+ys(v).toFixed(1);}).join(" ");
+  var g='<svg viewBox="0 0 480 146" preserveAspectRatio="xMidYMid meet" aria-hidden="true">';
+  [0,50,100].forEach(function(v){ g+='<line x1="'+X0+'" x2="'+X1+'" y1="'+ys(v)+'" y2="'+ys(v)+'" stroke="var(--line)" stroke-width="1"/><text x="'+(X0-6)+'" y="'+(ys(v)+3)+'" text-anchor="end">'+v+'%</text>'; });
+  [1,4,7,10,13].forEach(function(w){ g+='<text x="'+xs(w-1)+'" y="143" text-anchor="'+(w===13?'end':(w===1?'start':'middle'))+'">wk '+w+'</text>'; });
+  g+='<line x1="'+X0+'" x2="'+X1+'" y1="'+ys(70)+'" y2="'+ys(70)+'" stroke="var(--warn)" stroke-dasharray="5 5" stroke-width="1.5"/>';
+  g+='<text x="'+(X0+6)+'" y="'+(ys(70)-5)+'" text-anchor="start" style="fill:var(--warn)">target 70%</text>';
+  g+='<path class="ln" d="'+path+'" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg>';
+  c.insertAdjacentHTML("beforeend", g); el.appendChild(c);
+  var ln=c.querySelector(".ln"), tr=[];
+  vals.forEach(function(v,i){ tr.push([200+i*300,250,function(p){show(v[0],p);}]); tr.push([400+i*300,2400,function(p){count(v[1],0,v[2][1],p,function(x){return (v[2][1]%1?x.toFixed(1):Math.round(x))+v[2][2];});}]); });
+  tr.push([900,250,function(p){show(c,p);}],[1100,4200,function(p){ln.setAttribute("stroke-dashoffset",String(1-p));}]);
+  return {app:d.app,dur:8000,el:el,tracks:tr};
+}
+var BUILD=[function(f){return bDisc(f.loops.disc);},function(f){return bAccess(f.loops.access);},function(f){return bTrain(f.loops.train);},
+           function(f){return bDay(f.loops.day);},function(f){return bBuild(f.loops.build);},function(f){return bMeasure(f.loops.measure);}];
+var NUMS=["Start · Discover","A1 · Access by role","A2 · Training series","B1 · Day one","B2 · Build","Finish · Measure"];
+
+/* ================= LOOP PLAYER ================= */
+var HOLD=2200, loops=[], firm="contractor";
+function Loop(host, idx){
+  this.host=host; this.idx=idx; this.t=0; this.playing=false; this.visible=false; this.last=0;
+  host.innerHTML='<div class="screen"><div class="sbar"><span class="app"></span><span class="sample">SAMPLE DATA</span></div></div><div class="lprog"><i></i></div>';
+  this.screen=host.querySelector(".screen"); this.appEl=host.querySelector(".app"); this.prog=host.querySelector(".lprog i");
+  this.tick=this.tick.bind(this);
+}
+Loop.prototype.build=function(){
+  if(this.scene) this.scene.el.remove();
+  this.scene=BUILD[this.idx](FIRMS[firm]); this.screen.appendChild(this.scene.el); this.appEl.textContent=this.scene.app;
+};
+Loop.prototype.render=function(){
+  var s=this.scene, t=Math.min(this.t, s.dur);
+  s.tracks.forEach(function(tk){ tk[2](tk[1]<=10 ? (t>=tk[0]?1:0) : clamp((t-tk[0])/tk[1])); });
+  this.prog.style.width=(clamp(this.t/s.dur)*100)+"%";
+};
+Loop.prototype.showFinal=function(){ this.build(); this.t=this.scene.dur; this.render(); };
+Loop.prototype.start=function(){ if(REDUCED){ this.showFinal(); return; } this.build(); this.t=0; this.render(); this.playing=true; this.last=performance.now(); requestAnimationFrame(this.tick); };
+Loop.prototype.tick=function(now){
+  if(!this.playing) return;
+  this.t+=Math.min(100, now-this.last); this.last=now;
+  if(this.t>=this.scene.dur+HOLD){ if(this.visible){ this.build(); this.t=0; } else { this.playing=false; return; } }
+  this.render(); requestAnimationFrame(this.tick);
+};
+Loop.prototype.stop=function(){ this.playing=false; };
+
+document.querySelectorAll("[data-loop]").forEach(function(host){ loops.push(new Loop(host, +host.dataset.loop)); });
+
+/* ================= TEXT + FIRM SWITCH ================= */
+function renderText(){
+  var f=FIRMS[firm];
+  document.getElementById("clientName").textContent=f.name; document.getElementById("clientNote").textContent=f.note;
+  document.querySelectorAll("[data-text]").forEach(function(el){
+    var i=+el.dataset.text, t=f.text[i];
+    var html='<p class="num">'+NUMS[i]+'</p><h3>'+esc(t.h)+'</h3><p class="body">'+t.b+'</p>';
+    if(t.they) html+='<div class="obj"><span class="who">'+esc(t.who)+' says</span><p class="they">"'+esc(t.they)+'"</p><p class="ans"><b>Me:</b> '+esc(t.me)+'</p></div>';
+    el.innerHTML=html;
+  });
+  document.querySelectorAll("[data-firm]").forEach(function(b){b.setAttribute("aria-pressed", String(b.dataset.firm===firm));});
+}
+function setFirm(k){
+  firm=k; renderText();
+  loops.forEach(function(L){ if(L.visible && !REDUCED) L.start(); else { L.stop(); L.showFinal(); } });
+  try{ localStorage.setItem("rollout-client", k); }catch(e){ /* storage unavailable: page still works */ }
+}
+document.querySelectorAll("[data-firm]").forEach(function(b){ b.addEventListener("click", function(){ if(b.dataset.firm!==firm) setFirm(b.dataset.firm); }); });
+document.getElementById("copyMail").addEventListener("click", function(){
+  var btn=this, node=document.getElementById("mail"), txt=node.textContent;
+  function done(){ btn.textContent="Copied"; setTimeout(function(){btn.textContent="Copy";},1600); }
+  function fallback(){ var r=document.createRange(); r.selectNodeContents(node); var s=window.getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent="Selected"; }
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(done, fallback); } else { fallback(); }
+});
+
+try{ var sv=localStorage.getItem("rollout-client"); if(sv && FIRMS[sv]) firm=sv; }catch(e){ /* storage unavailable */ }
+renderText();
+loops.forEach(function(L){ L.showFinal(); });   /* finished frames first: no empty boxes, good thumbnails */
+if(!REDUCED && "IntersectionObserver" in window){
+  var io=new IntersectionObserver(function(es){ es.forEach(function(e){
+    var L=loops.filter(function(x){return x.host===e.target;})[0]; if(!L) return;
+    L.visible=e.isIntersecting;
+    if(e.isIntersecting && !L.playing) L.start();
+  }); },{threshold:.45});
+  loops.forEach(function(L){ io.observe(L.host); });
+}
+})();
+</script>
+</body>
+</html>
