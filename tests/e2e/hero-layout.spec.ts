@@ -131,6 +131,9 @@ async function pauseHeroTransition(page: import("@playwright/test").Page, from: 
   await page.setViewportSize({ width: from, height: 900 });
   await page.goto("/");
   await page.waitForLoadState("load");
+  // Same hydration race as crossBreakpoint: a resize before HeroLayoutSwitch attaches its listener is applied by the
+  // mount re-sync without a transition, so __vtPaused never turns true and the wait below times out (seen on CI).
+  await page.locator("html[data-hero-switch='ready']").waitFor({ state: "attached" });
   await page.evaluate(() => document.fonts.ready);
   await page.evaluate(() => {
     const box = (sel: string): Box | null => {
