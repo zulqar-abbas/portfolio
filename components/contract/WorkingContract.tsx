@@ -48,12 +48,16 @@ function codeLines(contract: Contract, labels: ContractLabels): ReactNode[] {
 
 /**
  * "Working with me" card (mockup `.ct`), server component, no JavaScript needed. Both views are in the HTML:
- * the typed-contract code view (`<pre role="img">` with `labels.codeAria`) and the plain-words three columns
- * (real `<li>` items). The view switch is a native radio group (`role="radiogroup"`, named by the visible
- * `labels.viewGroup` text via `aria-labelledby`) of visually hidden but focusable inputs plus pill `<label>`s; `contract.css` shows the
- * view of the checked radio with `:has(:checked)` and `display: none` on the other, so assistive tech sees one
- * view at a time. The contract radio is `checked` by default (W7), so the code view is what the server HTML
- * shows and nothing swaps after hydration (no layout jump). Arrow keys move between radios natively.
+ * the typed-contract code view (`<pre aria-hidden="true">`, decorative to assistive tech) and the plain-words
+ * three columns (real headings and `<li>` items). The view switch is a native radio group
+ * (`role="radiogroup"`, named by the visible `labels.viewGroup` text via `aria-labelledby`) of visually hidden
+ * but focusable inputs plus pill `<label>`s. The contract radio is `checked` by default (W7), so the code view
+ * is what the server HTML shows and nothing swaps after hydration (no layout jump). Arrow keys move between
+ * radios natively.
+ *
+ * Ruling R35: sighted users see one view at a time; screen readers always get the plain-words lists. While the
+ * code view shows, `contract.css` keeps `.ct-cols` visually hidden (sr-only, still in the accessibility tree);
+ * with "In plain words" checked the lists show and the `<pre>` is `display: none`.
  * Consumer: `ContractSection`.
  */
 export function WorkingContract({ contract, labels }: { contract: Contract; labels: ContractLabels }) {
@@ -85,7 +89,7 @@ export function WorkingContract({ contract, labels }: { contract: Contract; labe
           </div>
         ))}
       </div>
-      <pre className="ct-code" role="img" aria-label={labels.codeAria}>
+      <pre className="ct-code" aria-hidden="true">
         {codeLines(contract, labels).map((line, i) => (
           <Fragment key={i}>
             {i > 0 ? "\n" : null}

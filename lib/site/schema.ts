@@ -113,7 +113,6 @@ export const siteSchema = z
             promisesHeading: text,
             interfaceName: text,
             codeComment: text,
-            codeAria: text,
           })
           .strict(),
         caseStudy: z

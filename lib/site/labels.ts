@@ -39,7 +39,6 @@ export const rawLabels: unknown = {
     promisesHeading: "What I promise",
     interfaceName: "WorkingWithZulqar",
     codeComment: "// checked at the start of every project, like every agent I build",
-    codeAria: "Working with me, written as a typed contract",
   },
   caseStudy: {
     tldrHeading: "In 30 seconds",

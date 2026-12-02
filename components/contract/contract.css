@@ -2,7 +2,7 @@
    lines 375 and 396-411). Imported by components/contract/ContractSection.tsx. */
 
 .ct-root { container-type: inline-size; display: flex; flex-direction: column; gap: 34px; min-width: 0; }
-.ct { overflow: hidden; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); }
+.ct { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); }
 .ct-bar {
   display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
   padding: 10px 14px; border-bottom: 1px solid var(--line);
@@ -26,15 +26,16 @@
   .ct-radio:checked:focus-visible + label { outline-color: HighlightText; }
 }
 
-/* One view at a time: display:none removes the other from layout and the accessibility tree. No transitions.
+/* One view on screen at a time, no transitions (R35). Screen readers always read the plain-words lists: while
+   the code view shows, .ct-cols is visually hidden (sr-only) but stays in the accessibility tree, and the <pre>
+   is aria-hidden in the markup. With "In plain words" checked the lists show and the <pre> is display:none.
+   No :has() support: both selectors below are invalid there and dropped, so both views show (the fallback).
    COUPLING: #ct-view-plain is the `ID.plain` constant in WorkingContract.tsx; change both together. */
-.ct-cols { display: none; }
-.ct:has(#ct-view-plain:checked) .ct-cols { display: grid; }
-.ct:has(#ct-view-plain:checked) .ct-code { display: none; }
-/* No :has() support: the toggle cannot hide a view, so show both (plain words are the only readable one). */
-@supports not selector(:has(*)) {
-  .ct-cols { display: grid; }
+.ct:not(:has(#ct-view-plain:checked)) .ct-cols {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
 }
+.ct:has(#ct-view-plain:checked) .ct-code { display: none; }
 
 .ct-code {
   margin: 0; padding: 22px clamp(16px, 3cqi, 30px); overflow-x: auto; white-space: pre; color: var(--ink);
@@ -50,7 +51,7 @@
 .c-c { color: var(--muted); font-style: italic; }
 
 .ct-cols {
-  grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px;
   padding: 24px clamp(16px, 3cqi, 30px);
 }
 @container (max-width: 760px) {
