@@ -53,3 +53,24 @@ test("the JebMap stage shows its SAMPLE DATA label in the finished frame", async
     )
     .toBe(1);
 });
+
+// Catches: the studio replay's final frame (reduced motion / no JS) clipping its chat: the proposal card's top
+// cut off by the chat column, or the confirm card pushed out at the bottom, on the home card or the case page.
+test("the studio final frame fits the whole exchange inside the chat column at 1300 and 390", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const width of [1300, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const [path, scope] of [["/", "#studio"], ["/work/studio/", ".cs-fig"]] as const) {
+      await page.goto(path);
+      const msgs = page.locator(`${scope} .st-msgs`);
+      const proposal = msgs.locator(".st-prop");
+      const confirm = msgs.locator(".st-m").last();
+      await expect(proposal).toHaveAttribute("data-on", "true");
+      await expect(confirm).toHaveAttribute("data-on", "true");
+      const [box, top, bottom] = await Promise.all([msgs.boundingBox(), proposal.boundingBox(), confirm.boundingBox()]);
+      if (!box || !top || !bottom) throw new Error(`studio chat not rendered at ${width} on ${path}`);
+      expect(top.y, `proposal top at ${width} on ${path}`).toBeGreaterThanOrEqual(box.y);
+      expect(bottom.y + bottom.height, `confirm bottom at ${width} on ${path}`).toBeLessThanOrEqual(box.y + box.height);
+    }
+  }
+});

@@ -26,6 +26,21 @@ describe("StudioReplay", () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
+  // Catches: the reduced-motion / server / no-JS frame dropping the proposal card, so it no longer matches
+  // the approved prototype's end state (proposal, reply, "Publish it" and the confirm card all shown).
+  it("shows the whole exchange in the final frame: proposal, reply, Publish it and the confirm card", () => {
+    vi.useFakeTimers();
+    mockReducedMotion(true);
+    mockIntersection(true);
+    render(<StudioReplay />);
+    const bubble = (text: string) => screen.getByText(text).closest(".st-m");
+    expect(bubble(studioReplay.chat.proposal.heading)).toHaveAttribute("data-on");
+    expect(bubble(studioReplay.chat.done)).toHaveAttribute("data-on");
+    expect(bubble(studioReplay.chat.publish)).toHaveAttribute("data-on");
+    expect(bubble(studioReplay.chat.confirm.text)).toHaveAttribute("data-on");
+    expect(bubble(studioReplay.chat.request)).not.toHaveAttribute("data-on");
+  });
+
   // Catches: a run that starts on the finished page instead of the draft (the typed request would
   // never play), or that leaves a timer behind after the stage unmounts.
   it("starts from the draft page, types the request, and clears every timer on unmount", () => {

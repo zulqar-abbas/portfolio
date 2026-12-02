@@ -3,7 +3,7 @@
 import { Fragment, useState } from "react";
 import { studioReplay as copy } from "@/lib/site/animations";
 import { ReplayStage } from "./ReplayStage";
-import { STUDIO_CUES, STUDIO_FINAL_MS, STUDIO_LOOP_MS, studioFrameAt } from "./studioTimeline";
+import { STUDIO_CUES, STUDIO_FINAL_FRAME, STUDIO_FINAL_MS, STUDIO_LOOP_MS, studioFrameAt } from "./studioTimeline";
 import { useReplay } from "./useReplay";
 import "./studio.css";
 
@@ -13,7 +13,9 @@ import "./studio.css";
  * update (the host line is kept), and publishing asks first, on a 13 s loop. Scene authored at 720x460,
  * stacked 380x780 below a 420px stage (`ReplayStage`).
  *
- * The first render (server, no JS, reduced motion) is the published page with the "Published" toast;
+ * The first render (server, no JS, reduced motion) is `STUDIO_FINAL_FRAME`: the published page with the
+ * "Published" toast and the whole exchange in the chat (proposal, reply, "Publish it", confirm card), marked
+ * `data-final` so `studio.css` tightens the chat to fit it (that frame only);
  * the timeline resets to the first frame only when `useReplay` starts a run (stage at least 35% visible).
  * Each frame is the pure `studioFrameAt(t)`; the cues in `STUDIO_CUES` (every typed character and every
  * step) set `t`, all through `at()` timeouts, so there is no animation-frame loop and time only moves
@@ -29,7 +31,7 @@ export function StudioReplay() {
       STUDIO_CUES.forEach((cue) => at(cue, () => setT(cue)));
     },
   });
-  const f = studioFrameAt(isFinal ? STUDIO_FINAL_MS : t);
+  const f = isFinal ? STUDIO_FINAL_FRAME : studioFrameAt(t);
   const busy = f.busy || undefined;
   const flash = f.flash || undefined;
 
@@ -42,6 +44,7 @@ export function StudioReplay() {
         data-clicked={f.clicked || undefined}
         data-published={f.published || undefined}
         data-fade={f.fade || undefined}
+        data-final={isFinal || undefined}
       >
         <div className="st-app">
           <div className="st-chrome">

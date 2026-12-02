@@ -32,7 +32,7 @@ const B = {
   published: T2 + 1950,
 } as const;
 const FADE_MS = STUDIO_LOOP_MS - 700;
-/** Final (reduced-motion / server) frame: published, before the fade. */
+/** Time of the published moment, before the fade; `STUDIO_FINAL_FRAME` builds on the frame at this time. */
 export const STUDIO_FINAL_MS = B.published;
 
 /** Everything the Studio scene needs to draw one moment of the timeline. */
@@ -75,7 +75,8 @@ function typedAt(text: string, start: number, step: number, t: number): string {
 
 /**
  * Pure: the scene at `t` ms into a run, matching what the prototype's timeline has done by then.
- * `studioFrameAt(STUDIO_FINAL_MS)` is the published page (the reduced-motion / no-JS frame);
+ * `studioFrameAt(STUDIO_FINAL_MS)` is the published page as a live run ends (the reduced-motion / no-JS
+ * frame is `STUDIO_FINAL_FRAME`, which also keeps the proposal card);
  * `studioFrameAt(0)` is the draft page with an empty chat. Typed text exists only while a request is
  * being typed, then the input clears as the bubble appears.
  */
@@ -109,6 +110,15 @@ export function studioFrameAt(t: number): StudioFrame {
     fade: t >= FADE_MS,
   };
 }
+
+/**
+ * The final frame (server render, no JS, reduced motion, and before a run starts): the published page with
+ * the whole exchange in the chat, matching the approved prototype's `finalState()`: the proposal card
+ * (checks ticked), the "done" reply, "Publish it" and the confirm card (m2 to m5); the first request (m1)
+ * is not shown. It differs from the end of a live run, where the proposal leaves when "Publish it" is
+ * sent; the prototype's reduced-motion state keeps it so the frame tells the whole story.
+ */
+export const STUDIO_FINAL_FRAME: StudioFrame = { ...studioFrameAt(STUDIO_FINAL_MS), m1: false, m2: true };
 
 /**
  * Every time (ms from run start, ascending, unique) at which `studioFrameAt` changes: each typed
