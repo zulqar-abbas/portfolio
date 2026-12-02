@@ -7,9 +7,9 @@ role: "Tech lead, owned the decisions"
 when: "June 2026"
 team: "WOW engineering, reporting to our CTO"
 stack: ["TypeScript", "BullMQ", "Redis", "Postgres"]
-summary: "You give it a website link, and a chain of around 30 AI agents builds the whole webinar funnel. Nobody touches it in between."
-problem: "Agents were quietly reading the wrong fields. One agent renamed a field in its output, the next kept reading the old name, and output got worse with nothing failing."
-outcome: "A mismatched handoff now fails at startup instead of inside a customer's run. New agents plug in without touching existing ones."
+summary: "You give WOW a website link, and a chain of around 30 AI agents builds the whole webinar funnel. Nobody touches it in between."
+problem: "Handoffs were drifting silently, so the output got worse without anything failing."
+outcome: "I moved the pipeline to contracts checked at startup. A bad handoff now stops the deploy, not a customer's run."
 lede: "You give WOW a website link, and a chain of around 30 AI agents builds the whole webinar funnel. Nobody touches it in between. This is how I made that chain safe to change."
 tldr:
   - "Around 30 agents hand work to each other with no person in between."
