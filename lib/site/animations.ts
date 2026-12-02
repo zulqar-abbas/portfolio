@@ -5,7 +5,8 @@
  * The scene strings are approved sample content, copied word for word from the approved prototypes in
  * `portfolio-research/animations/` (the company, webinar, people and quote are made up). Do not reword
  * them without approval. `ariaLabel` is the accessible description of the whole stage (the stage is
- * `role="img"`; everything inside is decorative to assistive tech). Copy rules apply: no em dashes.
+ * `role="img"`; everything inside is decorative to assistive tech). The four `ariaLabel` texts are not in
+ * the prototypes; the owner approved them verbatim (launch strings, 2026-12-02). Copy rules apply: no em dashes.
  *
  * Consumers: `EngineReplay`, `AdsReplay`, `JebmapReplay`, `StudioReplay`.
  */
@@ -14,7 +15,6 @@
  * Engine replay (prototype `engine-v3.html`): a website link goes into WOW Webinar, status lines tick
  * through, and a webinar registration page builds until the "ready" toast shows. `steps` keys are
  * matched to timings in `components/work/anim/engineTimeline.ts`; `ready` is the final-state text.
- * `ariaLabel` needs owner approval (no prototype source).
  */
 export const engineReplay = {
   ariaLabel:
@@ -60,7 +60,7 @@ export type EngineCopy = typeof engineReplay;
  * is fixed in three beats (colours, logo, words), then the finished ad spreads into four placement
  * sizes. `wrong` and `right` are the ad's texts before and after the words beat (the letters settle
  * from one to the other); `tag.ok` is the final-state text. `checks` keys are matched to timings in
- * `components/work/anim/adsTimeline.ts`. Both ads are made up. `ariaLabel` needs owner approval (no prototype source).
+ * `components/work/anim/adsTimeline.ts`. Both ads are made up.
  */
 export const adsReplay = {
   ariaLabel:
@@ -91,7 +91,7 @@ export type AdsCopy = typeof adsReplay;
  * bank lines become clean names and categories (a plain-English rule turns an ATM withdrawal into cash),
  * and the app lands on its dashboard with the "ready" toast. Every amount, account and merchant is made
  * up and labelled `sample`. Statuses and timings are matched in `components/work/anim/jebmapTimeline.ts`;
- * `ready` is the final-state text. `ariaLabel` needs owner approval (no prototype source).
+ * `ready` is the final-state text.
  */
 export const jebmapReplay = {
   ariaLabel:
@@ -151,8 +151,7 @@ export type JebmapCopy = typeof jebmapReplay;
  * Studio replay (prototype `studio.html`): in the same WOW Webinar window, a request typed to Studio
  * becomes a checked, structured change; only the touched parts of the live registration page update
  * (the host line is the person's own edit and is kept); publishing asks first. `toast` ("Published")
- * is the final-state text. The page, request and replies are made-up sample content. `ariaLabel` is
- * new wording (not in the prototype) and needs owner approval.
+ * is the final-state text. The page, request and replies are made-up sample content.
  */
 export const studioReplay = {
   ariaLabel:
