@@ -25,14 +25,14 @@ const SWATCHES = ["#1f3350", "#f06b4f", "#f3e6cf", "#9fd9c9"] as const;
  */
 export function EngineReplay() {
   const [t, setT] = useState(ENGINE_READY_MS);
-  const { ref, runId } = useReplay<HTMLDivElement>({
+  const { ref, isFinal } = useReplay<HTMLDivElement>({
     loopMs: ENGINE_LOOP_MS,
     timeline: ({ at }) => {
       setT(0);
       CUES.forEach((cue) => at(cue, () => setT(cue)));
     },
   });
-  const f = engineFrameAt(runId === 0 ? ENGINE_READY_MS : t, URL_LENGTH);
+  const f = engineFrameAt(isFinal ? ENGINE_READY_MS : t, URL_LENGTH);
   const piece = (p: EnginePiece, cls: string) => `${cls} eg-piece${f.pieces.has(p) ? " eg-on" : ""}`;
   const typed = copy.url.slice(0, f.typed);
   const { page } = copy;

@@ -4,10 +4,13 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 
 /** Scheduling functions handed to a replay timeline. Everything scheduled through them is tracked. */
 export interface ReplayControls {
-  /** Runs `fn` `ms` milliseconds after the current run started (a tracked `setTimeout`). */
+  /** Runs `fn` `ms` milliseconds from now (a tracked `setTimeout`); called from `timeline`, that is ms from the run start. */
   at: (ms: number, fn: () => void) => void;
-  /** Runs `fn` on the next animation frame (a tracked `requestAnimationFrame`); call again from `fn` to keep going. */
-  frame: (fn: (time: number) => void) => void;
+  /**
+   * Runs `fn` on the next animation frame (a tracked `requestAnimationFrame`) with `elapsed`, the ms
+   * since the current run started (use it for progress, e.g. a count-up). Call again from `fn` to keep going.
+   */
+  frame: (fn: (elapsed: number) => void) => void;
 }
 
 /** Options for `useReplay`. */
@@ -34,6 +37,8 @@ export interface ReplayState<T extends Element> {
    * viewport the run stops and `runId` keeps its value, so the last frame stays on screen.
    */
   runId: number;
+  /** `runId === 0`: render the finished (final) frame. Use this rather than re-deriving it. */
+  isFinal: boolean;
 }
 
 const REDUCE_QUERY = "(prefers-reduced-motion: reduce)";
@@ -45,7 +50,8 @@ const REDUCE_QUERY = "(prefers-reduced-motion: reduce)";
  *
  * Guarantees: every timeout and animation frame scheduled through `at` / `frame` is cancelled when the
  * stage leaves view, when reduced motion turns on, and on unmount, so no callback ever runs on an
- * unmounted component. No clock reads or randomness happen during render (all scheduling happens in
+ * unmounted component. Each run gets its own `controls`; once that run is stopped or replaced, its
+ * `at` / `frame` are no-ops, so a stale callback cannot schedule into a later run. No clock reads or randomness happen during render (all scheduling happens in
  * effects and observer callbacks). Without `IntersectionObserver` the replay never starts.
  *
  * Client only. Consumers: `EngineReplay` (A1), and `AdsReplay`, `JebmapReplay`, `StudioReplay` (A2 to A4).
@@ -66,7 +72,8 @@ export function useReplay<T extends Element>({ timeline, loopMs, threshold = 0.3
     const motion = typeof window.matchMedia === "function" ? window.matchMedia(REDUCE_QUERY) : null;
     const timeouts = new Set<ReturnType<typeof setTimeout>>();
     const frames = new Set<number>();
-    let running = false;
+    let run = 0; // id of the live run; 0 when stopped
+    let runs = 0;
     let visible = false;
 
     const stop = () => {
@@ -74,27 +81,31 @@ export function useReplay<T extends Element>({ timeline, loopMs, threshold = 0.3
       timeouts.clear();
       frames.forEach(cancelAnimationFrame);
       frames.clear();
-      running = false;
+      run = 0;
     };
-    const controls: ReplayControls = {
+    const controlsFor = (id: number, startedAt: number): ReplayControls => ({
       at: (ms, fn) => {
-        const id = setTimeout(() => {
-          timeouts.delete(id);
+        if (run !== id) return;
+        const handle = setTimeout(() => {
+          timeouts.delete(handle);
           fn();
         }, ms);
-        timeouts.add(id);
+        timeouts.add(handle);
       },
       frame: (fn) => {
-        const id = requestAnimationFrame((time) => {
-          frames.delete(id);
-          fn(time);
+        if (run !== id) return;
+        const handle = requestAnimationFrame((time) => {
+          frames.delete(handle);
+          fn(Math.max(0, time - startedAt));
         });
-        frames.add(id);
+        frames.add(handle);
       },
-    };
+    });
     const start = () => {
       stop();
-      running = true;
+      runs += 1;
+      run = runs;
+      const controls = controlsFor(run, performance.now());
       setRunId((n) => n + 1);
       timelineRef.current(controls);
       if (loopMs !== undefined) controls.at(loopMs, start);
@@ -102,7 +113,7 @@ export function useReplay<T extends Element>({ timeline, loopMs, threshold = 0.3
     const sync = () => {
       const reduce = motion?.matches ?? false;
       if (visible && !reduce) {
-        if (!running) start();
+        if (run === 0) start();
         return;
       }
       stop();
@@ -129,5 +140,5 @@ export function useReplay<T extends Element>({ timeline, loopMs, threshold = 0.3
     };
   }, [loopMs, threshold]);
 
-  return { ref, runId };
+  return { ref, runId, isFinal: runId === 0 };
 }
