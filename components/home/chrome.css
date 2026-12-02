@@ -23,8 +23,12 @@
 .hdr-link { white-space: nowrap; }
 .hdr-link:hover { color: var(--ink); }
 .hdr-nav .btn { height: 38px; padding-inline: 16px; font-size: 14px; }
+/* The role tag plus the full nav need about 920px; between 821 and 920 the tag would draw over the nav links. */
+@media (max-width: 920px) {
+  .hdr-brand span { display: none; }
+}
 @media (max-width: 820px) {
-  .hdr-link, .hdr-brand span { display: none; }
+  .hdr-link { display: none; }
   .hdr-in { height: 60px; }
 }
 
