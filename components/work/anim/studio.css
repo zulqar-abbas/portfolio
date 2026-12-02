@@ -107,9 +107,14 @@
 /* Final frame only (server, no JS, reduced motion: `data-final`). It shows the whole exchange (proposal, reply,
    "Publish it", confirm card) like the prototype's end state, which overflows the chat column at the normal sizes,
    so this frame tightens gaps and padding and sets chat text to 10.5px (never smaller; the 9.5px labels and
-   pills are unchanged). Measured spare room: 3 design px wide, 7 stacked. Animated playback is untouched. */
+   pills are unchanged). Measured spare room: 3 design px wide, 7 stacked. Animated playback is untouched.
+   The spare room is less than one 13.65px text line, so a single extra wrap clips the proposal card's top.
+   Linux Chrome (CI) lays text out wider than macOS, and at 88% the last assistant bubble sat 8px from
+   wrapping. So in this frame assistant bubbles may use the full column width, which leaves every bubble
+   well clear of an extra wrap on any platform. Guarded by tests/e2e/case-study.spec.ts (studio final frame). */
 .st-win[data-final] .st-msgs { gap: 6px; padding-block: 6px; }
 .st-win[data-final] .st-m { font-size: 10.5px; line-height: 1.3; }
+.st-win[data-final] .st-m.st-a { max-width: 100%; }
 .st-win[data-final] .st-prop { padding-block: 5px; }
 .st-win[data-final] .st-prop small { margin-block-end: 2px; }
 .st-win[data-final] .st-chg { font-size: 10.5px; line-height: 1.2; gap: 1px 8px; }
