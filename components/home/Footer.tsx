@@ -5,7 +5,7 @@ import "./home.css";
 
 /**
  * Site footer (mockup `.foot`, inverted band). Server component rendered by `app/layout.tsx` on every
- * page: heading from `site.sections.footer`, CopyEmail + Résumé, then LinkedIn and GitHub links
+ * page: heading and intro line from `site.sections.footer`, CopyEmail + Résumé, then LinkedIn and GitHub links
  * (`rel="me noopener"`). No Work-with-me link (that page does not exist). Inversion is in `home.css`
  * under `.hm-foot`.
  */
@@ -15,6 +15,7 @@ export function Footer() {
     <footer className="hm-foot">
       <div className="hm-in">
         <h2>{site.sections.footer.heading}</h2>
+        {site.sections.footer.intro ? <p className="hm-foot-line">{site.sections.footer.intro}</p> : null}
         <div className="hm-ctas">
           <CopyEmail />
           <Button href={site.resumeHref} variant="secondary" className="hm-sec">

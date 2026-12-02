@@ -312,7 +312,10 @@ const raw: unknown = {
       intro: "Every agent I build has a typed contract: what it needs, what it gives back. Here's mine.",
     },
     notes: { heading: "Notes", intro: "Short write-ups from building agent systems." },
-    footer: { heading: "Building something with agents? Let's talk." },
+    footer: {
+      heading: "Building something with agents? Let's talk.",
+      intro: "Send me a line about what you're working on and I'll reply with times that work.",
+    },
   },
   labels: {
     nav: { work: "Work", main: "Main" },
@@ -395,12 +398,12 @@ const raw: unknown = {
   },
   meta: {
     title: "Zulqarnain Abbas · Senior AI Engineer & Tech Lead",
-    description: "Agent systems that hold up in production. Case studies from WOW Webinar and Terminal Bench.",
+    description:
+      "Senior AI Engineer and Tech Lead. I build multi-agent systems that hold up in production and lead the teams that ship them. Case studies inside.",
   },
   og: { footer: "WOW Webinar · Turing · Autolabs", badge: "7+ yrs", initials: "ZA" },
   notFound: {
-    heading: "This page doesn't exist.",
-    body: "The link may be old, or the address has a typo.",
+    heading: "This page doesn't exist. The work does.",
     home: "Back to the home page",
   },
   draft: true,

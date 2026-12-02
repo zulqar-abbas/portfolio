@@ -32,6 +32,7 @@ describe("home page assembly", () => {
     expect(pageHtml).toContain("<footer");
     // React escapes apostrophes in static markup.
     expect(pageHtml).toContain(site.sections.footer.heading.replace("'", "&#x27;"));
+    expect(pageHtml).toContain((site.sections.footer.intro ?? "").replaceAll("'", "&#x27;"));
   });
 
   // Catches: the hidden-section hooks the absence test relies on silently never rendering (making it vacuous).

@@ -17,18 +17,19 @@ export function generateStaticParams() {
   return pageSlugs().map((slug) => ({ slug }));
 }
 
-/** Title is `<study title> · <site name>`, description is the lede. Canonical is `/work/<slug>/`; og:image comes from `opengraph-image.tsx` beside this file. */
+/** Title is the study title, description is the first TL;DR line (W8 link previews). Canonical is `/work/<slug>/`; og:image comes from `opengraph-image.tsx` beside this file. */
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const study = loadCaseStudies().find((s) => s.slug === slug);
   if (!study) return {};
-  const title = `${study.title} · ${site.name}`;
+  const title = study.title;
+  const description = study.tldr[0] ?? site.meta.description;
   const path = `/work/${slug}/`;
   return {
     title,
-    description: study.lede,
+    description,
     alternates: { canonical: path },
-    openGraph: pageOpenGraph({ title, description: study.lede ?? site.meta.description, path }),
+    openGraph: pageOpenGraph({ title, description, path }),
   };
 }
 

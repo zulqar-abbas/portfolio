@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { loadCaseStudies } from "@/lib/content/caseStudies";
 import { site } from "@/lib/site/data";
 import { findJobSearchPhrases } from "../support/quietSearch";
 
@@ -47,6 +48,28 @@ describe("link previews (build output)", () => {
     expect(meta(html, "og:description")).toBeTruthy();
     expect(meta(html, "og:url")).toMatch(/^https?:\/\//);
     expect(meta(html, "twitter:card")).toBe("summary_large_image");
+  });
+
+  // Catches: a case study link preview falling back to the lede or the site description instead of the approved
+  // "its title + the first TL;DR line" (W8), in either the meta tags or the Open Graph card.
+  it.each(["engine", "ads", "jebmap", "studio"])("/work/%s/ preview uses the study title and its first TL;DR line", (slug) => {
+    const study = loadCaseStudies().find((s) => s.slug === slug);
+    if (study === undefined) throw new Error(`study ${slug} missing`);
+    const html = readOut(`work/${slug}/index.html`).toString("utf8");
+    // React escapes apostrophes in static markup.
+    const esc = (t: string) => t.replaceAll("'", "&#x27;");
+    expect(meta(html, "description")).toBe(esc(study.tldr[0]));
+    expect(meta(html, "og:description")).toBe(esc(study.tldr[0]));
+    expect(meta(html, "og:title")).toBe(esc(study.title));
+    expect(/<title>([^<]*)<\/title>/.exec(html)?.[1]).toBe(esc(study.title));
+  });
+
+  // Catches: the home preview drifting from the approved W1 title and description.
+  it("home preview carries the approved W1 title and description", () => {
+    const html = home();
+    expect(meta(html, "description")).toBe(site.meta.description);
+    expect(meta(html, "og:description")).toBe(site.meta.description);
+    expect(meta(html, "og:title")).toBe(site.meta.title.replaceAll("&", "&amp;")); // attribute values are HTML-escaped
   });
 
   // Catches: og:image pointing at a file that was never generated, or generated at the wrong size (cropped previews).

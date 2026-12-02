@@ -57,6 +57,7 @@
 .hm-foot { margin-top: 80px; background: var(--ink); color: var(--bg); }
 .hm-foot .hm-in { padding-block: 64px; display: flex; flex-direction: column; gap: 22px; }
 .hm-foot h2 { font: 800 clamp(34px, 6vw, 72px) / 1 var(--font-bricolage), "Arial Black", Arial, sans-serif; letter-spacing: -0.035em; max-width: 16ch; }
+.hm-foot .hm-foot-line { max-width: 52ch; font-size: 18px; line-height: 1.5; opacity: 0.85; }
 .hm-foot .ce-line { color: inherit; opacity: 0.85; }
 .hm-foot .ce-copy:hover { background: var(--bg); color: var(--ink); }
 .hm-foot .ce-status { color: inherit; }

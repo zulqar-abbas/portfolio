@@ -156,7 +156,7 @@ export const siteSchema = z
       .strict(),
     meta: z.object({ title: text, description: text }).strict(),
     og: z.object({ footer: text, badge: text, initials: text }).strict(),
-    notFound: z.object({ heading: text, body: text, home: text }).strict(),
+    notFound: z.object({ heading: text, home: text }).strict(),
     testimonial: z.object({ quote: text, name: text, role: text }).strict().optional(),
     draft: z.boolean(),
   })
