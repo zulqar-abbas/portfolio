@@ -46,6 +46,14 @@ describe("scripts/check-drafts.mjs", () => {
     expect(res.stderr).toContain("content/work/x.mdx:6: [placeholder: later]");
   });
 
+  // Catches: placeholder copy in a lib/site module other than data.ts (labels, animations) shipping because the
+  // gate only read data.ts.
+  it("scans every lib/site module, not only data.ts", () => {
+    const res = run("production", path.join(FIXTURES, "other-module"));
+    expect(res.status).toBe(1);
+    expect(res.stderr).toContain('lib/site/labels.ts:4: cta: "[Placeholder: pending workshop]",');
+  });
+
   // Catches: the gate refusing to run when `CONTEXT` is unset against the real repo (local `npm run build`).
   // True whatever copy is approved, because non-production contexts never read the files.
   it("skips on the real repo outside production", () => {

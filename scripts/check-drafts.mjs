@@ -1,10 +1,11 @@
 // Draft-copy gate (R28). Runs before `next build` (see the "build" script in package.json).
 // Only when CONTEXT=production (Netlify's production deploy context) it fails with exit 1 and lists
-// every hit: `draft: true` in lib/site/data.ts, `draft: true` in any content/work/*.mdx frontmatter,
-// or the text "[Placeholder" (any letter case) anywhere in lib/site/data.ts or content/work/. In every other context
-// (deploy previews, branch deploys, local and CI builds) it prints one line and exits 0.
+// every hit: `draft: true` in lib/site/data.ts (site.draft), `draft: true` in any content/work/*.mdx
+// frontmatter, or the text "[Placeholder" (any letter case) anywhere in any lib/site/*.ts module (data,
+// labels, animations, ...) or content/work/*.mdx. In every other context (deploy previews, branch deploys,
+// local and CI builds) it prints one line and exits 0.
 // Usage: `node scripts/check-drafts.mjs [rootDir]`. rootDir (default: the repo root) is the directory that
-// holds lib/site/data.ts and content/work/; tests pass a fixture root from tests/fixtures/drafts/.
+// holds lib/site/ and content/work/; tests pass a fixture root from tests/fixtures/drafts/.
 // Pure file reads; no network, no writes. Tested by tests/scripts/check-drafts.test.ts.
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -13,7 +14,8 @@ import { fileURLToPath } from "node:url";
 const root = process.argv[2]
   ? path.resolve(process.argv[2])
   : path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const DATA = "lib/site/data.ts";
+const SITE_DIR = "lib/site";
+const DATA = `${SITE_DIR}/data.ts`;
 const WORK = "content/work";
 const PLACEHOLDER = /\[placeholder/i;
 
@@ -33,7 +35,13 @@ const data = readFileSync(path.join(root, DATA), "utf8");
 data.split("\n").forEach((line, i) => {
   if (/^\s*draft:\s*true\b/.test(line)) hits.push(`${DATA}:${i + 1}: site.draft is true`);
 });
-hits.push(...linesWith(DATA, data, PLACEHOLDER));
+const siteModules = readdirSync(path.join(root, SITE_DIR))
+  .filter((name) => name.endsWith(".ts"))
+  .sort();
+for (const name of siteModules) {
+  const file = `${SITE_DIR}/${name}`;
+  hits.push(...linesWith(file, readFileSync(path.join(root, file), "utf8"), PLACEHOLDER));
+}
 
 const mdxFiles = readdirSync(path.join(root, WORK))
   .filter((name) => name.endsWith(".mdx"))

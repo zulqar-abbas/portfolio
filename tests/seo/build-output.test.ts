@@ -207,13 +207,15 @@ describe("case study kickers (build output)", () => {
 });
 
 describe("copy rules on every exported page (build output)", () => {
-  // Catches: a copy rule broken in MDX prose or case study data, which the home-only unit tests never see.
-  it("no page has an em dash, Tencent, or job-hunting phrases (scripts stripped)", () => {
+  // Catches: a copy rule broken in MDX prose or case study data, which the home-only unit tests never see,
+  // or "[Placeholder" copy (any case) reaching a built page while the draft guard is off or misses its source.
+  it("no page has an em dash, Tencent, a placeholder marker or job-hunting phrases (scripts stripped)", () => {
     const files = htmlFiles();
     expect(files).toEqual(expect.arrayContaining(["index.html", "404.html", "work/engine/index.html", "work/ads/index.html", "work/jebmap/index.html", "work/studio/index.html"]));
     const rules: ReadonlyArray<[string, RegExp]> = [
       ["em dash", /\u2014/],
       ["Tencent", /tencent/i],
+      ["placeholder marker", /\[placeholder/i],
     ];
     const findings = files.flatMap((rel) => {
       const text = readOut(rel).toString("utf8").replace(/<script\b[\s\S]*?<\/script>/gi, "");
