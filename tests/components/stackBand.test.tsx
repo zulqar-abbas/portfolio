@@ -9,17 +9,17 @@ function serverDom(): HTMLElement {
   return root;
 }
 
-describe("Stack band (server HTML)", () => {
+describe("Stack card (server HTML)", () => {
   // Catches: the "bold = what I use most" key lying, with a starred item rendered plain (or a plain item
   // bolded), or the bold carried by CSS only so it vanishes for screen readers and text-only readers.
   it("wraps exactly the main items in <strong> and renders every item once, grouped under its heading", () => {
     const root = serverDom();
-    const itemCount = root.querySelectorAll("section li").length;
+    const itemCount = root.querySelectorAll("li").length;
     expect(itemCount).toBe(site.stack.reduce((n, g) => n + g.items.length, 0));
     const bold = Array.from(root.querySelectorAll("li strong")).map((el) => el.textContent);
     expect(bold).toEqual(site.stack.flatMap((g) => g.items.filter((i) => i.main).map((i) => i.name)));
     for (const group of site.stack) {
-      const heading = Array.from(root.querySelectorAll("h3")).find((h) => h.textContent === group.group);
+      const heading = Array.from(root.querySelectorAll("h4")).find((h) => h.textContent === group.group);
       expect(heading, `heading ${group.group}`).toBeDefined();
       const list = heading?.parentElement?.querySelector("ul");
       expect(Array.from(list?.querySelectorAll("li") ?? []).map((li) => li.textContent)).toEqual(
@@ -31,7 +31,7 @@ describe("Stack band (server HTML)", () => {
   // Catches: the section losing its approved heading or key line (they must come from the sections data).
   it("renders the Stack heading and the bold-key line from data", () => {
     const root = serverDom();
-    expect(root.querySelector("h2")?.textContent).toBe(site.sections.stack.heading);
+    expect(root.querySelector("h3")?.textContent).toBe(site.sections.stack.heading);
     expect(root.textContent).toContain(site.sections.stack.intro);
   });
 });

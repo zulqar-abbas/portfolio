@@ -188,7 +188,7 @@ const raw: unknown = {
     },
     stack: {
       heading: "Stack",
-      intro: "Bold = what I use most. Proof for each lives in the case studies above.",
+      intro: "Bold is what I use most. Proof for each lives in the case studies above.",
     },
     contract: {
       heading: "Working with me",

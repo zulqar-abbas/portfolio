@@ -1,7 +1,7 @@
 /**
- * Approved copy for the home page's Stack band (R1 §3, approved 2026-12-02), word for word: six groups of
+ * Approved copy for the home page's Stack card (R1 §3, approved 2026-12-02), word for word: six groups of
  * tools, in column order. `main: true` marks the spec's starred items, which render bold (`<strong>`); the
- * star itself is a marker, not copy. The band heading and the "Bold = what I use most" line live in
+ * star itself is a marker, not copy. The card heading and the "Bold is what I use most" line live in
  * `sections.stack` in `./data.ts`.
  * Raw and untyped on purpose: `lib/site/data.ts` places it under `site.stack`, where `siteSchema`
  * (`stackSchema` in `./schema.ts`) validates it, so consumers read `site.stack` and never import this

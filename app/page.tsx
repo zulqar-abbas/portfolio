@@ -27,7 +27,7 @@ const notes: readonly NoteTeaser[] = [];
 /**
  * Home page. Header and footer come from `app/layout.tsx`; `<main id="top">` is the header brand link target. Section order is the
  * R2 prototype's: Hero with numbers row, Selected work (`#work`), What I do (`#services`), career (`#path`, server-rendered
- * `<details>` rows) with the Stack band after it,
+ * `<details>` rows, then the Stack card inside the same section),
  * working-with-me + recognition (`#how`), then the testimonial and notes teaser, both hidden until real data
  * exists. Spacing as in the prototype: the hero has no bottom padding, Selected work keeps its top `--sec`, and every
  * later section is `flush` (no top padding) because the previous section's bottom padding separates them. Also emits ProfilePage JSON-LD (`lib/seo/jsonld.ts`). `now` is computed once at build time (R8)
@@ -41,8 +41,9 @@ export default function HomePage() {
       <Hero />
       <SelectedWork studies={loadCaseStudies()} />
       <WhatIDo />
-      <CareerSection site={site} now={now} />
-      <StackBand />
+      <CareerSection site={site} now={now}>
+        <StackBand />
+      </CareerSection>
       <ContractSection site={site} />
       <Testimonial testimonial={site.testimonial} />
       <NotesTeaser notes={notes} />

@@ -55,16 +55,16 @@ test.describe("without JavaScript", () => {
   });
 });
 
-// Catches: sections rendered in the wrong order (R2 prototype order: Selected work straight after the hero numbers, then What I do, then the career path).
+// Catches: sections rendered in the wrong order (R2 prototype order: Selected work straight after the hero numbers, then What I do, then the career path with the Stack card inside it).
 test("home sections appear in the approved order", async ({ page }) => {
   await page.goto("/");
-  // Each section is named by data-section, else its id, else the id of its heading (the Stack band).
+  // Each section is named by data-section, else its id, else the id of its heading.
   const names = await page.evaluate(() =>
     Array.from(document.querySelectorAll("main > section")).map(
       (s) => s.getAttribute("data-section") ?? (s.id || s.getAttribute("aria-labelledby") || "?"),
     ),
   );
-  expect(names).toEqual(["hero", "work", "services", "path", "stack-heading", "how"]);
+  expect(names).toEqual(["hero", "work", "services", "path", "how"]);
 });
 
 /** True when two bounding boxes share any area. */

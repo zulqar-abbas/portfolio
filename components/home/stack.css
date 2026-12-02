@@ -1,18 +1,24 @@
-/* Stack band (R1 §3). Mirrors round 7 `.band` / `.cols` (lines 165-175): one soft band, mono group labels.
-   Imported by components/home/StackBand.tsx. Colours are Petrol tokens from app/globals.css. */
+/* Stack card (R2 prototype lines 140-150, `.stack .sh .col`): the one card on the home page, inside the
+   career section. Imported by components/home/StackBand.tsx. The panel is a `.grid12` (app/globals.css).
+   Group names are <h4> for structure but look like the prototype's caption, which has no rule of its own
+   (plain 16px body text, ink). Colours are Petrol tokens from app/globals.css. */
 
-.stk-wrap { container-type: inline-size; }
-.stk-band { background: var(--surface); border-radius: 20px; padding: 22px 24px; }
-.stk-head { display: flex; justify-content: space-between; align-items: baseline; gap: 6px 12px; flex-wrap: wrap; margin-bottom: 14px; }
-.stk-head h2 { font: 700 22px var(--font-bricolage, sans-serif), "Arial Black", Arial, sans-serif; letter-spacing: -0.015em; }
-.stk-head p { margin: 0; font-size: 14px; color: var(--muted); }
-.stk-cols { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 18px; }
-@container (max-width: 980px) { .stk-cols { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@container (max-width: 520px) { .stk-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.stk-cols h3 {
-  font: 600 11px var(--font-jetbrains, monospace), ui-monospace, Menlo, monospace;
-  text-transform: uppercase; letter-spacing: 0.07em; color: var(--accent); margin: 0 0 6px;
+.stk {
+  margin-block-start: clamp(56px, 6vw, 80px); background: var(--surface); border-radius: 20px;
+  padding: clamp(24px, 3vw, 36px); row-gap: 28px;
 }
-.stk-cols ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; font-size: 14px; }
-.stk-cols li { overflow-wrap: anywhere; }
-.stk-cols strong { font-weight: 600; }
+.stk-sh { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+.stk-sh h3 {
+  font: 700 20px / 1 var(--font-bricolage, sans-serif), "Arial Black", Arial, sans-serif; letter-spacing: -0.015em;
+}
+.stk-sh p { margin: 0; font-size: 14px; color: var(--muted); }
+.stk-col { grid-column: span 2; }
+.stk-col h4 { font: inherit; text-wrap: wrap; }
+.stk-col ul {
+  margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 7px;
+  font-size: 14px; color: var(--muted);
+}
+.stk-col li.m { color: var(--ink); font-weight: 600; }
+.stk-col strong { font-weight: inherit; }
+@media (max-width: 1000px) { .stk-col { grid-column: span 4; } }
+@media (max-width: 560px) { .stk-col { grid-column: span 6; } }
