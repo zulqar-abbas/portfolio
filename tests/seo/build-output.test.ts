@@ -80,13 +80,13 @@ describe("case study markup (build output)", () => {
 });
 
 describe("sitemap, robots, manifest and JSON-LD (build output)", () => {
-  // Catches: a sitemap that lists pages that 404 (studio has no page) or omits real case studies.
-  it("sitemap lists the case study pages and not the card-only studies", () => {
+  // Catches: a sitemap that lists pages that 404 (none of the four studies is card-only now) or omits real case studies.
+  it("sitemap lists every case study page", () => {
     const xml = readOut("sitemap.xml").toString("utf8");
     expect(xml).toContain("/work/engine/</loc>");
     expect(xml).toContain("/work/ads/</loc>");
-    expect(xml).not.toContain("/work/studio/");
     expect(xml).toContain("/work/jebmap/</loc>");
+    expect(xml).toContain("/work/studio/</loc>");
   });
 
   // Catches: the stale hand-written robots.txt pointing at a different domain's sitemap.
@@ -159,7 +159,7 @@ describe("copy rules on every exported page (build output)", () => {
   // Catches: a copy rule broken in MDX prose or case study data, which the home-only unit tests never see.
   it("no page has an em dash, Tencent, or job-hunting phrases (scripts stripped)", () => {
     const files = htmlFiles();
-    expect(files).toEqual(expect.arrayContaining(["index.html", "404.html", "work/engine/index.html", "work/ads/index.html", "work/jebmap/index.html"]));
+    expect(files).toEqual(expect.arrayContaining(["index.html", "404.html", "work/engine/index.html", "work/ads/index.html", "work/jebmap/index.html", "work/studio/index.html"]));
     const rules: ReadonlyArray<[string, RegExp]> = [
       ["em dash", /\u2014/],
       ["Tencent", /tencent/i],
