@@ -29,7 +29,8 @@ function NumberHead({ value, label, sub }: { value: string; label: string; sub: 
  * a real text node right after the chip, never `aria-hidden` or `display:none`. `whatIDo.css` shows hints
  * as visible lines under each chip by default (phones, touch screens, no container-query support) and, on
  * wide containers with a hover-capable pointer, keeps them visually hidden (sr-only clip) until the chip is
- * hovered or focused, then shows the active one in a reserved slot under the chips (`.wd-sizer` sizes it to the tallest hint).
+ * hovered or focused, then shows the active one in a reserved slot under the chips (`.wd-sizer` sizes it to
+ * the tallest hint).
  * IDs are `wd-hint-<n>`: unique because the section renders once per page.
  */
 function Chips({ chips }: { chips: Products["chips"] }) {

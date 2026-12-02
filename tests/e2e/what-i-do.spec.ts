@@ -72,3 +72,38 @@ test("phone: every hint is a visible line under its chip", async ({ page }) => {
     expect(chipBox !== null && hintBox !== null && hintBox.y >= chipBox.y + chipBox.height - 1, "hint sits under its chip").toBe(true);
   }
 });
+
+// Catches: a CSS cascade change silently restyling the service numbers or proof lines.
+test("desktop: service numbers are small labels and proof lines are ink, 14.5px, pinned to the card bottom", async ({
+  page,
+}) => {
+  await page.setViewportSize(DESKTOP);
+  await page.goto("/");
+  const styles = await page.evaluate(() => {
+    const ink = getComputedStyle(document.body).color;
+    return Array.from(document.querySelectorAll(".wd-three article")).map((card) => {
+      const num = card.querySelector(".wd-n");
+      const result = card.querySelector(".wd-result");
+      if (num === null || result === null) throw new Error("service card is missing its number or proof line");
+      const cs = getComputedStyle(result);
+      const cardBox = card.getBoundingClientRect();
+      const cardCs = getComputedStyle(card);
+      const innerBottom = cardBox.bottom - parseFloat(cardCs.paddingBottom);
+      return {
+        numSize: getComputedStyle(num).fontSize,
+        resultSize: cs.fontSize,
+        resultColor: cs.color,
+        // The ink token is what the body text colour resolves to, so compare against it.
+        isInk: cs.color === ink,
+        gapToBottom: Math.abs(innerBottom - result.getBoundingClientRect().bottom),
+      };
+    });
+  });
+  expect(styles).toHaveLength(3);
+  for (const s of styles) {
+    expect(s.numSize, "service number size").toBe("12.5px");
+    expect(s.resultSize, "proof line size").toBe("14.5px");
+    expect(s.isInk, `proof line colour ${s.resultColor} is ink`).toBe(true);
+    expect(s.gapToBottom, "proof line sits at the card bottom").toBeLessThanOrEqual(3);
+  }
+});
