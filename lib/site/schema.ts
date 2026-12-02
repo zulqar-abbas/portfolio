@@ -71,7 +71,6 @@ const textList = z.array(text).min(1);
 export const siteSchema = z
   .object({
     name: text,
-    shortName: text,
     role: text,
     email: z.email(),
     resumeHref: text,

@@ -28,7 +28,7 @@ describe("home page assembly", () => {
   // Catches: header or footer dropped from the shared chrome (the layout renders the same wrapper).
   it("wraps the page in the header and footer", () => {
     expect(pageHtml).toContain("<header");
-    expect(pageHtml).toContain(site.shortName);
+    expect(pageHtml).toContain(`<a class="hm-mark" href="/">${site.name}</a>`);
     expect(pageHtml).toContain("<footer");
     // React escapes apostrophes in static markup.
     expect(pageHtml).toContain(site.sections.footer.heading.replace("'", "&#x27;"));

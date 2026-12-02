@@ -8,7 +8,6 @@ import { siteSchema, type Site } from "./schema";
  */
 const raw: unknown = {
   name: "Zulqarnain Abbas",
-  shortName: "Zulqar Abbas",
   role: "Senior AI Engineer & Tech Lead",
   email: "zulqarnainabbas001@gmail.com",
   resumeHref: "/resume.pdf",
@@ -22,7 +21,7 @@ const raw: unknown = {
   },
   intro:
     "Senior AI Engineer and Tech Lead with 7+ years in TypeScript and Node. I lead the engineering team behind WOW Webinar, report to the CTO, and own the agent pipeline from the plan to the release.",
-  now: "Now: leading engineering on WOW Webinar, remote from Lahore",
+  now: "Based in Lahore. Works in any timezone.",
   proof: [
     { title: "Tech lead at WOW AI", detail: "Leads the team, reports to the CTO, runs the releases" },
     { title: "Owns a ~30-agent pipeline", detail: "Plus the AI ads engine, end to end" },
