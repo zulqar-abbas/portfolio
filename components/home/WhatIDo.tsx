@@ -2,40 +2,36 @@ import { Button } from "@/components/ui/Button";
 import { Section } from "@/components/ui/Section";
 import { anchors } from "@/lib/site/anchors";
 import { site } from "@/lib/site/data";
-import { WhatIDoCore } from "./WhatIDoCore";
-import { WhatIDoNumbers } from "./WhatIDoNumbers";
 import "./whatIDo.css";
 
 /**
- * "What I do" home section (R1 §1; `id="services"`, the header "What I do" target), placed after the proof strip and before Selected work.
- * Heading and intro from `site.sections.whatIDo`; the rest from `site.whatIDo`: three number cards
- * (`WhatIDoNumbers`), the core service card with its dark setup panel (`WhatIDoCore`), three service cards
- * (02/03/04) with a result-style proof line, and the CTA: a primary `mailto:` pill to `site.email`, then the
- * address as plain text. Server component, no JS needed (chip hints work by CSS focus/hover, see
- * `WhatIDoNumbers`). Layout and theming in `whatIDo.css` (container `wd`). Consumer: `app/page.tsx`.
+ * "What I do" home section (R2 prototype `.svc`; `id="services"`, the header "What I do" target), right after the
+ * hero (order in `app/page.tsx`). Heading and intro from `site.sections.whatIDo`.
+ * Four rows separated by hairlines, each a 12-column grid: mono accent number, `<h3>` title (row 01 adds the
+ * "Core" tag from `service.tag`), description, and the proof line with a left border. Then the solid
+ * "Tell me what you're building" mailto pill (`site.whatIDo.cta`). Stacks under 900px. `flush` removes the top
+ * padding, as the prototype does. Server component. Styles in `whatIDo.css`. Consumer: `app/page.tsx`.
  */
 export function WhatIDo() {
-  const data = site.whatIDo;
+  const { services, cta } = site.whatIDo;
   const { heading, intro } = site.sections.whatIDo;
   return (
-    <Section id={anchors.services} heading={heading} intro={intro}>
-      <div className="wd" data-section="what-i-do">
-        <WhatIDoNumbers data={data} />
-        <WhatIDoCore core={data.core} email={site.email} />
-        <div className="wd-three">
-          {data.services.map((s) => (
-            <article key={s.number}>
-              <p className="wd-n">{s.number}</p>
-              <h3>{s.heading}</h3>
-              <p>{s.body}</p>
-              <p className="wd-result">{s.proof}</p>
-            </article>
-          ))}
-        </div>
-        <div className="wd-cta">
-          <Button href={`mailto:${site.email}`}>{data.cta}</Button>
-          <span className="wd-cta-addr">{site.email}</span>
-        </div>
+    <Section id={anchors.services} heading={heading} intro={intro} flush>
+      <div className="svc" data-section="what-i-do">
+        {services.map((s) => (
+          <div className="grid12 srow" key={s.number}>
+            <span className="n">{s.number}</span>
+            <h3>
+              {s.heading}
+              {s.tag !== undefined ? <span className="core">{s.tag}</span> : null}
+            </h3>
+            <p>{s.body}</p>
+            <span className="pf">{s.proof}</span>
+          </div>
+        ))}
+      </div>
+      <div className="svc-cta">
+        <Button href={`mailto:${site.email}`}>{cta}</Button>
       </div>
     </Section>
   );

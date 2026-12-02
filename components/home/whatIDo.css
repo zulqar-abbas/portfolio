@@ -1,174 +1,23 @@
-/* "What I do" section (R1 §1). Mirrors mockup round 7 (.nums/.num/.proofrow/.pchips/.play/.dots, .core/.pill/
-   .setup/.projs, .three, .result). Imported by components/home/WhatIDo.tsx. Petrol tokens from app/globals.css,
-   except the setup panel: a deliberate dark "screen" in both themes with its own colours (like the replays). */
-
-.wd { container: wd / inline-size; display: flex; flex-direction: column; gap: 22px; min-width: 0; }
-.wd-sr {
-  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0;
-  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+/* "What I do" numbered rows (R2 prototype `.svc`, `.srow`). Imported by components/home/WhatIDo.tsx. */
+.svc { border-block-start: 1px solid var(--line); }
+.srow { align-items: baseline; padding-block: 30px; border-block-end: 1px solid var(--line); row-gap: 10px; }
+.srow .n { grid-column: 1 / span 1; font: 700 15px / 1 var(--font-jetbrains, monospace), ui-monospace, Menlo, monospace; color: var(--accent); }
+.srow h3 {
+  grid-column: 2 / span 4;
+  font: 700 21px / 1.25 var(--font-bricolage, sans-serif), "Arial Black", Arial, sans-serif; letter-spacing: -0.015em;
 }
-.wd-result {
-  margin: 0; color: var(--ink); font-weight: 500;
-  border-inline-start: 3px solid var(--accent); padding-inline-start: 12px;
+.srow h3 .core {
+  display: inline-block; margin-inline-start: 10px; vertical-align: 4px;
+  font: 500 10.5px / 1 var(--font-jetbrains, monospace), ui-monospace, Menlo, monospace;
+  letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); background: var(--soft);
+  padding: 5px 7px; border-radius: 5px;
 }
-
-/* ---------- number cards ---------- */
-/* Each card spans two shared rows (head = number + label + sub-line, then proof) through subgrid, so the
-   dashed proof dividers line up across the row. Without subgrid the rows are per card (dividers follow each head). */
-.wd-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.wd-num {
-  background: var(--surface); border-radius: 20px; padding: 22px 22px 20px; min-width: 0;
-  display: grid; grid-template-columns: auto minmax(0, 1fr); grid-row: span 2; grid-template-rows: subgrid;
-  gap: 4px 16px; align-items: start;
+.srow p { grid-column: 6 / span 4; color: var(--muted); font-size: 15.5px; }
+.srow .pf {
+  grid-column: 10 / -1; font-size: 13.5px; line-height: 1.5; color: var(--ink);
+  padding-inline-start: 14px; border-inline-start: 2px solid var(--line);
 }
-.wd-v {
-  margin: 0; color: var(--accent);
-  font: 800 clamp(56px, 7cqi, 84px) / 0.86 var(--font-bricolage, sans-serif), "Arial Black", Arial, sans-serif;
-  letter-spacing: -0.045em;
+.svc-cta { margin-block-start: 32px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+@media (max-width: 900px) {
+  .srow .n, .srow h3, .srow p, .srow .pf { grid-column: 1 / -1; }
 }
-.wd-l {
-  padding-top: 4px; position: relative;
-  font: 700 18px / 1.2 var(--font-bricolage, sans-serif), "Arial Black", Arial, sans-serif; letter-spacing: -0.01em;
-}
-.wd-head { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.wd-s { margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
-.wd-proof { grid-column: 1 / -1; margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--line); }
-@container wd (max-width: 900px) {
-  .wd-nums { grid-template-columns: 1fr; }
-  .wd-num { grid-template-columns: minmax(96px, max-content) minmax(0, 1fr); }
-  .wd-v { font-size: 64px; }
-}
-
-/* Chips with hints. Default (phones, touch screens, no container queries): each hint is a visible line under
-   its chip. Wide container + hover-capable pointer: hints are visually hidden (sr-only clip, still read by
-   screen readers via aria-describedby and in reading order) and the hovered or focused chip's hint appears in
-   a line reserved under the chips. Hover wins over focus so two hints never overlap. */
-.wd-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
-.wd-chip { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; }
-.wd-chip-el {
-  font: 500 12px var(--font-jetbrains, monospace), ui-monospace, Menlo, monospace; line-height: 1.5;
-  background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 999px;
-  padding: 3px 10px; cursor: default; text-decoration: none;
-}
-.wd-chip-link { cursor: pointer; border-color: var(--accent); }
-/* The arrows are decoration: empty alt text keeps them out of the accessible name (older engines use the first line). */
-.wd-chip-link::after { content: " →"; content: " →" / ""; color: var(--accent); }
-.wd-chip-el:hover { border-color: var(--accent); background: var(--soft); }
-.wd-sizer { display: none; }
-.wd-hint { font-size: 13px; line-height: 1.45; color: var(--muted); padding-inline-start: 11px; }
-
-@media (hover: hover) {
-  @container wd (min-width: 561px) {
-    .wd-chips {
-      flex-direction: row; flex-wrap: wrap; gap: 6px; position: relative;
-    }
-    .wd-chip { display: block; }
-    /* Reserves the hint line: every hint's text is stacked in ONE grid cell (via data-t), so the cell is as
-       tall as the tallest hint at the current width, however many lines it wraps to. Same box as .wd-hint. */
-    .wd-sizer { display: grid; flex: 0 0 100%; margin: 4px 0 0; padding: 0; list-style: none; visibility: hidden; }
-    .wd-size { grid-area: 1 / 1; font-size: 13.5px; line-height: 1.45; border-inline-start: 3px solid transparent; padding-inline-start: 10px; }
-    .wd-size::before { content: attr(data-t); }
-    .wd-hint {
-      position: absolute; inset-inline: 0; inset-block-end: 0; width: 1px; height: 1px;
-      overflow: hidden; clip-path: inset(50%); white-space: nowrap;
-      font-size: 13.5px; color: var(--ink); border-inline-start: 3px solid var(--accent); padding-inline-start: 10px;
-    }
-    .wd-chip:hover .wd-hint,
-    .wd-chip:focus-within .wd-hint {
-      width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal;
-    }
-    .wd-chips:has(.wd-chip:hover) .wd-chip:not(:hover) .wd-hint {
-      width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
-    }
-  }
-}
-
-/* Playbook list (card 2) */
-.wd-play { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; counter-reset: wd-step; }
-.wd-play li {
-  display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; align-items: start;
-  font-size: 13.5px; line-height: 1.5; color: var(--muted);
-}
-.wd-play li::before {
-  counter-increment: wd-step; content: counter(wd-step);
-  width: 24px; height: 24px; border-radius: 50%; background: var(--bg); border: 1.5px solid var(--accent);
-  color: var(--accent); text-align: center;
-  font: 600 11.5px / 21px var(--font-jetbrains, monospace), ui-monospace, Menlo, monospace;
-}
-.wd-play b { color: var(--ink); font-weight: 600; }
-
-/* 30-dot grid (card 3, decorative) */
-.wd-dots { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 5px; max-width: 260px; }
-.wd-dots i { display: block; aspect-ratio: 1; border-radius: 50%; background: var(--accent); opacity: 0.85; }
-.wd-dots i:nth-child(7n + 3) { opacity: 0.45; }
-.wd-dotline { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
-
-/* ---------- core service ---------- */
-.wd-core {
-  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-  background: var(--surface); border-radius: 20px; overflow: hidden;
-}
-.wd-core-txt { padding: clamp(22px, 3.4cqi, 40px); display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-.wd-core-txt h3 {
-  font: 700 clamp(26px, 3.2cqi, 38px) / 1.06 var(--font-bricolage, sans-serif), "Arial Black", Arial, sans-serif;
-  letter-spacing: -0.025em;
-}
-.wd-core-txt > p { margin: 0; color: var(--muted); }
-.wd-core-txt > .wd-result { color: var(--ink); }
-.wd-pill {
-  align-self: flex-start; background: var(--accent); color: var(--accent-ink); border-radius: 4px; padding: 2px 8px;
-  font: 600 10.5px var(--font-jetbrains, monospace), ui-monospace, Menlo, monospace;
-  letter-spacing: 0.08em; text-transform: uppercase;
-}
-.wd-core-txt > p.wd-pill { color: var(--accent-ink); }
-.wd-more { align-self: flex-start; margin-top: 4px; font-weight: 600; color: var(--ink); text-decoration: none; }
-.wd-more::after { content: " →"; content: " →" / ""; color: var(--accent); }
-.wd-more:hover { text-decoration: underline; text-underline-offset: 4px; }
-.wd-core-vis { background: var(--soft); display: flex; align-items: center; justify-content: center; padding: 22px; min-width: 0; }
-@container wd (max-width: 820px) {
-  .wd-core { grid-template-columns: 1fr; }
-}
-
-/* Setup panel: dark screen in both themes. Contrast on #0b1d20 (WCAG formula): #cfe8e6 13.5:1, #fff 17.3:1,
-   #7fa9a7 6.7:1, #5ee0b0 10.5:1, #8fb7b6 7.9:1; chips #cfe8e6 on #13302f 11.0:1. */
-.wd-setup {
-  width: 100%; max-width: 470px; min-width: 0; background: #0b1d20; color: #cfe8e6; border-radius: 14px;
-  padding: 18px 18px 16px; box-shadow: 0 18px 40px -18px rgba(6, 24, 28, 0.6); color-scheme: dark;
-}
-.wd-setup-pre {
-  margin: 0; white-space: pre; overflow-x: auto;
-  font: 400 13px / 1.75 var(--font-jetbrains, monospace), ui-monospace, Menlo, monospace;
-}
-.wd-setup-c { color: #7fa9a7; }
-.wd-setup-hl { color: #fff; }
-.wd-setup-ok { color: #5ee0b0; }
-@container wd (max-width: 420px) {
-  .wd-setup { padding: 16px 14px 14px; }
-  .wd-setup-pre { white-space: pre-wrap; font-size: 12px; }
-}
-.wd-projs {
-  list-style: none; margin: 12px 0 0; padding: 12px 0 0; border-top: 1px dashed #28403f;
-  display: flex; flex-wrap: wrap; gap: 6px;
-}
-.wd-projs li {
-  font: 500 11.5px var(--font-jetbrains, monospace), ui-monospace, Menlo, monospace;
-  background: #13302f; color: #cfe8e6; border-radius: 999px; padding: 2px 9px;
-}
-.wd-projs .wd-projs-more { background: transparent; border: 1px solid #28403f; color: #8fb7b6; }
-
-/* ---------- service cards ---------- */
-.wd-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-@container wd (max-width: 860px) {
-  .wd-three { grid-template-columns: 1fr; }
-}
-.wd-three article { background: var(--surface); border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.wd-n { margin: 0; font: 500 12.5px var(--font-jetbrains, monospace), ui-monospace, Menlo, monospace; color: var(--muted); }
-.wd-three h3 {
-  font: 700 21px / 1.15 var(--font-bricolage, sans-serif), "Arial Black", Arial, sans-serif; letter-spacing: -0.015em;
-}
-.wd-three p:not(.wd-n):not(.wd-result) { margin: 0; color: var(--muted); font-size: 15.5px; }
-.wd-three .wd-result { margin-top: auto; font-size: 14.5px; color: var(--ink); }
-
-/* ---------- CTA ---------- */
-.wd-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; }
-.wd-cta-addr { color: var(--muted); font-size: 14.5px; overflow-wrap: anywhere; }
