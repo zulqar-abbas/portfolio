@@ -1,0 +1,57 @@
+/* Working-with-me contract card and recognition strip. Mirrors the round-3 mockup (.ct-*, .recog,
+   lines 375 and 396-411). Imported by components/contract/ContractSection.tsx. */
+
+.ct-root { container-type: inline-size; display: flex; flex-direction: column; gap: 34px; min-width: 0; }
+.ct { overflow: hidden; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); }
+.ct-bar {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 10px 14px; border-bottom: 1px solid var(--line);
+  font: 500 12.5px var(--font-jetbrains), ui-monospace, Menlo, monospace; color: var(--muted);
+}
+.ct-tog { display: inline-flex; overflow: hidden; border: 1px solid var(--line); border-radius: 999px; }
+.ct-tog button {
+  padding: 6px 12px; border: 0; background: transparent; color: var(--ink);
+  font: 500 12.5px var(--font-geist), system-ui, sans-serif; cursor: pointer;
+}
+.ct-tog button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.ct-tog button:focus-visible { outline-offset: -3px; }
+
+.ct-code {
+  margin: 0; padding: 22px clamp(16px, 3cqi, 30px); overflow-x: auto; white-space: pre; color: var(--ink);
+  font: 400 clamp(12.5px, 1.45cqi, 15px) / 1.75 var(--font-jetbrains), ui-monospace, Menlo, monospace;
+}
+@container (max-width: 560px) {
+  .ct-code { white-space: pre-wrap; font-size: 12px; padding-inline: 14px; }
+}
+.c-k { color: var(--accent); font-weight: 500; }
+.c-t { color: var(--ink); font-weight: 600; }
+.c-p { color: var(--accent); }
+.c-s { color: var(--ink); }
+.c-c { color: var(--muted); font-style: italic; }
+
+.ct-cols {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px;
+  padding: 24px clamp(16px, 3cqi, 30px);
+}
+@container (max-width: 760px) {
+  .ct-cols { grid-template-columns: 1fr; }
+}
+.ct-cap {
+  display: block; margin-bottom: 6px;
+  font: 500 11.5px var(--font-jetbrains), ui-monospace, Menlo, monospace; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent);
+}
+.ct-cols ul {
+  display: flex; flex-direction: column; gap: 8px; margin: 0; padding-inline-start: 18px;
+  list-style: disc; font-size: 16px;
+}
+
+.recog { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-block: 1px solid var(--line); }
+@container (max-width: 860px) {
+  .recog { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (max-width: 460px) {
+  .recog { grid-template-columns: 1fr; }
+}
+.recog div { display: flex; flex-direction: column; gap: 2px; padding-block: 18px; padding-inline: 0 16px; }
+.recog b { font: 700 17px / 1.2 var(--font-bricolage), "Arial Black", Arial, sans-serif; }
+.recog span { font-size: 14px; color: var(--muted); }

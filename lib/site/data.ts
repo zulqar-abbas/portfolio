@@ -89,6 +89,7 @@ const raw: unknown = {
     {
       id: "autolabs",
       company: "Autolabs (acq. by Kenect)",
+      companyShort: "Autolabs",
       title: "Senior Full-Stack Engineer",
       start: "2023-02",
       end: "2025-04",
@@ -133,6 +134,7 @@ const raw: unknown = {
         "Websites and web apps for small businesses, and the habit of owning a project from first call to launch.",
     },
   ],
+  career: { defaultRoleId: "wow" },
   skillGroups: [
     {
       name: "Agents & LLMs",

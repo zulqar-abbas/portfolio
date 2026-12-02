@@ -18,12 +18,15 @@ export const yearMonthSchema = z
  * One career role drawn as a bar on the career graph.
  * `end: "now"` means ongoing (the page resolves it via `currentYearMonth`, Task 5). `kind` picks the
  * bar style (build, lead, own). `leadFrom` marks when leading started inside a build role.
+ * `companyShort` is an optional short display name (the skills receipt's "Used at" list shows
+ * `companyShort ?? company`).
  * `walkedInto` / `leftBehind` fill the detail panel. Consumers: Task 5 timeline, Task 6 career graph.
  */
 export const roleSchema = z
   .object({
     id: text,
     company: text,
+    companyShort: text.optional(),
     title: text,
     start: yearMonthSchema,
     end: z.union([yearMonthSchema, z.literal("now")]),
@@ -60,7 +63,8 @@ const visualLine = z.object({ kind: z.enum(["ok", "bad", "plain"]), text }).stri
 
 /**
  * Zod schema for all site facts and UI copy. `.strict()` everywhere so a misspelled key fails the
- * build. `headline.emphasis` must be a substring of `headline.text`. `testimonial` is optional and
+ * build. `headline.emphasis` must be a substring of `headline.text`. `career.defaultRoleId` (the role
+ * the career detail card shows before any selection, and without JS) must be an existing role id. `testimonial` is optional and
  * currently absent (nothing renders). `draft: true` marks placeholder copy.
  * Consumers: `lib/site/data.ts` (parse at module load), Tasks 5 to 10.
  */
@@ -77,6 +81,7 @@ export const siteSchema = z
     now: text,
     proof: z.array(titleDetail).min(1),
     roles: z.array(roleSchema).min(1),
+    career: z.object({ defaultRoleId: text }).strict(),
     skillGroups: z.array(skillGroupSchema).min(1),
     contract: z.object({ needs: textList, gives: textList, promises: textList }).strict(),
     recognition: z.array(titleDetail).min(1),
@@ -159,6 +164,9 @@ export const siteSchema = z
       if (seen.has(r.id)) ctx.addIssue({ code: "custom", path: ["roles", i, "id"], message: `Duplicate role id "${r.id}"` });
       seen.add(r.id);
     });
+    if (!seen.has(s.career.defaultRoleId)) {
+      ctx.addIssue({ code: "custom", path: ["career", "defaultRoleId"], message: `Unknown role id "${s.career.defaultRoleId}"` });
+    }
     if (!s.headline.text.includes(s.headline.emphasis)) {
       ctx.addIssue({ code: "custom", path: ["headline", "emphasis"], message: "Must be a substring of headline.text" });
     }
