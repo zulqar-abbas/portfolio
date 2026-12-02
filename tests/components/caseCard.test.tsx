@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { CaseCard } from "@/components/work/CaseCard";
 import { loadCaseStudies, type CaseStudy } from "@/lib/content/caseStudies";
-import { adsReplay, engineReplay } from "@/lib/site/animations";
+import { adsReplay, engineReplay, jebmapReplay } from "@/lib/site/animations";
 import { site } from "@/lib/site/data";
 
 function study(overrides: Partial<CaseStudy>): CaseStudy {
@@ -57,18 +57,18 @@ describe("CaseCard", () => {
     expect(screen.getByText(site.visuals["studio-anim"].label)).toBeInTheDocument();
   });
 
-  // Catches: made-up sample rows shown without the "Sample data" label.
-  it("jebmap fallback is labelled as sample data and shows its rows", () => {
-    render(<CaseCard study={loaded("jebmap")} />);
-    expect(screen.getByText(site.visuals["jebmap-anim"].label)).toBeInTheDocument();
-    expect(screen.getByText(site.visuals["jebmap-anim"].rows[0].title)).toBeInTheDocument();
-  });
-
   // Catches: the engine replay reaching screen readers as moving fragments (or nothing) instead of one
   // stable description from data.
   it("engine card shows the replay as one labelled image", () => {
     render(<CaseCard study={loaded("engine")} />);
     expect(screen.getByRole("img", { name: engineReplay.ariaLabel })).toBeInTheDocument();
+  });
+
+  // Catches: the jebmap replay reaching screen readers as moving fragments (or nothing) instead of one
+  // stable description from data.
+  it("jebmap card shows the replay as one labelled image", () => {
+    render(<CaseCard study={loaded("jebmap")} />);
+    expect(screen.getByRole("img", { name: jebmapReplay.ariaLabel })).toBeInTheDocument();
   });
 
   // Catches: the ads replay reaching screen readers as moving fragments (or nothing) instead of one

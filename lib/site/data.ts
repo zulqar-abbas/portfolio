@@ -374,14 +374,7 @@ const raw: unknown = {
   visuals: {
     "engine-anim": {},
     "ads-anim": {},
-    "jebmap-anim": {
-      label: "Sample data",
-      rows: [
-        { title: "Grocery store", detail: 'Groceries · from statement line "POS 4471 ..."', amount: "Rs 6,420" },
-        { title: "Electricity bill", detail: "Utilities · monthly", amount: "Rs 11,300" },
-        { title: "Transfer to savings", detail: "Not spending · ignored in totals", amount: "Rs 40,000" },
-      ],
-    },
+    "jebmap-anim": {},
     "studio-anim": {
       label: "Illustration",
       lines: ["[Placeholder: pending workshop]"],
