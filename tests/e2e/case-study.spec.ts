@@ -74,3 +74,45 @@ test("the studio final frame fits the whole exchange inside the chat column at 1
     }
   }
 });
+
+// Catches: the studio replay's "Published" toast covering the chat input or the page's own sign-up form (it used to
+// sit centred at the canvas bottom, over the form fields), in the reduced-motion final frame and in a live frame
+// just after publish, on the home card and the case page, at 1300 and 390.
+test("the studio Published toast covers neither the chat input nor the page form", async ({ page }) => {
+  type Box = { x: number; y: number; width: number; height: number };
+  const overlap = (a: Box, b: Box) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+  // One synchronous snapshot of every box. In a live run the toast exists only briefly before the replay fades
+  // and loops, so separate awaits would race it. Null when the toast is not on screen at that instant.
+  const snapshot = (scope: string) =>
+    page.evaluate((sc) => {
+      const rect = (el: Element) => {
+        const r = el.getBoundingClientRect();
+        return { x: r.x, y: r.y, width: r.width, height: r.height };
+      };
+      const toast = document.querySelector(`${sc} .st-toast`);
+      if (!toast) return null;
+      const others = [".st-input", ".st-form", ".st-m[data-on]"].flatMap((sel) =>
+        Array.from(document.querySelectorAll(`${sc} ${sel}`)).map((el) => ({ sel, box: rect(el) })),
+      );
+      return { toast: rect(toast), others };
+    }, scope);
+  for (const motion of ["reduce", "no-preference"] as const) {
+    await page.emulateMedia({ reducedMotion: motion });
+    for (const width of [1300, 390]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const [path, scope] of [["/", "#studio"], ["/work/studio/", ".cs-fig"]] as const) {
+        await page.goto(path);
+        await page.locator(`${scope} .st-win`).scrollIntoViewIfNeeded();
+        let shot = await snapshot(scope);
+        for (let tries = 0; shot === null && tries < 600; tries += 1) {
+          await page.waitForTimeout(50);
+          shot = await snapshot(scope);
+        }
+        if (shot === null) throw new Error(`no Published toast seen (${motion}, ${width}, ${path})`);
+        for (const o of shot.others) {
+          expect(overlap(shot.toast, o.box), `toast overlaps ${o.sel} (${motion}, ${width}, ${path})`).toBe(false);
+        }
+      }
+    }
+  }
+});

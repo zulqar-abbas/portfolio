@@ -97,17 +97,17 @@ export function StudioReplay() {
                   <span className="st-btn">{copy.page.formButton}</span>
                 </div>
               </div>
-              {f.published ? (
-                <div className="st-toast">
-                  <i />
-                  {copy.page.toast}
-                </div>
-              ) : null}
             </div>
             <div className="st-chat">
               <div className="st-chat-h">
                 <i />
                 {copy.chat.heading}
+                {f.published ? (
+                  <div className="st-toast">
+                    <i />
+                    {copy.page.toast}
+                  </div>
+                ) : null}
               </div>
               <div className="st-msgs">
                 <div className="st-m st-u" data-on={f.m1 || undefined}>

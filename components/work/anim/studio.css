@@ -61,7 +61,7 @@
 .st-form .st-btn { height: 22px; border-radius: 999px; background: #f06b4f; color: #10201f; font: 600 10.5px/22px var(--st-body); padding-inline: 12px; }
 
 /* chat */
-.st-chat { border-inline-start: 1px solid #e3eaea; display: flex; flex-direction: column; background: #f8fbfa; min-height: 0; }
+.st-chat { position: relative; border-inline-start: 1px solid #e3eaea; display: flex; flex-direction: column; background: #f8fbfa; min-height: 0; }
 .st-chat-h { display: flex; align-items: center; gap: 8px; padding-block: 9px; padding-inline: 12px; border-block-end: 1px solid #e3eaea; font: 600 12px var(--st-body); }
 .st-chat-h i { width: 18px; height: 18px; border-radius: 6px; background: linear-gradient(135deg, #0b6a75, #4fc6d2); display: block; }
 .st-msgs { flex: 1; display: flex; flex-direction: column; gap: 8px; padding-block: 10px; padding-inline: 12px; overflow: hidden; justify-content: flex-end; }
@@ -94,13 +94,16 @@
 .st-typed[data-empty] { color: #5d7173; }
 .st-send { width: 22px; height: 22px; border-radius: 7px; background: #0d1f22; display: block; position: relative; flex: none; }
 .st-send::after { content: ""; position: absolute; inset-inline-start: 7px; inset-block-start: 6px; border: 5px solid transparent; border-inline-start: 7px solid #fff; }
+/* The "Published" toast sits in the free right side of the chat header (top row of the chat column), so in no
+   frame does it cover the chat input, the messages or the page's sign-up form. It is absolutely placed over the
+   header row and ignores pointer events. */
 .st-toast {
-  position: absolute; inset-inline: 0; margin-inline: auto; width: max-content; inset-block-end: 14px;
-  background: #0d1f22; color: #fff; font: 600 11.5px var(--st-body); border-radius: 999px; padding-block: 7px; padding-inline: 10px 14px;
-  display: flex; gap: 8px; align-items: center; box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.5);
-  white-space: nowrap; z-index: 3; animation: st-toast 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  position: absolute; inset-inline-end: 10px; inset-block-start: 3px; width: max-content;
+  background: #0d1f22; color: #fff; font: 600 11.5px var(--st-body); border-radius: 999px; padding-block: 6px; padding-inline: 8px 12px;
+  display: flex; gap: 8px; align-items: center; box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.5);
+  white-space: nowrap; z-index: 3; pointer-events: none; animation: st-toast 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-@keyframes st-toast { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes st-toast { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: none; } }
 .st-toast i { width: 16px; height: 16px; border-radius: 50%; background: #4fd39a; display: block; position: relative; }
 .st-toast i::after { content: ""; position: absolute; inset-inline-start: 5.5px; inset-block-start: 3px; width: 4px; height: 7px; border: solid #0d1f22; border-width: 0 1.6px 1.6px 0; transform: rotate(45deg); }
 
@@ -128,7 +131,7 @@
   .st-dots { display: none; }
   .st-hl { font-size: 21px; }
   .st-body { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) 330px; }
-  .st-chat { border-inline-start: 0; border-block-start: 1px solid #e3eaea; }
+  .st-chat { position: relative; border-inline-start: 0; border-block-start: 1px solid #e3eaea; }
 }
 
 @media (prefers-reduced-motion: reduce) {
