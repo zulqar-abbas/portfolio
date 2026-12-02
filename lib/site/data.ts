@@ -166,9 +166,9 @@ const raw: unknown = {
   },
   recognition: [
     { title: "Promoted in year one", detail: "Dubizzle Labs, 2021" },
-    { title: "Top performer", detail: "both Terminal Bench projects, Turing" },
+    { title: "Top performer", detail: "Both Terminal Bench projects, Turing" },
     { title: "Built the team's AI workflow", detail: "Claude Code skills, hooks and a verifier agent, then taught it" },
-    { title: "Built the team", detail: "hired across DevOps, data, AI and senior engineering, 20+ candidates" },
+    { title: "Built the team", detail: "Hired across DevOps, data, AI and senior engineering, 20+ candidates" },
   ],
   whatIDo: rawWhatIDo,
   sections: {

@@ -1,4 +1,3 @@
-import { Section } from "@/components/ui/Section";
 import { anchors } from "@/lib/site/anchors";
 import type { Site } from "@/lib/site/schema";
 import { Recognition } from "./Recognition";
@@ -6,18 +5,18 @@ import { WorkingContract } from "./WorkingContract";
 import "./contract.css";
 
 /**
- * Home-page "Working with me" section (server component; `id="how"`, the header target): heading/intro from
- * `site.sections.contract`, the client `WorkingContract` card (gets only `site.contract` and
- * `site.labels.contract`), then the server `Recognition` strip. No provider needed.
- * Consumers: `app/page.tsx`.
+ * Home-page "Working with me" section (server component; `id="how"`, the header target). Unlike the other
+ * sections it does not use the shared `Section` head: in the prototype the heading and intro are the sticky
+ * left column of the contract layout, so `WorkingContract` renders them (copy from `site.sections.contract`).
+ * Then the server `Recognition` row. Flush: no top spacing, like the prototype.
+ * Consumer: `app/page.tsx`.
  */
 export function ContractSection({ site }: { site: Site }) {
+  const { heading, intro } = site.sections.contract;
   return (
-    <Section id={anchors.how} heading={site.sections.contract.heading} intro={site.sections.contract.intro} flush>
-      <div className="ct-root">
-        <WorkingContract contract={site.contract} labels={site.labels.contract} />
-        <Recognition items={site.recognition} />
-      </div>
-    </Section>
+    <section id={anchors.how} className="wrap sec flush">
+      <WorkingContract contract={site.contract} labels={site.labels.contract} heading={heading} intro={intro} />
+      <Recognition items={site.recognition} />
+    </section>
   );
 }
