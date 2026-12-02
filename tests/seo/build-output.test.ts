@@ -101,6 +101,17 @@ describe("case study markup (build output)", () => {
     expect(doc.match(/<strong\b/g)?.length ?? 0).toBe(items);
     expect(doc).not.toMatch(/<strong\b[^>]*>\s*<strong\b/);
   });
+
+  // Catches: Numbers wrapping the MDX <strong> value in a second <strong> (nested strong strong markup).
+  it("jebmap numbers render each value as one strong, never strong inside strong", () => {
+    const list = /<ul class="cs-numbers">([\s\S]*?)<\/ul>/.exec(readOut("work/jebmap/index.html").toString("utf8"))?.[1];
+    expect(list).toBeTruthy();
+    const doc = list as string;
+    const items = doc.match(/<li\b/g)?.length ?? 0;
+    expect(items).toBeGreaterThan(0);
+    expect(doc.match(/<strong\b/g)?.length ?? 0).toBe(items);
+    expect(doc).not.toMatch(/<strong\b[^>]*>\s*<strong\b/);
+  });
 });
 
 describe("case study layout order (build output)", () => {

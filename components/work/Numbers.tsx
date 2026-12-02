@@ -9,8 +9,9 @@ function elements(node: ReactNode): ReactElement<WithChildren>[] {
 
 /**
  * "The numbers" strip. Wrap a Markdown bullet list in `<Numbers>` in MDX; each item is `**value** label`.
- * Behaviour: finds the `<ul>`; per `<li>` renders the leading `<strong>` as the big value and the rest of
- * the item as its label. An item with no leading element renders all its content as the label. Renders
+ * Behaviour: finds the `<ul>`; per `<li>` renders the leading `<strong>` as the big value (as-is, never
+ * wrapped in a second `<strong>`; any other leading element is wrapped in one) and the rest of the item as
+ * its label. An item with no leading element renders all its content as the label. Renders
  * nothing if no list is found. Holds no copy. Wraps to fewer columns on narrow screens (`caseStudy.css`).
  * Server component. Consumers: `mdx-components.tsx` (mapped as `<Numbers>`).
  */
@@ -26,7 +27,7 @@ export function Numbers({ children }: WithChildren) {
         const hasValue = isValidElement(first);
         return (
           <li key={i}>
-            {hasValue ? <strong>{first}</strong> : null}
+            {hasValue ? first.type === "strong" ? first : <strong>{first}</strong> : null}
             <span>{hasValue ? parts.slice(1) : parts}</span>
           </li>
         );
