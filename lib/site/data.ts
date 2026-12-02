@@ -139,29 +139,60 @@ const raw: unknown = {
     {
       name: "Agents & LLMs",
       skills: [
-        { name: "Multi-agent pipelines", roles: ["wow"], receipt: "Around 30 agents at WOW: one link in, a whole funnel out." },
-        { name: "Typed agent contracts", roles: ["wow"], receipt: "Every handoff typed and checked at startup." },
+        {
+          name: "Multi-agent pipelines",
+          roles: ["wow"],
+          receipt: "Around 30 agents at WOW: one link in, a whole funnel out.",
+        },
+        {
+          name: "Typed agent contracts",
+          roles: ["wow"],
+          receipt: "Every handoff typed and checked at startup, in an engine I designed.",
+        },
         {
           name: "Claude Agent SDK · MCP",
-          roles: ["wow", "own"],
-          receipt: "An MCP service that turns requirements into PRDs and tickets; a multi-agent PR reviewer of my own.",
+          roles: ["wow"],
+          receipt: "Both are part of the WOW stack.",
         },
         {
           name: "OpenAI · Anthropic APIs",
           roles: ["autolabs", "wow", "own"],
           receipt: "From the Lex assistant at Autolabs to the ads engine at WOW.",
         },
+        {
+          name: "Arabic multilingual generation",
+          roles: ["wow"],
+          receipt: "Shipped Arabic generation for WOW's pages and messages.",
+        },
+        {
+          name: "Claude Code · AI-native engineering",
+          roles: ["wow", "own"],
+          receipt: "My own skills, hooks and verifier agent; taught to the team in a workshop.",
+        },
       ],
     },
     {
       name: "Evals",
       skills: [
-        { name: "Benchmarks", roles: ["turing"], receipt: "Terminal Bench 1.0 and 2.0 tasks for frontier models." },
-        { name: "Model bake-offs", roles: ["wow"], receipt: "Replaced retiring OpenAI models by a scored comparison, not a guess." },
+        {
+          name: "Benchmarks",
+          roles: ["turing"],
+          receipt: "Terminal Bench 1.0 and 2.0 tasks for frontier models.",
+        },
+        {
+          name: "Model bake-offs",
+          roles: ["wow"],
+          receipt: "Replaced retiring OpenAI models by a scored comparison, not a guess.",
+        },
         {
           name: "Eval suites",
           roles: ["own", "autolabs"],
-          receipt: "Four eval suites in JebMap; evaluation workflows for the Lex rollout.",
+          receipt: "Four eval suites in JebMap; the evaluation workflow behind the Lex rollout.",
+        },
+        {
+          name: "Run tracing · AI cost logging",
+          roles: ["wow", "own"],
+          receipt: "Every run traced at WOW; every AI call logged with its cost in JebMap.",
         },
       ],
     },
@@ -183,7 +214,11 @@ const raw: unknown = {
           roles: ["wow", "dubizzle", "marcus", "autolabs"],
           receipt: "APIs from a 100k-user mobile app to the WOW platform.",
         },
-        { name: ".NET → Node migration", roles: ["jibe"], receipt: "Led the move of a legacy ERP backend." },
+        {
+          name: ".NET → Node migration",
+          roles: ["jibe"],
+          receipt: "Led the move of a legacy ERP backend.",
+        },
       ],
     },
     {
@@ -194,15 +229,31 @@ const raw: unknown = {
           roles: ["autolabs", "wow", "own"],
           receipt: "Row-level security on every table in JebMap.",
         },
-        { name: "OpenSearch", roles: ["autolabs"], receipt: "13M records per index, 30% faster queries." },
-        { name: "MySQL · MongoDB", roles: ["dubizzle", "marcus"], receipt: "Query tuning behind the 50% faster responses." },
+        {
+          name: "OpenSearch",
+          roles: ["autolabs"],
+          receipt: "13M records per index, 30% faster queries.",
+        },
+        {
+          name: "MySQL · MongoDB",
+          roles: ["dubizzle", "marcus"],
+          receipt: "Query tuning behind the 50% faster responses.",
+        },
       ],
     },
     {
       name: "Cloud & frontend",
       skills: [
-        { name: "AWS", roles: ["autolabs", "marcus"], receipt: "Lambda, ECS, SQS, AppSync, OpenSearch." },
-        { name: "GCP · GKE", roles: ["wow"], receipt: "Staging deploys with GitHub Actions." },
+        {
+          name: "AWS",
+          roles: ["autolabs", "marcus"],
+          receipt: "Lambda, ECS, SQS, AppSync, OpenSearch.",
+        },
+        {
+          name: "GCP · GKE",
+          roles: ["wow"],
+          receipt: "Staging deploys with GitHub Actions.",
+        },
         {
           name: "React · Next.js",
           roles: ["marcus", "autolabs", "wow", "own"],
