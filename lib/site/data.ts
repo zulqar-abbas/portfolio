@@ -50,7 +50,7 @@ const raw: unknown = {
       flag: "Reports to the CTO",
       walkedInto: "A founding role on WOW Webinar: turn one website link into a whole webinar funnel.",
       leftBehind:
-        "A pipeline of around 30 agents, the typed engine that keeps it honest, and a brand-aware ads engine. I lead the team and run the releases.",
+        "Around 30 agents, the typed engine I designed to keep them honest, the ads engine and Studio. I lead the team, report to the CTO and run the releases.",
     },
     {
       id: "turing",
@@ -62,7 +62,7 @@ const raw: unknown = {
       flag: "Top performer",
       walkedInto: "Training and evaluation tasks for frontier-model work.",
       leftBehind:
-        "Deterministic Terminal Bench 1.0 and 2.0 tasks with seeded data and validators. Second pod lead, top performer on both projects.",
+        "Deterministic Terminal Bench 1.0 and 2.0 tasks with seeded data and validators. Second pod lead, and top performer on both projects.",
     },
     {
       id: "dive",
@@ -73,7 +73,7 @@ const raw: unknown = {
       kind: "lead",
       walkedInto: "Several client projects running at the same time.",
       leftBehind:
-        "Architecture calls, feasibility reviews before every new engagement, and a recruitment and onboarding process.",
+        "Architecture calls, feasibility reviews before every new engagement, and a hiring and onboarding process.",
     },
     {
       id: "jibe",
