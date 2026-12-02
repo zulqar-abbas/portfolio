@@ -12,10 +12,6 @@
 
 /* The visible "View" label is the owner-approved addition to the prototype's unlabelled group. */
 .ct-view { margin-block-start: 24px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
-.ct-view-label {
-  font: 500 12px / 1.2 var(--font-jetbrains, monospace), ui-monospace, Menlo, monospace;
-  letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint);
-}
 .ct-tog { position: relative; display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; font-size: 13.5px; }
 /* Native radios stay focusable and operable (arrow keys) but are visually hidden; the labels are the pills. */
 .ct-radio { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }

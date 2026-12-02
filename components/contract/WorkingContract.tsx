@@ -80,7 +80,7 @@ export function WorkingContract({
         <h2>{heading}</h2>
         {intro !== undefined ? <p>{intro}</p> : null}
         <div className="ct-view">
-          <span id={VIEW_LABEL_ID} className="ct-view-label">
+          <span id={VIEW_LABEL_ID} className="kick">
             {labels.viewGroup}
           </span>
           <div className="ct-tog" role="radiogroup" aria-labelledby={VIEW_LABEL_ID}>
