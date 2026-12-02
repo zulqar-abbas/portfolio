@@ -38,6 +38,21 @@ export const roleSchema = z
 /** A career role. See `roleSchema`. */
 export type Role = z.infer<typeof roleSchema>;
 
+/**
+ * Zod schema for the Stack band (R1 §3; raw data in `./stack.ts`): groups of tool names, in column
+ * order; `main` marks the items shown bold. Consumers: `siteSchema` (as `stack`), `components/home/StackBand.tsx`.
+ */
+export const stackSchema = z
+  .array(
+    z
+      .object({ group: text, items: z.array(z.object({ name: text, main: z.boolean() }).strict()).min(1) })
+      .strict(),
+  )
+  .min(1);
+
+/** The validated Stack groups. See `stackSchema`. */
+export type StackGroups = z.infer<typeof stackSchema>;
+
 const titleDetail = z.object({ title: text, detail: text }).strict();
 const section = z.object({ heading: text, intro: text.optional() }).strict();
 /** Section whose approved copy always includes an intro (the footer). */
@@ -109,6 +124,7 @@ export const siteSchema = z
     proof: z.array(titleDetail).min(1),
     roles: z.array(roleSchema).min(1),
     career: z.object({ defaultRoleId: text }).strict(),
+    stack: stackSchema,
     contract: z.object({ needs: textList, gives: textList, promises: textList }).strict(),
     recognition: z.array(titleDetail).min(1),
     whatIDo: whatIDoSchema,
@@ -117,6 +133,7 @@ export const siteSchema = z
         whatIDo: sectionWithIntro,
         work: section,
         career: section,
+        stack: sectionWithIntro,
         contract: section,
         notes: section,
         footer: sectionWithIntro,

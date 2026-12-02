@@ -6,6 +6,7 @@ import { Hero } from "@/components/home/Hero";
 import { NotesTeaser, type NoteTeaser } from "@/components/home/NotesTeaser";
 import { ProofStrip } from "@/components/home/ProofStrip";
 import { SelectedWork } from "@/components/home/SelectedWork";
+import { StackBand } from "@/components/home/StackBand";
 import { Testimonial } from "@/components/home/Testimonial";
 import { WhatIDo } from "@/components/home/WhatIDo";
 import { currentYearMonth } from "@/lib/career/now";
@@ -26,7 +27,7 @@ const notes: readonly NoteTeaser[] = [];
 
 /**
  * Home page (spec §7 order). Header and footer come from `app/layout.tsx`; this renders Hero, proof
- * strip, What I do (R1 §1), selected work, career graph (inside `CareerProvider` for role selection), working-with-me + recognition, then the testimonial and notes teaser, both hidden
+ * strip, What I do (R1 §1), selected work, career graph (inside `CareerProvider` for role selection), the Stack band (R1 §3), working-with-me + recognition, then the testimonial and notes teaser, both hidden
  * until real data exists. Also emits ProfilePage JSON-LD (`lib/seo/jsonld.ts`). `now` is computed once at build time (R8) and passed down.
  */
 export default function HomePage() {
@@ -41,6 +42,7 @@ export default function HomePage() {
       <CareerProvider defaultRoleId={site.career.defaultRoleId}>
         <CareerSection site={site} now={now} />
       </CareerProvider>
+      <StackBand />
       <ContractSection site={site} />
       <Testimonial testimonial={site.testimonial} />
       <NotesTeaser notes={notes} />

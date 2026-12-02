@@ -1,5 +1,6 @@
 import { rawLabels } from "./labels";
 import { siteSchema, type Site } from "./schema";
+import { rawStack } from "./stack";
 import { rawWhatIDo } from "./whatIDo";
 
 /**
@@ -140,6 +141,7 @@ const raw: unknown = {
     },
   ],
   career: { defaultRoleId: "wow" },
+  stack: rawStack,
   contract: {
     needs: [
       "Context on the business problem, not just the ticket",
@@ -180,6 +182,10 @@ const raw: unknown = {
       heading: "The path so far, drawn to scale",
       intro:
         "Each bar is a role, from freelancing at the bottom to now at the top. Filled bars are where I led. Tap one to see what I walked into and what I left behind.",
+    },
+    stack: {
+      heading: "Stack",
+      intro: "Bold = what I use most. Proof for each lives in the case studies above.",
     },
     contract: {
       heading: "Working with me",
