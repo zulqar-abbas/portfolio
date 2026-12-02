@@ -61,6 +61,50 @@ const section = z.object({ heading: text, intro: text.optional() }).strict();
 const sectionWithIntro = section.extend({ intro: text }).strict();
 const textList = z.array(text).min(1);
 
+/** A number card's headline: the big value, its label (the card heading) and the muted sub-line. */
+const numberCard = { value: text, label: text, sub: text };
+
+/**
+ * Zod schema for the "What I do" section copy (R1 §1; raw data in `./whatIDo.ts`). Card 1 chips carry a
+ * one-line `hint`; `href` (a site-root path such as `/work/engine/`) makes the chip a link, otherwise it
+ * renders as a button. Card 2 `steps` render as an ordered list with a bold `lead`. Card 3 `dotCount` sets the
+ * decorative dot grid. `core.panel` is the dark monospace setup panel: `rows` paths are padded to one column
+ * at render time. Consumers: `siteSchema` (as `whatIDo`), `components/home/WhatIDo.tsx` and its parts.
+ */
+export const whatIDoSchema = z
+  .object({
+    products: z
+      .object({
+        ...numberCard,
+        chips: z
+          .array(z.object({ name: text, hint: text, href: z.string().regex(/^\/\S*$/).optional() }).strict())
+          .min(1),
+      })
+      .strict(),
+    legacy: z.object({ ...numberCard, steps: z.array(z.object({ lead: text, text }).strict()).min(1) }).strict(),
+    agents: z.object({ ...numberCard, dotCount: z.number().int().min(1).max(60), line: text }).strict(),
+    core: z
+      .object({
+        kicker: text,
+        heading: text,
+        body: text,
+        result: text,
+        link: text,
+        panel: z
+          .object({ comment: text, rows: z.array(z.object({ path: text, note: text }).strict()).min(1), done: text })
+          .strict(),
+        projects: textList,
+        legacyProjects: text,
+      })
+      .strict(),
+    services: z.array(z.object({ number: text, heading: text, body: text, proof: text }).strict()).min(1),
+    cta: text,
+  })
+  .strict();
+
+/** Validated "What I do" copy. See `whatIDoSchema`. */
+export type WhatIDo = z.infer<typeof whatIDoSchema>;
+
 /**
  * Zod schema for all site facts and UI copy. `.strict()` everywhere so a misspelled key fails the
  * build. `headline.emphasis` must be a substring of `headline.text`. `career.defaultRoleId` (the role
@@ -85,8 +129,17 @@ export const siteSchema = z
     skillGroups: z.array(skillGroupSchema).min(1),
     contract: z.object({ needs: textList, gives: textList, promises: textList }).strict(),
     recognition: z.array(titleDetail).min(1),
+    whatIDo: whatIDoSchema,
     sections: z
-      .object({ work: section, career: section, skills: section, contract: section, notes: section, footer: sectionWithIntro })
+      .object({
+        whatIDo: sectionWithIntro,
+        work: section,
+        career: section,
+        skills: section,
+        contract: section,
+        notes: section,
+        footer: sectionWithIntro,
+      })
       .strict(),
     labels: z
       .object({

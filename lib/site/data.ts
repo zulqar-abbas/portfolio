@@ -1,10 +1,12 @@
 import { rawLabels } from "./labels";
 import { siteSchema, type Site } from "./schema";
+import { rawWhatIDo } from "./whatIDo";
 
 /**
  * Raw site facts and copy. Owner-approved copy (`draft: false`), applied word for word from the approved
  * content files (W1 positioning, W2 proof strip, W5 career, W6 skills, W7 contract, W8 edges); do not reword
- * without approval. UI labels live in `./labels.ts` and are placed under `labels` here.
+ * without approval. UI labels live in `./labels.ts` and are placed under `labels` here; the
+ * "What I do" copy (R1 §1) lives in `./whatIDo.ts` and is placed under `whatIDo`.
  * Not exported: consumers import the validated `site` below.
  */
 const raw: unknown = {
@@ -296,7 +298,13 @@ const raw: unknown = {
     { title: "Built the team's AI workflow", detail: "Claude Code skills, hooks and a verifier agent, then taught it" },
     { title: "Built the team", detail: "hired across DevOps, data, AI and senior engineering, 20+ candidates" },
   ],
+  whatIDo: rawWhatIDo,
   sections: {
+    whatIDo: {
+      heading: "What I do",
+      intro:
+        "I help founders and teams take AI products from demo to production, and I make teams AI-native along the way.",
+    },
     work: {
       heading: "Selected work",
       intro: "Four pieces I owned. Each one starts with what was wrong and ends with what changed.",
@@ -345,7 +353,7 @@ const raw: unknown = {
  * The validated site facts and UI copy: the single source for every visible word on the home page
  * and site chrome. Parsed through `siteSchema` at module load, so a malformed edit fails the build.
  * Treat as immutable. Consumers: `app/` (layout metadata, home page, case study pages, 404, manifest, OG
- * images) and `components/` (header, hero, proof strip, career graph, skills, contract, case cards and
+ * images) and `components/` (header, hero, proof strip, What I do, career graph, skills, contract, case cards and
  * case study labels, footer).
  */
 export const site: Site = siteSchema.parse(raw);
