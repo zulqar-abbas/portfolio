@@ -6,6 +6,10 @@ declare global {
     __vtCalls: number;
     /** Transition types passed to each stubbed call, in order (empty for the callback form). */
     __vtTypes: string[][];
+    /** The portrait box when the real transition started (the no-pop test below). */
+    __vtOldBox: { x: number; y: number; w: number; h: number } | null;
+    /** Set once that test has paused the view-transition animations at t=0. */
+    __vtPaused: boolean;
   }
 }
 
@@ -109,4 +113,49 @@ test("motion allowed switches the hero layout inside a typed view transition", a
   const { calls, types } = await crossBreakpoint(page);
   expect(calls, "startViewTransition calls with motion allowed").toBe(2);
   expect(types, "transition types per call").toEqual([["hero-layout"], ["hero-layout"]]);
+});
+
+// Catches: the portrait popping at the start of the layout transition. The old portrait snapshot is hidden and only the
+// new one is shown, riding the hero-portrait group; if the name sits on a box whose shape differs between layouts (e.g.
+// the desktop cell, a wide column), the group starts at that box and the new snapshot appears shrunk and shifted on
+// frame one instead of exactly where the portrait was.
+test("the portrait transition starts exactly on the old portrait box (no pop)", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  // Wide to narrow: the old desktop cell (a wide column) differs from the box, so naming the cell would start the group
+  // off the portrait. (Narrow to wide cannot show it this way: on phones the cell and the box are the same rect.)
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/");
+  await page.waitForLoadState("load");
+  await page.evaluate(() => document.fonts.ready);
+  // Wrap the real startViewTransition: record the portrait box just before the update (the state the old snapshot
+  // captures), then pause every view-transition animation at t=0 once the pseudo tree exists.
+  await page.evaluate(() => {
+    const real = document.startViewTransition.bind(document);
+    document.startViewTransition = ((arg?: Parameters<Document["startViewTransition"]>[0]) => {
+      const r = document.querySelector(".portrait .box")?.getBoundingClientRect();
+      window.__vtOldBox = r ? { x: r.left, y: r.top, w: r.width, h: r.height } : null;
+      const t = real(arg);
+      void t.ready.then(() => {
+        for (const a of document.getAnimations()) {
+          if (a.effect instanceof KeyframeEffect && a.effect.pseudoElement?.startsWith("::view-transition")) {
+            a.pause();
+            a.currentTime = 0;
+          }
+        }
+        window.__vtPaused = true;
+      });
+      return t;
+    }) as Document["startViewTransition"];
+  });
+  await page.setViewportSize({ width: 760, height: 900 });
+  await page.waitForFunction(() => window.__vtPaused === true);
+  const m = await page.evaluate(() => {
+    const cs = getComputedStyle(document.documentElement, "::view-transition-group(hero-portrait)");
+    const t = new DOMMatrixReadOnly(cs.transform === "none" ? undefined : cs.transform);
+    return { old: window.__vtOldBox, group: { x: t.e, y: t.f, w: parseFloat(cs.width), h: parseFloat(cs.height) } };
+  });
+  if (!m.old) throw new Error("portrait box not found when the transition started");
+  for (const k of ["x", "y", "w", "h"] as const) {
+    expect(Math.abs(m.group[k] - m.old[k]), `group ${k} ${m.group[k]} vs old box ${m.old[k]}`).toBeLessThanOrEqual(2);
+  }
 });
