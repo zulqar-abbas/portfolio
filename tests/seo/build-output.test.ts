@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { site } from "@/lib/site/data";
+import { findJobSearchPhrases } from "../support/quietSearch";
 
 const OUT = path.resolve(__dirname, "../../out");
 
@@ -163,16 +164,14 @@ describe("copy rules on every exported page (build output)", () => {
     const rules: ReadonlyArray<[string, RegExp]> = [
       ["em dash", /\u2014/],
       ["Tencent", /tencent/i],
-      ["open to", /open to/i],
-      ["looking for", /looking for/i],
-      ["hiring", /hiring/i],
     ];
     const findings = files.flatMap((rel) => {
       const text = readOut(rel).toString("utf8").replace(/<script\b[\s\S]*?<\/script>/gi, "");
-      return rules.flatMap(([name, re]) => {
+      const ruleHits = rules.flatMap(([name, re]) => {
         const m = re.exec(text);
         return m === null ? [] : [`out/${rel}: ${name} near "${text.slice(Math.max(0, m.index - 30), m.index + 30)}"`];
       });
+      return [...ruleHits, ...findJobSearchPhrases(text).map((phrase) => `out/${rel}: job-search phrase "${phrase}"`)];
     });
     expect(findings).toEqual([]);
   });

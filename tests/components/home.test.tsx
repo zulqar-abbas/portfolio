@@ -6,6 +6,7 @@ import { NotesTeaser } from "@/components/home/NotesTeaser";
 import { SiteChrome } from "@/components/home/SiteChrome";
 import { Testimonial } from "@/components/home/Testimonial";
 import { site } from "@/lib/site/data";
+import { findJobSearchPhrases } from "../support/quietSearch";
 
 const pageHtml = renderToStaticMarkup(
   <SiteChrome>
@@ -43,9 +44,7 @@ describe("home page assembly", () => {
 
   // Catches: the quiet-search rule broken by copy.
   it("never says he is job hunting", () => {
-    for (const phrase of ["open to", "looking for", "hiring"]) {
-      expect(pageHtml.toLowerCase()).not.toContain(phrase);
-    }
+    expect(findJobSearchPhrases(pageHtml)).toEqual([]);
   });
 
   // Catches: the home page losing its mailto path (the primary contact route without JS).
