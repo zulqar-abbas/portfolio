@@ -43,8 +43,7 @@ export function PortraitParallax({ children }: { children: ReactNode }) {
         cy += (my - cy) * 0.07;
         for (const l of layers) {
           const d = Number(l.dataset.d);
-          const base = l.classList.contains("person") ? "translateX(-50%) " : "";
-          l.style.transform = `${base}translate(${cx * d}px,${cy * d * 0.6}px)`;
+          l.style.transform = `translate(${cx * d}px,${cy * d * 0.6}px)`;
         }
         raf = requestAnimationFrame(loop);
       };

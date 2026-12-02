@@ -28,8 +28,10 @@ const PORTRAIT_SIZES = "(max-width: 820px) 220px, 520px";
  * the dot line `site.now`. Below it, three numbers between two hairlines (`site.numbers`: big accent value,
  * label, muted sub-line) as a `<ul role="list">` (WebKit drops list semantics under `list-style: none`) named by
  * `labels.home.numbersAria`. Stacks under 820px. The text block (`.htext`, cols 1-7) sits beside the
- * black-and-white portrait (`PortraitParallax` figure, cols 8-12: decorative petrol `.panel` (aria-hidden) + masked
- * `.person` cutout, alt `site.name`). Under 820px the portrait is ~220px wide so the h1 stays the Lighthouse LCP
+ * black-and-white portrait (`PortraitParallax` figure, cols 8-12, holding a `.box` with the decorative petrol `.panel`
+ * (aria-hidden) and the masked `.person` cutout, alt `site.name`). On desktop the figure takes the text block's height
+ * and the box is sized from it (hero.css), so the hair lines up with the h1 top and the panel with the buttons;
+ * the e2e `tests/e2e/hero-layout.spec.ts` measures that. Under 820px the portrait is ~220px wide so the h1 stays the Lighthouse LCP
  * element; phones get `portrait-720.{webp,png}` via `srcset`/`sizes`. Server component (the figure is a client
  * island); `data-section="hero"` is what the section-order e2e reads. Styles in `hero.css`.
  * Consumer: `app/page.tsx`.
@@ -63,20 +65,22 @@ export function Hero() {
           </div>
         </div>
         <PortraitParallax>
-          <div className="panel" data-d="5" aria-hidden="true" />
-          <div className="person" data-d="12">
-            <picture>
-              <source srcSet={PORTRAIT_WEBP_SRCSET} sizes={PORTRAIT_SIZES} type="image/webp" />
-              <img
-                src="/images/portrait.png"
-                srcSet={PORTRAIT_PNG_SRCSET}
-                sizes={PORTRAIT_SIZES}
-                alt={site.name}
-                width={1000}
-                height={914}
-                decoding="async"
-              />
-            </picture>
+          <div className="box">
+            <div className="panel" data-d="5" aria-hidden="true" />
+            <div className="person" data-d="12">
+              <picture>
+                <source srcSet={PORTRAIT_WEBP_SRCSET} sizes={PORTRAIT_SIZES} type="image/webp" />
+                <img
+                  src="/images/portrait.png"
+                  srcSet={PORTRAIT_PNG_SRCSET}
+                  sizes={PORTRAIT_SIZES}
+                  alt={site.name}
+                  width={1000}
+                  height={914}
+                  decoding="async"
+                />
+              </picture>
+            </div>
           </div>
         </PortraitParallax>
       </div>
