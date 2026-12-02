@@ -95,6 +95,8 @@ export function adsFrameAt(t: number): AdsFrame {
 /**
  * Cues (ms from run start, ascending) at which the frame changes other than the word settle, which
  * is driven by animation frames from `ADS_WORDS_START_MS`. `AdsReplay` schedules one `at(cue)` each.
+ * `ADS_WORDS_START_MS` is deliberately a cue as well as the start of that frame loop: the cue sets `t`,
+ * then `AdsReplay`'s own `at` at the same time starts the loop (it is scheduled after the cues).
  */
 export const ADS_CUES: readonly number[] = [
   SCAN_START_MS,

@@ -3,7 +3,15 @@
 import { useState } from "react";
 import { adsReplay as copy } from "@/lib/site/animations";
 import { ReplayStage } from "./ReplayStage";
-import { ADS_CUES, ADS_FINAL_MS, ADS_LOOP_MS, ADS_WORDS_END_MS, ADS_WORDS_START_MS, adsFrameAt, type AdsCheck } from "./adsTimeline";
+import {
+  ADS_CUES,
+  ADS_FINAL_MS,
+  ADS_LOOP_MS,
+  ADS_WORDS_END_MS,
+  ADS_WORDS_START_MS,
+  adsFrameAt,
+  type AdsCheck,
+} from "./adsTimeline";
 import { useReplay } from "./useReplay";
 import "./ads.css";
 
@@ -40,9 +48,14 @@ export function AdsReplay() {
     timeline: ({ at, frame }) => {
       setT(0);
       ADS_CUES.forEach((cue) => at(cue, () => setT(cue)));
+      // ADS_WORDS_START_MS is also in ADS_CUES (that cue sets t to the start of the settle); this second
+      // `at` is scheduled after it, so for the same time it runs after the cue and starts the frame loop.
       at(ADS_WORDS_START_MS, () => {
         const settle = (elapsed: number) => {
-          setT(Math.min(ADS_WORDS_END_MS, Math.max(ADS_WORDS_START_MS, elapsed)));
+          const clamped = Math.min(ADS_WORDS_END_MS, Math.max(ADS_WORDS_START_MS, elapsed));
+          // Time never goes backwards within a run: a late frame (janky frame, or a background tab where
+          // rAF paused while timers ran) must not overwrite what a later cue (tag, sizes, fade) has set.
+          setT((prev) => Math.max(prev, clamped));
           if (elapsed < ADS_WORDS_END_MS) frame(settle);
         };
         frame(settle);
