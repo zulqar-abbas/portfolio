@@ -22,7 +22,7 @@
 .cs-tldr b { font: 500 11.5px var(--font-jetbrains, monospace), ui-monospace, Menlo, monospace; text-transform: uppercase; letter-spacing: 0.07em; color: var(--accent); }
 .cs-tldr ul { list-style: disc; margin: 0; padding-inline-start: 18px; display: flex; flex-direction: column; gap: 4px; }
 
-.cs-fig { margin: 24px 0 0; }
+.cs-fig { margin-block: 24px 20px; margin-inline: 0; }
 .cs-fig-vis { background: var(--soft); border-radius: 16px; padding: clamp(16px, 4vw, 32px); display: flex; justify-content: center; position: relative; }
 .cs-fig-vis > * { max-width: 100%; }
 .cs-fig figcaption { font-size: 13px; color: var(--muted); margin-top: 8px; }
