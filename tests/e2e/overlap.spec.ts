@@ -127,3 +127,45 @@ for (const { path, first, containers, width, scheme } of RUNS) {
     expect(await findClashes(page, containers)).toEqual([]);
   });
 }
+
+/**
+ * Text spill (not box overlap): a shrunk flex box can leave its text drawn outside it, which findClashes cannot see
+ * because the boxes themselves do not intersect. Checks the header on both pages at two mid widths (phone landscape
+ * and small tablet), where the role tag and the nav compete for room.
+ */
+const SPILL_WIDTHS = [834, 860] as const;
+for (const { path } of PAGES) {
+  for (const width of SPILL_WIDTHS) {
+    // Catches: header brand text spilling over the nav on phone-landscape and tablet widths.
+    test(`header text does not spill over the nav on ${path} at ${width}px`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(path);
+      await page.evaluate(() => document.fonts.ready);
+
+      const result = await page.evaluate(() => {
+        const spills: string[] = [];
+        for (const el of Array.from(document.querySelectorAll("header *"))) {
+          const cs = getComputedStyle(el);
+          if (cs.display === "none" || cs.visibility === "hidden" || cs.overflowX !== "visible") continue;
+          if (el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0) {
+            spills.push(`${el.tagName.toLowerCase()}.${String(el.className)} scrollWidth ${el.scrollWidth} > clientWidth ${el.clientWidth}`);
+          }
+        }
+        const brand = document.querySelector(".hdr-brand");
+        const nav = document.querySelector(".hdr-nav");
+        let textRight = 0;
+        for (const el of Array.from(brand?.querySelectorAll("b, span") ?? [])) {
+          if (getComputedStyle(el).display === "none") continue;
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          textRight = Math.max(textRight, range.getBoundingClientRect().right);
+        }
+        return { spills, textRight, navLeft: nav ? nav.getBoundingClientRect().left : 0 };
+      });
+
+      expect(result.spills).toEqual([]);
+      expect(result.textRight, "brand text right edge vs nav left edge").toBeLessThan(result.navLeft);
+    });
+  }
+}
