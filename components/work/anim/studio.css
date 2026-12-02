@@ -61,8 +61,8 @@
 .st-form .st-btn { height: 22px; border-radius: 999px; background: #f06b4f; color: #10201f; font: 600 10.5px/22px var(--st-body); padding-inline: 12px; }
 
 /* chat */
-.st-chat { position: relative; border-inline-start: 1px solid #e3eaea; display: flex; flex-direction: column; background: #f8fbfa; min-height: 0; }
-.st-chat-h { display: flex; align-items: center; gap: 8px; padding-block: 9px; padding-inline: 12px; border-block-end: 1px solid #e3eaea; font: 600 12px var(--st-body); }
+.st-chat { border-inline-start: 1px solid #e3eaea; display: flex; flex-direction: column; background: #f8fbfa; min-height: 0; }
+.st-chat-h { position: relative; display: flex; align-items: center; gap: 8px; padding-block: 9px; padding-inline: 12px; border-block-end: 1px solid #e3eaea; font: 600 12px var(--st-body); }
 .st-chat-h i { width: 18px; height: 18px; border-radius: 6px; background: linear-gradient(135deg, #0b6a75, #4fc6d2); display: block; }
 .st-msgs { flex: 1; display: flex; flex-direction: column; gap: 8px; padding-block: 10px; padding-inline: 12px; overflow: hidden; justify-content: flex-end; }
 .st-m { max-width: 88%; font-size: 11.5px; line-height: 1.4; border-radius: 12px; padding-block: 7px; padding-inline: 10px; }
@@ -95,10 +95,11 @@
 .st-send { width: 22px; height: 22px; border-radius: 7px; background: #0d1f22; display: block; position: relative; flex: none; }
 .st-send::after { content: ""; position: absolute; inset-inline-start: 7px; inset-block-start: 6px; border: 5px solid transparent; border-inline-start: 7px solid #fff; }
 /* The "Published" toast sits in the free right side of the chat header (top row of the chat column), so in no
-   frame does it cover the chat input, the messages or the page's sign-up form. It is absolutely placed over the
-   header row and ignores pointer events. */
+   frame does it cover the chat input, the messages or the page's sign-up form. It is absolutely placed in the
+   header (`.st-chat-h` is its containing block), centred on the header's height with inset-block 0 + auto margins
+   instead of a hard-coded offset, and ignores pointer events. */
 .st-toast {
-  position: absolute; inset-inline-end: 10px; inset-block-start: 3px; width: max-content;
+  position: absolute; inset-inline-end: 10px; inset-block: 0; margin-block: auto; width: max-content; height: max-content;
   background: #0d1f22; color: #fff; font: 600 11.5px var(--st-body); border-radius: 999px; padding-block: 6px; padding-inline: 8px 12px;
   display: flex; gap: 8px; align-items: center; box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.5);
   white-space: nowrap; z-index: 3; pointer-events: none; animation: st-toast 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -131,7 +132,7 @@
   .st-dots { display: none; }
   .st-hl { font-size: 21px; }
   .st-body { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) 330px; }
-  .st-chat { position: relative; border-inline-start: 0; border-block-start: 1px solid #e3eaea; }
+  .st-chat { border-inline-start: 0; border-block-start: 1px solid #e3eaea; }
 }
 
 @media (prefers-reduced-motion: reduce) {
