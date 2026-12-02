@@ -387,7 +387,7 @@ const raw: unknown = {
     heading: "This page doesn't exist. The work does.",
     home: "Back to the home page",
   },
-  draft: true,
+  draft: false,
 };
 
 /**
