@@ -25,7 +25,8 @@ function supportsTypedViewTransitions(): boolean {
  * (names and timing in hero.css, scoped to that type); otherwise it toggles instantly. A browser with View Transitions
  * but no types also toggles instantly: the scoped CSS would not match there, so an untyped transition would only add
  * the default root cross-fade. Renders nothing. Mounted once in `app/layout.tsx` (so client-side navigation never leaves a
- * stale class); e2e `tests/e2e/hero-layout.spec.ts` stubs `startViewTransition` to check both paths.
+ * stale class); e2e `tests/e2e/hero-layout.spec.ts` stubs `startViewTransition` to check both paths and waits for
+ * `html[data-hero-switch="ready"]` (set once the listener is attached) before resizing.
  */
 export function HeroLayoutSwitch(): null {
   useEffect(() => {
@@ -43,7 +44,13 @@ export function HeroLayoutSwitch(): null {
       else apply();
     };
     narrow.addEventListener("change", onChange);
-    return () => narrow.removeEventListener("change", onChange);
+    // Marks that the listener is live. A breakpoint change before this (before hydration) is applied by the re-sync
+    // above without animating; e2e waits for this attribute so it never races hydration on a slow runner.
+    root.dataset.heroSwitch = "ready";
+    return () => {
+      narrow.removeEventListener("change", onChange);
+      delete root.dataset.heroSwitch;
+    };
   }, []);
   return null;
 }

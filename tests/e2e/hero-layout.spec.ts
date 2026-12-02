@@ -84,6 +84,9 @@ async function crossBreakpoint(page: import("@playwright/test").Page) {
   await page.setViewportSize({ width: 1024, height: 900 });
   await page.goto("/");
   await page.waitForLoadState("load");
+  // Wait for HeroLayoutSwitch's listener: a resize before hydration is applied by its mount re-sync without animating,
+  // which made this test count one transition instead of two on the slower CI runner.
+  await page.locator("html[data-hero-switch='ready']").waitFor({ state: "attached" });
   const before = await page.evaluate(() => document.documentElement.classList.contains("narrow"));
   await page.setViewportSize({ width: 390, height: 900 });
   await page.waitForFunction(() => document.documentElement.classList.contains("narrow"));
