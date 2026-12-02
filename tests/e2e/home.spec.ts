@@ -51,5 +51,5 @@ test("home sections appear in the approved order", async ({ page }) => {
       (s) => s.getAttribute("data-section") ?? (s.id || s.getAttribute("aria-labelledby") || "?"),
     ),
   );
-  expect(names).toEqual(["hero", "proof", "what-i-do", "work", "stack-heading", "career", "contract"]);
+  expect(names).toEqual(["hero", "proof", "services", "work", "stack-heading", "path", "how"]);
 });

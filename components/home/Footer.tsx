@@ -1,35 +1,50 @@
 import { Button } from "@/components/ui/Button";
-import { CopyEmail } from "@/components/ui/CopyEmail";
+import { CopyButton } from "@/components/ui/CopyButton";
+import { anchors } from "@/lib/site/anchors";
 import { site } from "@/lib/site/data";
-import "./home.css";
+import "./chrome.css";
 
 /**
- * Site footer (mockup `.foot`, inverted band). Server component rendered by `app/layout.tsx` on every
- * page: heading and intro line from `site.sections.footer`, CopyEmail + Résumé, then LinkedIn and GitHub links
- * (`rel="me noopener"`). No Work-with-me link (that page does not exist). Inversion is in `home.css`
- * under `.hm-foot`.
+ * Site footer (R2 prototype `.foot`), `id="contact"` (the header pill's target). Server component rendered
+ * on every page by `SiteChrome`. A dark band in both themes (`--inv` tokens): the "Contact" mono label, the
+ * heading and line from `site.sections.footer`, then one row with the solid light "Get in touch" mailto
+ * pill, the address as a large mailto link, and the `CopyButton` island (only when the Clipboard API
+ * exists; status announced in a polite live region). Bottom bar: the copyright line, then LinkedIn and
+ * GitHub (`rel="me noopener"`) and the Résumé link. Words from `site.labels` / `site.sections.footer`.
+ * Styles in `chrome.css`.
  */
 export function Footer() {
-  const { social } = site.labels;
+  const { cta, social, footer, home } = site.labels;
+  const mailto = `mailto:${site.email}`;
   return (
-    <footer className="hm-foot">
-      <div className="hm-in">
-        <h2>{site.sections.footer.heading}</h2>
-        {site.sections.footer.intro ? <p className="hm-foot-line">{site.sections.footer.intro}</p> : null}
-        <div className="hm-ctas">
-          <CopyEmail />
-          <Button href={site.resumeHref} variant="secondary" className="hm-sec">
-            {site.labels.cta.resume}
-          </Button>
+    <footer className="foot" id={anchors.contact}>
+      <div className="wrap">
+        <div className="grid12 foot-contact">
+          <span className="kick">{footer.kicker}</span>
+          <h2>{site.sections.footer.heading}</h2>
+          <p>{site.sections.footer.intro}</p>
+          <div className="foot-acts">
+            <Button href={mailto}>{cta.email}</Button>
+            <a className="foot-mail" href={mailto}>
+              {site.email}
+            </a>
+            <CopyButton address={site.email} labels={cta} className="foot-copy" />
+          </div>
         </div>
-        <nav className="hm-links" aria-label={site.labels.home.footerLinksAria}>
-          <a href={site.links.linkedin} rel="me noopener">
-            {social.linkedin}
-          </a>
-          <a href={site.links.github} rel="me noopener">
-            {social.github}
-          </a>
-        </nav>
+      </div>
+      <div className="foot-bar">
+        <div className="wrap">
+          <span>{footer.copyright}</span>
+          <nav aria-label={home.footerLinksAria}>
+            <a href={site.links.linkedin} rel="me noopener">
+              {social.linkedin}
+            </a>
+            <a href={site.links.github} rel="me noopener">
+              {social.github}
+            </a>
+            <a href={site.resumeHref}>{social.resume}</a>
+          </nav>
+        </div>
       </div>
     </footer>
   );

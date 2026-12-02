@@ -22,6 +22,11 @@ describe("Petrol palette contrast (WCAG AA, 4.5:1)", () => {
       // Text on soft surfaces: selected career rows.
       ["muted", p.muted, p.soft],
       ["accent", p.accent, p.soft],
+      // Quiet mono labels (header role tag, kickers) and the dark footer band.
+      ["faint", p.faint, p.bg],
+      ["faint", p.faint, p.surface],
+      ["invInk", p.invInk, p.inv],
+      ["invMuted", p.invMuted, p.inv],
     ];
     for (const [name, fg, bg] of pairs) {
       // Catches: a token edit that makes text unreadable in one theme.

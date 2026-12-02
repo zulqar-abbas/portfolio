@@ -13,6 +13,7 @@ import { currentYearMonth } from "@/lib/career/now";
 import { loadCaseStudies } from "@/lib/content/caseStudies";
 import { personJsonLd, serializeJsonLd } from "@/lib/seo/jsonld";
 import { pageOpenGraph } from "@/lib/seo/metadata";
+import { anchors } from "@/lib/site/anchors";
 import { site } from "@/lib/site/data";
 import { siteUrl } from "@/lib/site/url";
 
@@ -26,7 +27,7 @@ export const metadata: Metadata = {
 const notes: readonly NoteTeaser[] = [];
 
 /**
- * Home page. Header and footer come from `app/layout.tsx`. Section order: Hero, proof strip, What I do
+ * Home page. Header and footer come from `app/layout.tsx`; `<main id="top">` is the header brand link target. Section order: Hero, proof strip, What I do
  * (R1 §1), Selected work, Stack band (R1 §3), career graph (inside `CareerProvider` for role selection),
  * working-with-me + recognition, then the testimonial and notes teaser, both hidden until real data
  * exists. Also emits ProfilePage JSON-LD (`lib/seo/jsonld.ts`). `now` is computed once at build time (R8)
@@ -35,7 +36,7 @@ const notes: readonly NoteTeaser[] = [];
 export default function HomePage() {
   const now = currentYearMonth();
   return (
-    <main>
+    <main id={anchors.top}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(personJsonLd(site, `${siteUrl()}/`)) }} />
       <Hero />
       <ProofStrip />

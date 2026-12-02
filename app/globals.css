@@ -10,17 +10,29 @@
      --font-fraunces   var(--font-fraunces, serif), Georgia, serif            (JebMap replay only)
      --font-outfit     var(--font-outfit, system-ui), system-ui, -apple-system, sans-serif  (JebMap replay only) */
 
-/* Colour values mirror lib/design/tokens.ts; tests/design/css-tokens.test.ts enforces it. */
+/* Colour values mirror lib/design/tokens.ts; tests/design/css-tokens.test.ts enforces it.
+   Layout tokens follow the approved R2 prototype: --max content width, --pad side padding, --gap grid
+   gutter, --sec section spacing. */
 :root {
   color-scheme: light dark;
   --bg: #f7faf9;
   --surface: #eaf1f0;
   --ink: #0d1f22;
   --muted: #4f6467;
+  --faint: #626e70;
   --line: #d6e2e1;
   --accent: #0b6a75;
   --accent-ink: #ffffff;
   --soft: #d9eeec;
+  --stage: #0f2a2e;
+  --inv: #0d1f22;
+  --inv-ink: #e8f1f1;
+  --inv-muted: #9fb2b4;
+  --inv-line: #24393c;
+  --max: 1160px;
+  --pad: clamp(20px, 5vw, 48px);
+  --gap: 24px;
+  --sec: clamp(72px, 8vw, 120px);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -29,10 +41,16 @@
     --surface: #112123;
     --ink: #e5f0f0;
     --muted: #93a9ab;
+    --faint: #708a8c;
     --line: #1f3436;
     --accent: #4fc6d2;
     --accent-ink: #0a1517;
     --soft: #123236;
+    --stage: #0d2427;
+    --inv: #061012;
+    --inv-ink: #e8f1f1;
+    --inv-muted: #9fb2b4;
+    --inv-line: #1a2e30;
   }
 }
 
@@ -41,6 +59,7 @@
   --color-surface: var(--surface);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
+  --color-faint: var(--faint);
   --color-line: var(--line);
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
@@ -50,16 +69,68 @@
   --font-mono: var(--font-jetbrains, monospace), ui-monospace, Menlo, monospace;
 }
 
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
 body {
+  margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font-family: var(--font-geist, system-ui), system-ui, -apple-system, sans-serif;
-  line-height: 1.6;
+  font: 16px / 1.6 var(--font-geist, system-ui), system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
 h1, h2, h3, h4 {
   margin: 0;
   text-wrap: balance;
+}
+
+/* ---------- Foundations (R2 prototype lines 25-36, 72-77). Shared by every section and the chrome. ----------
+   .wrap     centred content column: max --max plus side padding --pad.
+   .grid12   12-column grid with the --gap gutter (prototype `.grid`; renamed so it never collides with
+             Tailwind's `grid` utility). Children place themselves with grid-column.
+   .kick     mono label: 12px uppercase, faint.
+   .btn      46px pill, outlined in ink; `.btn.solid` is filled ink. Rendered by components/ui/Button.tsx.
+   .more     text link with an accent arrow (`<span class="ar">`) that nudges on hover.
+   .result   accent-bar result line.
+   .sec      section spacing (--sec top and bottom); `.sec.flush` drops the top (the prototype's
+             padding-block-start:0 on sections that follow another section).
+   .shead    section head: h2 left (cols 1-6), intro right (cols 8-12), stacked under 820px.
+             Rendered by components/ui/Section.tsx. */
+.wrap { max-width: calc(var(--max) + 2 * var(--pad)); margin-inline: auto; padding-inline: var(--pad); }
+.grid12 { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); }
+.kick {
+  font: 500 12px / 1.2 var(--font-jetbrains, monospace), ui-monospace, Menlo, monospace;
+  letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint);
+}
+.btn {
+  display: inline-flex; align-items: center; height: 46px; padding-inline: 22px; border-radius: 999px;
+  font: 500 15px / 1 var(--font-geist, system-ui), system-ui, -apple-system, sans-serif;
+  border: 1.5px solid var(--ink); background: transparent; color: inherit; cursor: pointer;
+  white-space: nowrap; transition: background 0.2s, color 0.2s;
+}
+.btn.solid { background: var(--ink); color: var(--bg); }
+.btn.solid:hover { background: var(--accent); border-color: var(--accent); }
+.btn:not(.solid):hover { background: var(--ink); color: var(--bg); }
+.more { display: inline-flex; align-items: center; gap: 8px; font-weight: 500; color: var(--ink); }
+.more .ar { color: var(--accent); transition: transform 0.2s ease; }
+a:hover .ar { transform: translateX(4px); }
+.result { border-inline-start: 2px solid var(--accent); padding-inline-start: 16px; font-size: 16.5px; line-height: 1.55; }
+section[id] { scroll-margin-top: 72px; }
+
+.sec { padding-block: var(--sec); }
+.sec.flush { padding-block-start: 0; }
+.shead { margin-block-end: clamp(40px, 4.5vw, 64px); row-gap: 14px; align-items: end; }
+.shead h2 {
+  grid-column: 1 / span 6;
+  font: 700 clamp(30px, 1.4vw + 20px, 40px) / 1.08 var(--font-bricolage, sans-serif), "Arial Black", Arial, sans-serif;
+  letter-spacing: -0.03em;
+}
+.shead p { grid-column: 8 / -1; color: var(--muted); font-size: 16px; }
+@media (max-width: 820px) {
+  .shead h2, .shead p { grid-column: 1 / -1; }
 }
 
 :focus-visible {

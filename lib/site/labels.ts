@@ -6,11 +6,12 @@
  * Split out of `data.ts` to keep that file under the 400-line cap. Copy rules apply: no em dashes.
  */
 export const rawLabels: unknown = {
-  nav: { work: "Work", main: "Main" },
+  nav: { main: "Main", work: "Work", services: "What I do", path: "Experience", how: "Working with me" },
   cta: {
     email: "Get in touch",
     resume: "Résumé (PDF)",
     copy: "Copy email address",
+    copyShort: "Copy",
     copied: "Copied",
     selectAddress: "Select the address to copy it",
   },
@@ -48,6 +49,7 @@ export const rawLabels: unknown = {
     before: "Before",
     after: "After",
   },
-  social: { linkedin: "LinkedIn", github: "GitHub" },
+  social: { linkedin: "LinkedIn", github: "GitHub", resume: "Résumé" },
+  footer: { kicker: "Contact", copyright: "© 2026 Zulqarnain Abbas · Lahore" },
   home: { proofAria: "At a glance", footerLinksAria: "Elsewhere" },
 };

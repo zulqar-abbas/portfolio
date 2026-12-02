@@ -13,6 +13,7 @@ import { rawWhatIDo } from "./whatIDo";
 const raw: unknown = {
   name: "Zulqarnain Abbas",
   role: "Senior AI Engineer & Tech Lead",
+  shortRole: "Senior AI Engineer",
   email: "hello@zulqarnainabbas.dev",
   resumeHref: "/resume.pdf",
   links: {

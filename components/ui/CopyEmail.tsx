@@ -7,7 +7,7 @@ import "./copyEmail.css";
  * "Get in touch" control (R23). Server component: a real `<a href="mailto:…">` pill (the primary path,
  * works without JS), the address as visible selectable text, and the client `CopyButton` island that
  * copies it when the Clipboard API exists. Words from `site.labels.cta`, address from `site.email`.
- * Inverted colours in the footer come from `.hm-foot` CSS. Consumers: `components/home/Hero.tsx`, `components/home/Footer.tsx` (the footer appears on every page, 404 included, via the root layout).
+ * Consumer: `components/home/Hero.tsx` (the R2 footer renders its own row with `CopyButton`).
  */
 export function CopyEmail() {
   const { cta } = site.labels;

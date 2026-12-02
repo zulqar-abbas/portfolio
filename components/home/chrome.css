@@ -1,0 +1,67 @@
+/* Site chrome: header and footer (R2 prototype lines 38-48 and 177-194). Imported by
+   components/home/Header.tsx and Footer.tsx. Foundations (.wrap, .grid12, .kick, .btn) are in app/globals.css. */
+
+/* ---------- header ---------- */
+.hdr {
+  position: sticky; inset-block-start: 0; z-index: 30;
+  background: color-mix(in srgb, var(--bg) 84%, transparent);
+  backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px);
+  border-block-end: 1px solid transparent; transition: border-color 0.2s;
+}
+.hdr.on { border-block-end-color: var(--line); }
+.hdr-in { height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.hdr-brand { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+.hdr-brand b {
+  font: 700 18px / 1 var(--font-bricolage, sans-serif), "Arial Black", Arial, sans-serif;
+  letter-spacing: -0.02em; white-space: nowrap;
+}
+.hdr-brand span {
+  font: 400 12.5px / 1 var(--font-jetbrains, monospace), ui-monospace, Menlo, monospace;
+  color: var(--faint); white-space: nowrap;
+}
+.hdr-nav { display: flex; align-items: center; gap: 30px; font-size: 14.5px; color: var(--muted); }
+.hdr-link { white-space: nowrap; }
+.hdr-link:hover { color: var(--ink); }
+.hdr-nav .btn { height: 38px; padding-inline: 16px; font-size: 14px; }
+@media (max-width: 820px) {
+  .hdr-link, .hdr-brand span { display: none; }
+  .hdr-in { height: 60px; }
+}
+
+/* ---------- footer (dark band in both themes) ---------- */
+.foot { background: var(--inv); color: var(--inv-ink); }
+.foot-contact { padding-block: clamp(80px, 9vw, 128px) clamp(56px, 6vw, 80px); row-gap: 20px; }
+.foot-contact .kick { grid-column: 1 / -1; color: var(--inv-muted); }
+.foot-contact h2 {
+  grid-column: 1 / span 8;
+  font: 700 clamp(32px, 1.8vw + 20px, 48px) / 1.06 var(--font-bricolage, sans-serif), "Arial Black", Arial, sans-serif;
+  letter-spacing: -0.03em;
+}
+.foot-contact p { grid-column: 1 / span 6; margin: 0; color: var(--inv-muted); font-size: 17px; }
+.foot-acts { grid-column: 1 / -1; margin-block-start: 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; }
+.foot .btn { border-color: var(--inv-ink); color: var(--inv-ink); }
+.foot .btn.solid { background: var(--inv-ink); color: var(--inv); }
+.foot .btn.solid:hover { background: #4fc6d2; border-color: #4fc6d2; color: var(--inv); }
+.foot-mail {
+  font: 500 clamp(17px, 0.5vw + 14px, 20px) / 1 var(--font-geist, system-ui), system-ui, -apple-system, sans-serif;
+  border-block-end: 1px solid var(--inv-line); padding-block-end: 5px; overflow-wrap: anywhere;
+}
+.foot-mail:hover { border-block-end-color: var(--inv-ink); }
+.foot-copy {
+  font: 500 13px / 1 var(--font-geist, system-ui), system-ui, -apple-system, sans-serif;
+  color: var(--inv-muted); border: 1px solid var(--inv-line); background: none; border-radius: 999px;
+  height: 32px; padding-inline: 12px; cursor: pointer;
+}
+.foot .ce-status { font-size: 13.5px; color: var(--inv-muted); }
+/* The band is always dark, so the default --accent focus ring is too faint there in light mode. */
+.foot :focus-visible { outline-color: var(--inv-ink); }
+.foot-bar { border-block-start: 1px solid var(--inv-line); }
+.foot-bar .wrap {
+  display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+  padding-block: 24px; font-size: 13.5px; color: var(--inv-muted);
+}
+.foot-bar nav { display: flex; gap: 24px; }
+.foot-bar nav a:hover { color: var(--inv-ink); }
+@media (max-width: 820px) {
+  .foot-contact h2, .foot-contact p { grid-column: 1 / -1; }
+}

@@ -6,7 +6,7 @@ import { site } from "@/lib/site/data";
 import { siteUrl } from "@/lib/site/url";
 import "./globals.css";
 
-const display = Bricolage_Grotesque({ subsets: ["latin"], display: "swap", variable: "--font-bricolage" });
+const display = Bricolage_Grotesque({ subsets: ["latin"], display: "swap", variable: "--font-bricolage", axes: ["opsz"] });
 const body = Geist({ subsets: ["latin"], display: "swap", variable: "--font-geist" });
 const mono = JetBrains_Mono({ subsets: ["latin"], display: "swap", variable: "--font-jetbrains" });
 
@@ -27,6 +27,8 @@ export const metadata: Metadata = {
  * Root layout. Loads the three site fonts via `next/font/google` and exposes them as
  * `--font-bricolage`, `--font-geist`, `--font-jetbrains` on `<html>`; `app/globals.css` maps them to
  * the Tailwind theme names `--font-display`, `--font-sans`, `--font-mono` (distinct names avoid a self-referencing cycle).
+ * Bricolage loads with its optical-size axis (`opsz`, as the R2 prototype does) so large headings get the
+ * tighter display cut; without it they set wider than the approved prototype.
  * Wraps every page (home, 404, later case studies) in `SiteChrome` (site `Header` and `Footer`).
  */
 export default function RootLayout({ children }: { children: ReactNode }) {

@@ -26,10 +26,14 @@ describe("CopyEmail with a working clipboard", () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
     render(<CopyEmail />);
-    fireEvent.click(screen.getByRole("button", { name: site.labels.cta.copy }));
-    await waitFor(() => expect(screen.getByText(site.labels.cta.copied)).toBeInTheDocument());
+    const button = screen.getByRole("button", { name: site.labels.cta.copy });
+    fireEvent.click(button);
+    // The button shows the copied label (R2 prototype) and the polite live region announces it.
+    await waitFor(() => expect(button).toHaveTextContent(site.labels.cta.copied));
     expect(writeText).toHaveBeenCalledWith(site.email);
-    expect(screen.getByText(site.labels.cta.copied).closest("[aria-live]")).toHaveAttribute("aria-live", "polite");
+    const live = document.querySelector("[aria-live]");
+    expect(live).toHaveAttribute("aria-live", "polite");
+    expect(live).toHaveTextContent(site.labels.cta.copied);
   });
 
   // Catches: a rejected clipboard write (permissions, in-app browser) leaving the visitor with no feedback.

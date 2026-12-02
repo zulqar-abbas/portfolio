@@ -1,28 +1,44 @@
 import { Button } from "@/components/ui/Button";
+import { anchors, homeHref, type Anchor } from "@/lib/site/anchors";
 import { site } from "@/lib/site/data";
-import "./home.css";
+import { HeaderShell } from "./HeaderShell";
+import "./chrome.css";
 
 /**
- * Site header (R9). Server component rendered by `app/layout.tsx` on every page: the `site.name` mark
- * (the approved W1 header name, links home), a "Work" anchor to `/#work` (hidden below 640px), and the
- * "Get in touch" mailto pill (no copy button here). No About or Notes links. Words from `site`.
+ * Site header (R2 prototype `.hdr`). Server component rendered on every page by `SiteChrome` (root
+ * layout), wrapped in the `HeaderShell` client island that only adds the scrolled hairline. Sticky, 68px
+ * (60px under 820px), frosted. Left: the brand link to the home top (`site.name` in Bricolage 700 and
+ * `site.shortRole` in mono, the latter hidden under 820px). Right: Work, What I do, Experience, Working
+ * with me (hidden under 820px), then the outlined "Get in touch" pill to the footer. Every link is a
+ * site-root `/#…` URL (`homeHref`) so it works from case pages and the 404 too. Words from
+ * `site.labels.nav` / `site.labels.cta`. Styles in `chrome.css`.
  */
 export function Header() {
+  const { nav, cta } = site.labels;
+  const links: ReadonlyArray<readonly [Anchor, string]> = [
+    [anchors.work, nav.work],
+    [anchors.services, nav.services],
+    [anchors.path, nav.path],
+    [anchors.how, nav.how],
+  ];
   return (
-    <header className="hm-top">
-      <div className="hm-in">
-        <a className="hm-mark" href="/">
-          {site.name}
+    <HeaderShell>
+      <div className="wrap hdr-in">
+        <a className="hdr-brand" href={homeHref(anchors.top)}>
+          <b>{site.name}</b>
+          <span>{site.shortRole}</span>
         </a>
-        <nav aria-label={site.labels.nav.main}>
-          <a className="hm-navlink" href="/#work">
-            {site.labels.nav.work}
-          </a>
-          <Button href={`mailto:${site.email}`} className="hm-pill">
-            {site.labels.cta.email}
+        <nav className="hdr-nav" aria-label={nav.main}>
+          {links.map(([anchor, label]) => (
+            <a key={anchor} className="hdr-link" href={homeHref(anchor)}>
+              {label}
+            </a>
+          ))}
+          <Button href={homeHref(anchors.contact)} variant="secondary">
+            {cta.email}
           </Button>
         </nav>
       </div>
-    </header>
+    </HeaderShell>
   );
 }

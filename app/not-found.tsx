@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: `${site.notFound.heading} · ${site.n
  */
 export default function NotFound() {
   return (
-    <main className="hm-in hm-nf">
+    <main className="wrap hm-nf">
       <h1>{site.notFound.heading}</h1>
       <Button href="/">{site.notFound.home}</Button>
     </main>

@@ -24,7 +24,7 @@ async function hintOf(page: Page, chip: Locator): Promise<Locator> {
 
 /** Puts focus on the chip before CHIP, then presses Tab, as a keyboard user would reach CHIP. */
 async function tabToChip(page: Page): Promise<Locator> {
-  const section = page.locator("#what-i-do");
+  const section = page.locator("#services");
   await section.getByRole("link", { name: PREVIOUS_CHIP, exact: true }).focus();
   await page.keyboard.press("Tab");
   const chip = section.getByRole("button", { name: CHIP, exact: true });
@@ -36,7 +36,7 @@ async function tabToChip(page: Page): Promise<Locator> {
 test("desktop: tabbing to a chip reveals its hint", async ({ page }) => {
   await page.setViewportSize(DESKTOP);
   await page.goto("/");
-  const chip = page.locator("#what-i-do").getByRole("button", { name: CHIP, exact: true });
+  const chip = page.locator("#services").getByRole("button", { name: CHIP, exact: true });
   const hint = await hintOf(page, chip);
   expect(await isShown(hint), "hint hidden before focus").toBe(false);
   await tabToChip(page);
@@ -61,7 +61,7 @@ test.describe("without JavaScript", () => {
 test("phone: every hint is a visible line under its chip", async ({ page }) => {
   await page.setViewportSize(PHONE);
   await page.goto("/");
-  const section = page.locator("#what-i-do");
+  const section = page.locator("#services");
   const chips = section.locator("[aria-describedby]");
   await expect(chips).toHaveCount(5);
   for (const chip of await chips.all()) {

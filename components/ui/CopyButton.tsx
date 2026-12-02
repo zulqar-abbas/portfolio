@@ -2,25 +2,33 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 
-/** Props for {@link CopyButton}. All words are passed in from `site.labels.cta` by `CopyEmail`. */
+/** Props for {@link CopyButton}. All words are passed in from `site.labels.cta`. */
 export interface CopyButtonProps {
   /** The text written to the clipboard (the email address). */
   address: string;
-  labels: { copy: string; copied: string; selectAddress: string };
+  /**
+   * `copy` is the button's accessible name, `copyShort` its visible text, `copied` the visible text and
+   * announcement after a successful write, `selectAddress` the visible hint after a failed one.
+   */
+  labels: { copy: string; copyShort: string; copied: string; selectAddress: string };
+  /** Class for the button (styled by the caller's CSS); defaults to `ce-copy`. */
+  className?: string;
 }
 
 const noopSubscribe = () => () => {};
 const clipboardAvailable = () => typeof navigator !== "undefined" && navigator.clipboard !== undefined;
 
 /**
- * Client island for `CopyEmail` (R23): a small button that writes `address` with
- * `navigator.clipboard.writeText` and announces the result in an `aria-live="polite"` region
- * ("Copied", or the "select the address" hint if the write rejects). The button is rendered only when
- * the Clipboard API exists (server snapshot is `false`, so there is no button without JS or in
- * in-app browsers; the visible address and the mailto link are the fallback). Resets after 2.5 s.
- * One of the four allowed client components. Consumers: `components/ui/CopyEmail.tsx`.
+ * Client island (R23, R2 footer): a small button that writes `address` with
+ * `navigator.clipboard.writeText`. On success its visible text becomes `copied` (as in the R2 prototype)
+ * and the result is announced in an `aria-live="polite"` region; if the write rejects, the region shows
+ * the "select the address" hint visibly. The success announcement is visually hidden (`sr-only`) because
+ * the button already shows it. The button has a constant accessible name (`labels.copy`, which contains
+ * the visible text). It is rendered only when the Clipboard API exists (server snapshot is `false`, so
+ * there is no button without JS or in in-app browsers; the visible address and the mailto link are the
+ * fallback). Resets after 2.5 s. Consumers: `components/home/Footer.tsx`, `components/ui/CopyEmail.tsx`.
  */
-export function CopyButton({ address, labels }: CopyButtonProps) {
+export function CopyButton({ address, labels, className = "ce-copy" }: CopyButtonProps) {
   const canCopy = useSyncExternalStore(noopSubscribe, clipboardAvailable, () => false);
   const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle");
 
@@ -43,11 +51,11 @@ export function CopyButton({ address, labels }: CopyButtonProps) {
   return (
     <>
       {canCopy ? (
-        <button type="button" className="ce-copy" onClick={copy}>
-          {labels.copy}
+        <button type="button" className={className} aria-label={labels.copy} onClick={copy}>
+          {status === "copied" ? labels.copied : labels.copyShort}
         </button>
       ) : null}
-      <span className="ce-status" aria-live="polite">
+      <span className={status === "failed" ? "ce-status" : "ce-status sr-only"} aria-live="polite">
         {status === "copied" ? labels.copied : status === "failed" ? labels.selectAddress : ""}
       </span>
     </>

@@ -115,6 +115,7 @@ export const siteSchema = z
   .object({
     name: text,
     role: text,
+    shortRole: text,
     email: z.email(),
     resumeHref: text,
     links: z.object({ linkedin: z.url(), github: z.url() }).strict(),
@@ -141,8 +142,10 @@ export const siteSchema = z
       .strict(),
     labels: z
       .object({
-        nav: z.object({ work: text, main: text }).strict(),
-        cta: z.object({ email: text, resume: text, copy: text, copied: text, selectAddress: text }).strict(),
+        nav: z.object({ main: text, work: text, services: text, path: text, how: text }).strict(),
+        cta: z
+          .object({ email: text, resume: text, copy: text, copyShort: text, copied: text, selectAddress: text })
+          .strict(),
         work: z.object({ readCaseStudy: text }).strict(),
         career: z
           .object({
@@ -183,7 +186,8 @@ export const siteSchema = z
             after: text,
           })
           .strict(),
-        social: z.object({ linkedin: text, github: text }).strict(),
+        social: z.object({ linkedin: text, github: text, resume: text }).strict(),
+        footer: z.object({ kicker: text, copyright: text }).strict(),
         home: z.object({ proofAria: text, footerLinksAria: text }).strict(),
       })
       .strict(),
