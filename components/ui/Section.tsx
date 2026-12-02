@@ -21,7 +21,7 @@ export interface SectionProps {
  * content column, with `--sec` spacing, then the section head (Bricolage 700 h2 on columns 1-6, muted
  * intro on columns 8-12, stacked under 820px), then `children`. Styles in `app/globals.css`
  * (`.wrap`, `.sec`, `.shead`, `.grid12`). Server component; holds no copy.
- * Consumers: `SelectedWork`, `WhatIDo`, `CareerSection`, `ContractSection`, `NotesTeaser`.
+ * Consumers: `SelectedWork`, `WhatIDo`, `CareerSection`, `NotesTeaser`. (`ContractSection` renders its own `<section>`.)
  */
 export function Section({ id, heading, intro, flush = false, children }: SectionProps) {
   return (

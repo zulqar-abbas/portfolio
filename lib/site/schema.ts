@@ -43,7 +43,7 @@ export const roleSchema = z
 export type Role = z.infer<typeof roleSchema>;
 
 /**
- * Zod schema for the Stack band (R1 §3; raw data in `./stack.ts`): groups of tool names, in column
+ * Zod schema for the Stack card (R1 §3; raw data in `./stack.ts`): groups of tool names, in column
  * order; `main` marks the items shown bold. Consumers: `siteSchema` (as `stack`), `components/home/StackBand.tsx` (the Stack card).
  */
 export const stackSchema = z

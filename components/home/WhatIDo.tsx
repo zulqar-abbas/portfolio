@@ -5,8 +5,8 @@ import { site } from "@/lib/site/data";
 import "./whatIDo.css";
 
 /**
- * "What I do" home section (R2 prototype `.svc`; `id="services"`, the header "What I do" target), right after the
- * hero (order in `app/page.tsx`). Heading and intro from `site.sections.whatIDo`.
+ * "What I do" home section (R2 prototype `.svc`; `id="services"`, the header "What I do" target), right after
+ * Selected work (order in `app/page.tsx`). Heading and intro from `site.sections.whatIDo`.
  * Four rows separated by hairlines, each a 12-column grid: mono accent number, `<h3>` title (row 01 adds the
  * "Core" tag from `service.tag`, after a real space so assistive tech doesn't read "AI-nativeCore"), description, and the proof line with a left border. Then the solid
  * "Tell me what you're building" mailto pill (`site.whatIDo.cta`). Stacks under 900px. `flush` removes the top

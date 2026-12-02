@@ -36,7 +36,7 @@ describe("Petrol palette contrast (WCAG AA, 4.5:1)", () => {
       ["accent", p.accent, p.bg],
       ["accent", p.accent, p.surface],
       ["ink", p.ink, p.soft],
-      // Text on soft surfaces: selected career rows.
+      // Text on soft surfaces: muted copy, and the accent "Core" tag on What I do row 01.
       ["muted", p.muted, p.soft],
       ["accent", p.accent, p.soft],
       // Quiet mono labels (header role tag, kickers) and the dark footer band.
