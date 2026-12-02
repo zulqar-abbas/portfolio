@@ -120,3 +120,35 @@ describe("sitemap, robots, manifest and JSON-LD (build output)", () => {
     expect((m as RegExpExecArray)[1]).not.toMatch(/@gmail|mailto:/);
   });
 });
+
+/** Every exported HTML file under `out/`, as paths relative to `out/`. */
+function htmlFiles(dir = OUT): string[] {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+    const full = path.join(dir, e.name);
+    if (e.isDirectory()) return htmlFiles(full);
+    return e.name.endsWith(".html") ? [path.relative(OUT, full)] : [];
+  });
+}
+
+describe("copy rules on every exported page (build output)", () => {
+  // Catches: a copy rule broken in MDX prose or case study data, which the home-only unit tests never see.
+  it("no page has an em dash, Tencent, or job-hunting phrases (scripts stripped)", () => {
+    const files = htmlFiles();
+    expect(files).toEqual(expect.arrayContaining(["index.html", "404.html", "work/engine/index.html", "work/ads/index.html"]));
+    const rules: ReadonlyArray<[string, RegExp]> = [
+      ["em dash", /\u2014/],
+      ["Tencent", /tencent/i],
+      ["open to", /open to/i],
+      ["looking for", /looking for/i],
+      ["hiring", /hiring/i],
+    ];
+    const findings = files.flatMap((rel) => {
+      const text = readOut(rel).toString("utf8").replace(/<script\b[\s\S]*?<\/script>/gi, "");
+      return rules.flatMap(([name, re]) => {
+        const m = re.exec(text);
+        return m === null ? [] : [`out/${rel}: ${name} near "${text.slice(Math.max(0, m.index - 30), m.index + 30)}"`];
+      });
+    });
+    expect(findings).toEqual([]);
+  });
+});

@@ -19,6 +19,9 @@ describe("Petrol palette contrast (WCAG AA, 4.5:1)", () => {
       ["accent", p.accent, p.bg],
       ["accent", p.accent, p.surface],
       ["ink", p.ink, p.soft],
+      // Text on soft surfaces: selected career rows, the skill receipt, chip counts.
+      ["muted", p.muted, p.soft],
+      ["accent", p.accent, p.soft],
     ];
     for (const [name, fg, bg] of pairs) {
       // Catches: a token edit that makes text unreadable in one theme.
