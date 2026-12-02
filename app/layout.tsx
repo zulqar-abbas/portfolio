@@ -2,7 +2,9 @@ import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import { Bricolage_Grotesque, Geist, JetBrains_Mono } from "next/font/google";
 import { SiteChrome } from "@/components/home/SiteChrome";
+import { HeroLayoutSwitch } from "@/components/home/HeroLayoutSwitch";
 import { Cursor } from "@/components/ui/Cursor";
+import { NARROW_QUERY } from "@/lib/site/breakpoints";
 import { site } from "@/lib/site/data";
 import { siteUrl } from "@/lib/site/url";
 import "./globals.css";
@@ -25,22 +27,25 @@ export const metadata: Metadata = {
 };
 
 /**
+ * Runs in `<head>` before first paint: marks the document as scripted (`html.js`) so CSS can tell JS visitors from
+ * no-JS ones (the hero portrait's rise-in only applies with JS), and sets `html.narrow` from {@link NARROW_QUERY}, the
+ * class that drives the hero's phone layout so `HeroLayoutSwitch` can animate later changes. Built only from
+ * constants, no user data (ruling R54).
+ */
+const PRE_PAINT_SCRIPT = `document.documentElement.classList.add('js');document.documentElement.classList.toggle('narrow',matchMedia(${JSON.stringify(NARROW_QUERY)}).matches);`;
+
+/**
  * Root layout. Loads the three site fonts via `next/font/google` and exposes them as
  * `--font-bricolage`, `--font-geist`, `--font-jetbrains` on `<html>`; `app/globals.css` maps them to
  * the Tailwind theme names `--font-display`, `--font-sans`, `--font-mono` (distinct names avoid a self-referencing cycle).
  * Bricolage loads with its optical-size axis (`opsz`, as the R2 prototype does) so large headings get the
  * tighter display cut; without it they set wider than the approved prototype.
  * Wraps every page (home, 404, later case studies) in `SiteChrome` (site `Header` and `Footer`), then mounts the
- * sitewide R2c `Cursor` once (renders nothing on touch, coarse pointers, reduced motion, or without JS).
+ * sitewide R2c `Cursor` once (renders nothing on touch, coarse pointers, reduced motion, or without JS) and the R2d
+ * `HeroLayoutSwitch` (keeps `html.narrow` in step with the breakpoint and animates the hero across it).
  * `<head>` carries {@link PRE_PAINT_SCRIPT}; it changes `<html>`'s class before React hydrates, by design, so `<html>`
  * has `suppressHydrationWarning` (it covers that element's own attributes only, not its children).
  */
-/**
- * Runs in `<head>` before first paint: marks the document as scripted (`html.js`) so CSS can tell JS visitors from
- * no-JS ones (the hero portrait's rise-in only applies with JS). A fixed string with no user data (ruling R54).
- */
-const PRE_PAINT_SCRIPT = "document.documentElement.classList.add('js');";
-
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`${display.variable} ${body.variable} ${mono.variable}`} suppressHydrationWarning>
@@ -51,6 +56,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <SiteChrome>{children}</SiteChrome>
         <Cursor />
+        <HeroLayoutSwitch />
       </body>
     </html>
   );
