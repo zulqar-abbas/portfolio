@@ -6,9 +6,9 @@ declare global {
     __vtCalls: number;
     /** Transition types passed to each stubbed call, in order (empty for the callback form). */
     __vtTypes: string[][];
-    /** The portrait box when the real transition started (the no-pop test below). */
-    __vtOldBox: { x: number; y: number; w: number; h: number } | null;
-    /** Set once that test has paused the view-transition animations at t=0. */
+    /** The hero boxes just before the real transition's update, by snapshot name (pauseHeroTransition below). */
+    __vtOldBoxes: Record<string, { x: number; y: number; w: number; h: number } | null>;
+    /** Set once pauseHeroTransition has paused the view-transition animations at t=0. */
     __vtPaused: boolean;
   }
 }
@@ -115,25 +115,28 @@ test("motion allowed switches the hero layout inside a typed view transition", a
   expect(types, "transition types per call").toEqual([["hero-layout"], ["hero-layout"]]);
 });
 
-// Catches: the portrait popping at the start of the layout transition. The old portrait snapshot is hidden and only the
-// new one is shown, riding the hero-portrait group; if the name sits on a box whose shape differs between layouts (e.g.
-// the desktop cell, a wide column), the group starts at that box and the new snapshot appears shrunk and shifted on
-// frame one instead of exactly where the portrait was.
-test("the portrait transition starts exactly on the old portrait box (no pop)", async ({ page }) => {
+/** A box in viewport pixels. */
+type Box = { x: number; y: number; w: number; h: number };
+
+/**
+ * Loads `/` at `from` px wide, wraps the real `document.startViewTransition` so it records the hero boxes just before
+ * the update (the state the old snapshots capture) and pauses every view-transition animation at t=0 once the pseudo
+ * tree exists, then resizes to `to` px to start the hero layout transition and waits until it is paused.
+ */
+async function pauseHeroTransition(page: import("@playwright/test").Page, from: number, to: number) {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  // Wide to narrow: the old desktop cell (a wide column) differs from the box, so naming the cell would start the group
-  // off the portrait. (Narrow to wide cannot show it this way: on phones the cell and the box are the same rect.)
-  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.setViewportSize({ width: from, height: 900 });
   await page.goto("/");
   await page.waitForLoadState("load");
   await page.evaluate(() => document.fonts.ready);
-  // Wrap the real startViewTransition: record the portrait box just before the update (the state the old snapshot
-  // captures), then pause every view-transition animation at t=0 once the pseudo tree exists.
   await page.evaluate(() => {
+    const box = (sel: string): Box | null => {
+      const r = document.querySelector(sel)?.getBoundingClientRect();
+      return r ? { x: r.left, y: r.top, w: r.width, h: r.height } : null;
+    };
     const real = document.startViewTransition.bind(document);
     document.startViewTransition = ((arg?: Parameters<Document["startViewTransition"]>[0]) => {
-      const r = document.querySelector(".portrait .box")?.getBoundingClientRect();
-      window.__vtOldBox = r ? { x: r.left, y: r.top, w: r.width, h: r.height } : null;
+      window.__vtOldBoxes = { "hero-portrait": box(".portrait .box"), "hero-text": box(".htext"), "hero-nums": box(".hero .nums") };
       const t = real(arg);
       void t.ready.then(() => {
         for (const a of document.getAnimations()) {
@@ -147,15 +150,102 @@ test("the portrait transition starts exactly on the old portrait box (no pop)", 
       return t;
     }) as Document["startViewTransition"];
   });
-  await page.setViewportSize({ width: 760, height: 900 });
+  await page.setViewportSize({ width: to, height: 900 });
   await page.waitForFunction(() => window.__vtPaused === true);
+}
+
+/**
+ * Seeks the paused view transition to `ms` and returns, per named hero snapshot, its drawn box and computed opacity,
+ * plus the boxes of the next section's head ("Selected work" h2 and intro) in the live new page. The portrait
+ * snapshot fills its group (`object-fit: contain`, same aspect); text and numbers are drawn unscaled from the group's
+ * top-left and clipped to it, so their box is the group clipped to the captured element's size.
+ */
+async function heroTransitionFrame(page: import("@playwright/test").Page, ms: number) {
+  return page.evaluate((t) => {
+    for (const a of document.getAnimations()) {
+      if (a.effect instanceof KeyframeEffect && a.effect.pseudoElement?.startsWith("::view-transition")) a.currentTime = t;
+    }
+    const html = document.documentElement;
+    const box = (sel: string): Box => {
+      const r = document.querySelector(sel)?.getBoundingClientRect();
+      if (!r) throw new Error(`${sel} not rendered`);
+      return { x: r.left, y: r.top, w: r.width, h: r.height };
+    };
+    const live: Record<string, Box> = { "hero-portrait": box(".portrait .box"), "hero-text": box(".htext"), "hero-nums": box(".hero .nums") };
+    const snaps: { id: string; name: string; opacity: number; box: Box }[] = [];
+    for (const name of ["hero-portrait", "hero-text", "hero-nums"]) {
+      const g = getComputedStyle(html, `::view-transition-group(${name})`);
+      const m = new DOMMatrixReadOnly(g.transform === "none" ? undefined : g.transform);
+      const group = { x: m.e, y: m.f, w: parseFloat(g.width), h: parseFloat(g.height) };
+      for (const kind of ["old", "new"] as const) {
+        const natural = name === "hero-portrait" ? group : kind === "old" ? window.__vtOldBoxes?.[name] ?? group : live[name];
+        snaps.push({
+          id: `${kind}(${name})`,
+          name,
+          opacity: parseFloat(getComputedStyle(html, `::view-transition-${kind}(${name})`).opacity),
+          box: { x: group.x, y: group.y, w: Math.min(group.w, natural.w), h: Math.min(group.h, natural.h) },
+        });
+      }
+    }
+    return { snaps, heads: [{ id: "Selected work h2", box: box("#work .shead h2") }, { id: "Selected work intro", box: box("#work .shead p") }] };
+  }, ms);
+}
+
+/** Overlap of two boxes as "WxH" when it exceeds 1px on both axes, else null. */
+function overlap(a: Box, b: Box): string | null {
+  const dx = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
+  const dy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+  return dx > 1 && dy > 1 ? `${dx.toFixed(0)}x${dy.toFixed(0)}` : null;
+}
+
+// Catches: the portrait popping at the start of the layout transition. The old portrait snapshot is hidden and only the
+// new one is shown, riding the hero-portrait group; if the name sits on a box whose shape differs between layouts (e.g.
+// the desktop cell, a wide column), the group starts at that box and the new snapshot appears shrunk and shifted on
+// frame one instead of exactly where the portrait was. Also catches the double panel coming back: the old portrait
+// snapshot must stay invisible (opacity 0) while the new one is shown.
+test("the portrait transition starts exactly on the old portrait box with one portrait (no pop)", async ({ page }) => {
+  // Wide to narrow: the old desktop cell (a wide column) differs from the box, so naming the cell would start the group
+  // off the portrait. (Narrow to wide cannot show it this way: on phones the cell and the box are the same rect.)
+  await pauseHeroTransition(page, 1280, 760);
   const m = await page.evaluate(() => {
-    const cs = getComputedStyle(document.documentElement, "::view-transition-group(hero-portrait)");
+    const html = document.documentElement;
+    const cs = getComputedStyle(html, "::view-transition-group(hero-portrait)");
     const t = new DOMMatrixReadOnly(cs.transform === "none" ? undefined : cs.transform);
-    return { old: window.__vtOldBox, group: { x: t.e, y: t.f, w: parseFloat(cs.width), h: parseFloat(cs.height) } };
+    return {
+      old: window.__vtOldBoxes?.["hero-portrait"] ?? null,
+      group: { x: t.e, y: t.f, w: parseFloat(cs.width), h: parseFloat(cs.height) },
+      oldOpacity: parseFloat(getComputedStyle(html, "::view-transition-old(hero-portrait)").opacity),
+      newOpacity: parseFloat(getComputedStyle(html, "::view-transition-new(hero-portrait)").opacity),
+    };
   });
   if (!m.old) throw new Error("portrait box not found when the transition started");
   for (const k of ["x", "y", "w", "h"] as const) {
     expect(Math.abs(m.group[k] - m.old[k]), `group ${k} ${m.group[k]} vs old box ${m.old[k]}`).toBeLessThanOrEqual(2);
+  }
+  expect(m.oldOpacity, "old portrait snapshot opacity (a visible one is a double panel)").toBe(0);
+  expect(m.newOpacity, "new portrait snapshot opacity").toBe(1);
+});
+
+// Catches: the numbers row (or the hero text) crossing the next section during the layout transition. A travelling
+// snapshot of the old phone layout slides over the "Selected work" head, which already sits at its new desktop place in
+// the live page, and over the gliding portrait. Narrow to wide is the direction where the old snapshots start below
+// the new section head.
+test("no hero snapshot crosses another or the next section mid-flight (narrow to wide)", async ({ page }) => {
+  await pauseHeroTransition(page, 760, 1280);
+  for (const ms of [0, 100, 200, 350, 500, 700]) {
+    const { snaps, heads } = await heroTransitionFrame(page, ms);
+    const visible = snaps.filter((s) => s.opacity > 0.05);
+    const clashes: string[] = [];
+    visible.forEach((a, i) => {
+      for (const b of visible.slice(i + 1)) {
+        const o = b.name === a.name ? null : overlap(a.box, b.box);
+        if (o) clashes.push(`${a.id} x ${b.id} ${o}`);
+      }
+      for (const h of heads) {
+        const o = overlap(a.box, h.box);
+        if (o) clashes.push(`${a.id} x ${h.id} ${o}`);
+      }
+    });
+    expect(clashes, `overlaps at ${ms}ms`).toEqual([]);
   }
 });

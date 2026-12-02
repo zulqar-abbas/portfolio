@@ -77,29 +77,31 @@ html.narrow .portrait { order: 0; container-type: normal; align-self: center; ma
 html.narrow .portrait .box { position: relative; width: 100%; inset: auto; }
 html.narrow .portrait .panel { border-radius: 22px; }
 
-/* animated breakpoint switch (R2d): the portrait (its fixed-shape box), text and numbers glide to their new places
-   inside a view transition (HeroLayoutSwitch). The page itself does not cross-fade (root animation off). Text and
-   numbers keep their snapshot unscaled at the top-left and swap with a short fade (old out over 0.22s, new in over
-   0.4s after 0.18s), so the headline never shows as a ghosted double while its box resizes.
+/* animated breakpoint switch (R2d): only the portrait (its fixed-shape box) glides to its new place inside a view
+   transition (HeroLayoutSwitch); the text and numbers fade in where they land. The page itself does not cross-fade
+   (root animation off).
    Every rule is scoped to the `hero-layout` transition type (HeroLayoutSwitch's HERO_LAYOUT_TRANSITION), so other view
    transitions keep the browser defaults and never capture the hero by these names. */
 :root:active-view-transition-type(hero-layout) .portrait .box { view-transition-name: hero-portrait; }
 :root:active-view-transition-type(hero-layout) .htext { view-transition-name: hero-text; }
 :root:active-view-transition-type(hero-layout) .hero .nums { view-transition-name: hero-nums; }
-:root:active-view-transition-type(hero-layout)::view-transition-group(hero-portrait),
-:root:active-view-transition-type(hero-layout)::view-transition-group(hero-text),
-:root:active-view-transition-type(hero-layout)::view-transition-group(hero-nums) { animation-duration: 0.7s; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
 :root:active-view-transition-type(hero-layout)::view-transition-old(root),
 :root:active-view-transition-type(hero-layout)::view-transition-new(root) { animation: none; }
 /* One portrait morphs: the old snapshot is hidden and the new one rides the group's 0.7s position/size animation, so
    there is no double panel or ghost head. This only starts without a pop because the name sits on the fixed-shape box
    (1000/914 in both layouts): the new snapshot has the old box's aspect and fills the group exactly from frame one.
    Naming the cell instead (a wide column on desktop) would show the new snapshot shrunk and shifted at t=0. */
+:root:active-view-transition-type(hero-layout)::view-transition-group(hero-portrait) { animation-duration: 0.7s; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
 :root:active-view-transition-type(hero-layout)::view-transition-old(hero-portrait) { animation: none; opacity: 0; }
 :root:active-view-transition-type(hero-layout)::view-transition-new(hero-portrait) { height: 100%; object-fit: contain; animation: none; }
+/* Text and numbers do not travel: their groups sit at the new place from the start (no group animation), the old
+   snapshots are hidden and the new ones fade in after the portrait has mostly moved (0.3s after 0.2s). A travelling
+   snapshot crossed the next section ("Selected work") and the gliding portrait mid-flight; this way nothing named
+   overlaps anything at any frame (measured in both directions, tests/e2e/hero-layout.spec.ts). */
+:root:active-view-transition-type(hero-layout)::view-transition-group(hero-text),
+:root:active-view-transition-type(hero-layout)::view-transition-group(hero-nums) { animation: none; }
 :root:active-view-transition-type(hero-layout)::view-transition-old(hero-text),
-:root:active-view-transition-type(hero-layout)::view-transition-old(hero-nums) { object-fit: none; object-position: left top; height: 100%; animation: hero-vt-out 0.22s ease both; }
+:root:active-view-transition-type(hero-layout)::view-transition-old(hero-nums) { animation: none; opacity: 0; }
 :root:active-view-transition-type(hero-layout)::view-transition-new(hero-text),
-:root:active-view-transition-type(hero-layout)::view-transition-new(hero-nums) { object-fit: none; object-position: left top; height: 100%; animation: hero-vt-in 0.4s 0.18s ease both; }
-@keyframes hero-vt-out { to { opacity: 0; } }
+:root:active-view-transition-type(hero-layout)::view-transition-new(hero-nums) { animation: hero-vt-in 0.3s 0.2s ease both; }
 @keyframes hero-vt-in { from { opacity: 0; } }
