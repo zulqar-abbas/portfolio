@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/Button";
 import { site } from "@/lib/site/data";
 import "@/components/home/home.css";
 
-/** Tab title for the 404 page: `<site.notFound.heading> · <site name>` (same pattern as case study titles). */
+/** Tab title for the 404 page: `<site.notFound.heading> · <site name>`. */
 export const metadata: Metadata = { title: `${site.notFound.heading} · ${site.name}` };
 
 /**

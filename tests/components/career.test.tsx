@@ -86,34 +86,32 @@ describe("career graph, skills and contract", () => {
     }
   });
 
-  // Catches: contract unreadable to non-technical readers or without JS.
-  it("renders the contract as plain-words list items in server HTML and toggles to the code view", () => {
+  // Catches: the contract unreadable without JS, or the wrong view first.
+  it("server HTML holds both views and the contract radio is the checked default", () => {
     const html = renderToStaticMarkup(<ContractSection site={site} />);
     const doc = new DOMParser().parseFromString(html, "text/html");
     const items = Array.from(doc.querySelectorAll("li")).map((li) => li.textContent);
     const allLines = [...site.contract.needs, ...site.contract.gives, ...site.contract.promises];
     expect(items).toEqual(expect.arrayContaining(allLines));
-    expect(doc.querySelector(`[aria-label="${site.labels.contract.codeAria}"]`)).toBeNull();
-
-    render(<ContractSection site={site} />);
-    fireEvent.click(screen.getByRole("button", { name: site.labels.contract.toggleContract }));
-    const code = screen.getByRole("img", { name: site.labels.contract.codeAria });
-    expect(code).toHaveTextContent(site.labels.contract.interfaceName);
-    expect(code).toHaveTextContent(site.contract.promises[0]);
-    expect(screen.getByRole("button", { name: site.labels.contract.toggleContract })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
+    const code = doc.querySelector(`[aria-label="${site.labels.contract.codeAria}"]`);
+    expect(code?.textContent).toContain(site.labels.contract.interfaceName);
+    for (const line of allLines) expect(code?.textContent).toContain(line);
+    const group = doc.querySelector(`[role="radiogroup"][aria-label="${site.labels.contract.viewGroup}"]`);
+    const radios = Array.from(group?.querySelectorAll<HTMLInputElement>("input[type=radio]") ?? []);
+    expect(radios).toHaveLength(2);
+    const checked = radios.filter((r) => r.hasAttribute("checked"));
+    expect(checked).toHaveLength(1);
+    expect(doc.querySelector(`label[for="${checked[0].id}"]`)?.textContent).toBe(site.labels.contract.toggleContract);
   });
 
-  // Catches: the approved default (contract code view after hydration) regressing to plain words, or the
-  // swap breaking the toggle back to plain words.
-  it("shows the code view first once mounted and can switch back to plain words", () => {
+  // Catches: the "In plain words" label not driving the radio group (view switch broken or both radios checked).
+  it("selecting In plain words checks that radio and unchecks the contract one", () => {
     render(<ContractSection site={site} />);
-    expect(screen.getByRole("img", { name: site.labels.contract.codeAria })).toHaveTextContent(site.contract.promises[3]);
-    expect(screen.getByRole("button", { name: site.labels.contract.toggleContract })).toHaveAttribute("aria-pressed", "true");
-    fireEvent.click(screen.getByRole("button", { name: site.labels.contract.togglePlain }));
-    expect(screen.getByText(site.contract.promises[3])).toBeInTheDocument();
-    expect(screen.queryByRole("img", { name: site.labels.contract.codeAria })).not.toBeInTheDocument();
+    const contract = screen.getByRole("radio", { name: site.labels.contract.toggleContract });
+    const plain = screen.getByRole("radio", { name: site.labels.contract.togglePlain });
+    expect(contract).toBeChecked();
+    fireEvent.click(plain);
+    expect(plain).toBeChecked();
+    expect(contract).not.toBeChecked();
   });
 });

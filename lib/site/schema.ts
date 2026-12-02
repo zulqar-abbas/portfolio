@@ -57,6 +57,8 @@ export type SkillGroup = z.infer<typeof skillGroupSchema>;
 
 const titleDetail = z.object({ title: text, detail: text }).strict();
 const section = z.object({ heading: text, intro: text.optional() }).strict();
+/** Section whose approved copy always includes an intro (the footer). */
+const sectionWithIntro = section.extend({ intro: text }).strict();
 const textList = z.array(text).min(1);
 
 /**
@@ -84,7 +86,7 @@ export const siteSchema = z
     contract: z.object({ needs: textList, gives: textList, promises: textList }).strict(),
     recognition: z.array(titleDetail).min(1),
     sections: z
-      .object({ work: section, career: section, skills: section, contract: section, notes: section, footer: section })
+      .object({ work: section, career: section, skills: section, contract: section, notes: section, footer: sectionWithIntro })
       .strict(),
     labels: z
       .object({
