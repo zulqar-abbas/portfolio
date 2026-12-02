@@ -1,34 +1,8 @@
-/* Top-of-page home sections: hero, proof strip, testimonial, notes, and the 404 page. The header and footer
-   moved to chrome.css (R2). Mirrors mockup direction B (.hero, .strip, .quote, .notes). Colours are Petrol tokens. */
+/* Home sections below the fold (testimonial, notes) and the 404 page. The hero is in hero.css. The header and footer
+   moved to chrome.css (R2). Mirrors mockup direction B (.quote, .notes). Colours are Petrol tokens. */
 
 .hm-in { max-width: 1160px; margin-inline: auto; padding-inline: 20px; }
 @media (min-width: 640px) { .hm-in { padding-inline: 40px; } }
-
-/* ---------- hero ---------- */
-.hm-hero { padding-block: clamp(40px, 8vw, 96px) 40px; }
-.hm-hero h1 {
-  font: 800 clamp(40px, 8.4vw, 104px) / 0.98 var(--font-bricolage, sans-serif), "Arial Black", Arial, sans-serif;
-  letter-spacing: -0.035em; max-width: 14ch; overflow-wrap: break-word;
-}
-.hm-hero h1 em { font-style: normal; color: var(--accent); }
-.hm-hero-row { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 32px; margin-top: 36px; align-items: end; }
-@media (max-width: 760px) { .hm-hero-row { grid-template-columns: 1fr; } }
-.hm-hero-row p { margin: 0; font-size: 19px; line-height: 1.55; max-width: 46ch; }
-.hm-side { display: flex; flex-direction: column; gap: 14px; }
-.hm-status { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); }
-.hm-status i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
-.hm-ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; }
-.hm-ctas .ce { display: contents; } /* pill and Résumé sit in one wrapping row; the address line drops below */
-.hm-ctas .ce-line { order: 2; flex-basis: 100%; }
-
-/* ---------- proof strip ---------- */
-.hm-strip { border-block: 1px solid var(--line); margin-top: 56px; }
-.hm-strip ul { list-style: none; margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding-block: 0; }
-.hm-strip li { padding: 22px 20px 22px 0; display: flex; flex-direction: column; gap: 4px; }
-.hm-strip b { font: 700 19px / 1.2 var(--font-bricolage, sans-serif), "Arial Black", Arial, sans-serif; letter-spacing: -0.01em; }
-.hm-strip span { font-size: 14px; color: var(--muted); }
-@media (max-width: 860px) { .hm-strip ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 460px) { .hm-strip ul { grid-template-columns: 1fr; } }
 
 /* ---------- testimonial and notes (render only with real data) ---------- */
 .hm-quote-sec { padding-block: 72px 24px; }

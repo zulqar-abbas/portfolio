@@ -121,8 +121,9 @@ export const siteSchema = z
     links: z.object({ linkedin: z.url(), github: z.url() }).strict(),
     headline: z.object({ text, emphasis: text }).strict(),
     intro: text,
+    introEmphasis: text,
     now: text,
-    proof: z.array(titleDetail).min(1),
+    numbers: z.array(z.object({ value: text, label: text, sub: text }).strict()).length(3),
     roles: z.array(roleSchema).min(1),
     career: z.object({ defaultRoleId: text }).strict(),
     stack: stackSchema,
@@ -188,7 +189,7 @@ export const siteSchema = z
           .strict(),
         social: z.object({ linkedin: text, github: text, resume: text }).strict(),
         footer: z.object({ kicker: text, copyright: text }).strict(),
-        home: z.object({ proofAria: text, footerLinksAria: text }).strict(),
+        home: z.object({ numbersAria: text, footerLinksAria: text }).strict(),
       })
       .strict(),
     visuals: z
@@ -214,6 +215,9 @@ export const siteSchema = z
     });
     if (!seen.has(s.career.defaultRoleId)) {
       ctx.addIssue({ code: "custom", path: ["career", "defaultRoleId"], message: `Unknown role id "${s.career.defaultRoleId}"` });
+    }
+    if (!s.intro.includes(s.introEmphasis)) {
+      ctx.addIssue({ code: "custom", path: ["introEmphasis"], message: "Must be a substring of intro" });
     }
     if (!s.headline.text.includes(s.headline.emphasis)) {
       ctx.addIssue({ code: "custom", path: ["headline", "emphasis"], message: "Must be a substring of headline.text" });

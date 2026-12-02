@@ -5,7 +5,7 @@ import { rawWhatIDo } from "./whatIDo";
 
 /**
  * Raw site facts and copy. Owner-approved copy (`draft: false`), applied word for word from the approved
- * content files (W1 positioning, W2 proof strip, W5 career, W7 contract, W8 edges); do not reword
+ * content files (W1 positioning, R2 numbers row, W5 career, W7 contract, W8 edges); do not reword
  * without approval. UI labels live in `./labels.ts` and are placed under `labels` here; the
  * "What I do" copy (R1 §1) lives in `./whatIDo.ts` and is placed under `whatIDo`.
  * Not exported: consumers import the validated `site` below.
@@ -26,15 +26,16 @@ const raw: unknown = {
   },
   intro:
     "Senior AI Engineer and Tech Lead with 7+ years in TypeScript and Node. I lead the engineering team behind WOW Webinar, report to the CTO, and own the agent pipeline from the plan to the release.",
+  introEmphasis: "WOW Webinar",
   now: "Based in Lahore. Works in any timezone.",
-  proof: [
+  numbers: [
+    { value: "5", label: "products built from scratch", sub: "AI-native from day one, built with Claude Code" },
     {
-      title: "Agents in production",
-      detail: "Around 30 agents at WOW AI turn one website link into a whole webinar funnel.",
+      value: "3",
+      label: "legacy codebases made AI-native",
+      sub: "Existing client systems I set up and handed back",
     },
-    { title: "Teams across borders", detail: "Led delivery for a team split between Pakistan and Vietnam." },
-    { title: "Brand-true AI ads", detail: "Colour error in generated ads cut from ΔE 24 to 5." },
-    { title: "AI-native team", detail: "Built the team's Claude Code setup and taught it in a workshop." },
+    { value: "~30", label: "agents in one production pipeline", sub: "One website link in, a whole webinar funnel out" },
   ],
   roles: [
     {
@@ -222,7 +223,7 @@ const raw: unknown = {
  * The validated site facts and UI copy: the single source for every visible word on the home page
  * and site chrome. Parsed through `siteSchema` at module load, so a malformed edit fails the build.
  * Treat as immutable. Consumers: `app/` (layout metadata, home page, case study pages, 404, manifest, OG
- * images) and `components/` (header, hero, proof strip, What I do, career graph, contract, case cards and
+ * images) and `components/` (header, hero with numbers row, What I do, career graph, contract, case cards and
  * case study labels, footer).
  */
 export const site: Site = siteSchema.parse(raw);

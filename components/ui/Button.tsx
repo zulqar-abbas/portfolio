@@ -17,7 +17,7 @@ export interface ButtonProps {
  * Pill button (R2 prototype `.btn`, 46px, Geist 500 15px, 1.5px ink outline). Server component; a link when
  * `href` is given, else a button. Styles live in `app/globals.css` (`.btn`, `.btn.solid`); context sizes
  * and inverted colours come from the caller's CSS (`.hdr-nav .btn`, `.foot .btn`).
- * Dependents: header, footer, hero CTAs, What I do CTA, 404, `components/ui/CopyEmail.tsx`.
+ * Dependents: header, footer, hero CTAs, What I do CTA, 404.
  */
 export function Button({ href, variant = "primary", className = "", children }: ButtonProps) {
   const cls = `btn${variant === "primary" ? " solid" : ""} ${className}`.trim();

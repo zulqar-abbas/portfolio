@@ -51,5 +51,5 @@ export const rawLabels: unknown = {
   },
   social: { linkedin: "LinkedIn", github: "GitHub", resume: "Résumé" },
   footer: { kicker: "Contact", copyright: "© 2026 Zulqarnain Abbas · Lahore" },
-  home: { proofAria: "At a glance", footerLinksAria: "Elsewhere" },
+  home: { numbersAria: "At a glance", footerLinksAria: "Elsewhere" },
 };

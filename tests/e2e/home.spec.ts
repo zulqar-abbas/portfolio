@@ -51,5 +51,29 @@ test("home sections appear in the approved order", async ({ page }) => {
       (s) => s.getAttribute("data-section") ?? (s.id || s.getAttribute("aria-labelledby") || "?"),
     ),
   );
-  expect(names).toEqual(["hero", "proof", "services", "work", "stack-heading", "path", "how"]);
+  expect(names).toEqual(["hero", "services", "work", "stack-heading", "path", "how"]);
+});
+
+/** True when two bounding boxes share any area. */
+function intersects(a: { x: number; y: number; width: number; height: number }, b: { x: number; y: number; width: number; height: number }): boolean {
+  return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+}
+
+// Catches: hero actions overlapping the numbers row on phones.
+test("phone: hero buttons, dot line and numbers row do not overlap", async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  await page.goto("/");
+  const hero = page.locator('[data-section="hero"]');
+  const boxes = [];
+  for (const loc of [hero.locator(".acts .btn").nth(0), hero.locator(".acts .btn").nth(1), hero.locator(".where"), hero.locator(".nums")]) {
+    const box = await loc.boundingBox();
+    expect(box).not.toBeNull();
+    if (box !== null) boxes.push(box);
+  }
+  expect(boxes).toHaveLength(4);
+  for (let i = 0; i < boxes.length; i += 1) {
+    for (let j = i + 1; j < boxes.length; j += 1) {
+      expect(intersects(boxes[i], boxes[j]), `hero box ${i} overlaps box ${j}`).toBe(false);
+    }
+  }
 });

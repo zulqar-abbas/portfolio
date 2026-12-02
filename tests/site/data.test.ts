@@ -41,4 +41,10 @@ describe("site facts", () => {
     const result = siteSchema.safeParse({ ...site, roles: [first, { ...first }, ...rest] });
     expect(result.success).toBe(false);
   });
+
+  // Catches: the hero lede's bold phrase drifting from the intro text (the split would garble the sentence).
+  it("siteSchema rejects an intro emphasis that is not inside the intro", () => {
+    const result = siteSchema.safeParse({ ...site, introEmphasis: "not in the intro" });
+    expect(result.success).toBe(false);
+  });
 });

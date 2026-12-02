@@ -4,7 +4,6 @@ import { CareerSection } from "@/components/career/CareerSection";
 import { ContractSection } from "@/components/contract/ContractSection";
 import { Hero } from "@/components/home/Hero";
 import { NotesTeaser, type NoteTeaser } from "@/components/home/NotesTeaser";
-import { ProofStrip } from "@/components/home/ProofStrip";
 import { SelectedWork } from "@/components/home/SelectedWork";
 import { StackBand } from "@/components/home/StackBand";
 import { Testimonial } from "@/components/home/Testimonial";
@@ -27,8 +26,8 @@ export const metadata: Metadata = {
 const notes: readonly NoteTeaser[] = [];
 
 /**
- * Home page. Header and footer come from `app/layout.tsx`; `<main id="top">` is the header brand link target. Section order: Hero, proof strip, What I do
- * (R1 §1), Selected work, Stack band (R1 §3), career graph (inside `CareerProvider` for role selection),
+ * Home page. Header and footer come from `app/layout.tsx`; `<main id="top">` is the header brand link target. Section order: Hero with
+ * numbers row, What I do (R1 §1), Selected work, Stack band (R1 §3), career graph (inside `CareerProvider` for role selection),
  * working-with-me + recognition, then the testimonial and notes teaser, both hidden until real data
  * exists. Also emits ProfilePage JSON-LD (`lib/seo/jsonld.ts`). `now` is computed once at build time (R8)
  * and passed down.
@@ -39,7 +38,6 @@ export default function HomePage() {
     <main id={anchors.top}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(personJsonLd(site, `${siteUrl()}/`)) }} />
       <Hero />
-      <ProofStrip />
       <WhatIDo />
       <SelectedWork studies={loadCaseStudies()} />
       <StackBand />

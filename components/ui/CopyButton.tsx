@@ -11,7 +11,7 @@ export interface CopyButtonProps {
    * announcement after a successful write, `selectAddress` the visible hint after a failed one.
    */
   labels: { copy: string; copyShort: string; copied: string; selectAddress: string };
-  /** Class for the button (styled by the caller's CSS); defaults to `ce-copy`. */
+  /** Class for the button (styled by the caller's CSS); none by default. */
   className?: string;
 }
 
@@ -26,9 +26,9 @@ const clipboardAvailable = () => typeof navigator !== "undefined" && navigator.c
  * the button already shows it. The button has a constant accessible name (`labels.copy`, which contains
  * the visible text). It is rendered only when the Clipboard API exists (server snapshot is `false`, so
  * there is no button without JS or in in-app browsers; the visible address and the mailto link are the
- * fallback). Resets after 2.5 s. Consumers: `components/home/Footer.tsx`, `components/ui/CopyEmail.tsx`.
+ * fallback). Resets after 2.5 s. Consumers: `components/home/Footer.tsx`.
  */
-export function CopyButton({ address, labels, className = "ce-copy" }: CopyButtonProps) {
+export function CopyButton({ address, labels, className = "" }: CopyButtonProps) {
   const canCopy = useSyncExternalStore(noopSubscribe, clipboardAvailable, () => false);
   const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle");
 
