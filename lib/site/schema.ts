@@ -18,15 +18,12 @@ export const yearMonthSchema = z
  * One career role drawn as a bar on the career graph.
  * `end: "now"` means ongoing (the page resolves it via `currentYearMonth` in `lib/career/now.ts`). `kind` picks the
  * bar style (build, lead, own). `leadFrom` marks when leading started inside a build role.
- * `companyShort` is an optional short display name (the skills receipt's "Used at" list shows
- * `companyShort ?? company`).
  * `walkedInto` / `leftBehind` fill the detail panel. Consumers: `lib/career/` timeline, `components/career/`.
  */
 export const roleSchema = z
   .object({
     id: text,
     company: text,
-    companyShort: text.optional(),
     title: text,
     start: yearMonthSchema,
     end: z.union([yearMonthSchema, z.literal("now")]),
@@ -40,20 +37,6 @@ export const roleSchema = z
 
 /** A career role. See `roleSchema`. */
 export type Role = z.infer<typeof roleSchema>;
-
-/**
- * A group of skills; each skill lists the role ids it lights up and a one-line receipt.
- * Consumers: `components/skills/` (role ids are cross-checked against `roles` in tests).
- */
-export const skillGroupSchema = z
-  .object({
-    name: text,
-    skills: z.array(z.object({ name: text, roles: z.array(text), receipt: text }).strict()).min(1),
-  })
-  .strict();
-
-/** A skill group. See `skillGroupSchema`. */
-export type SkillGroup = z.infer<typeof skillGroupSchema>;
 
 const titleDetail = z.object({ title: text, detail: text }).strict();
 const section = z.object({ heading: text, intro: text.optional() }).strict();
@@ -126,7 +109,6 @@ export const siteSchema = z
     proof: z.array(titleDetail).min(1),
     roles: z.array(roleSchema).min(1),
     career: z.object({ defaultRoleId: text }).strict(),
-    skillGroups: z.array(skillGroupSchema).min(1),
     contract: z.object({ needs: textList, gives: textList, promises: textList }).strict(),
     recognition: z.array(titleDetail).min(1),
     whatIDo: whatIDoSchema,
@@ -135,7 +117,6 @@ export const siteSchema = z
         whatIDo: sectionWithIntro,
         work: section,
         career: section,
-        skills: section,
         contract: section,
         notes: section,
         footer: sectionWithIntro,
@@ -155,7 +136,6 @@ export const siteSchema = z
             months: z.array(text).length(12),
           })
           .strict(),
-        skills: z.object({ hint: text, usedAt: text, clear: text, countOne: text, countMany: text }).strict(),
         contract: z
           .object({
             fileName: text,

@@ -15,13 +15,13 @@ function flagStyle(r: GraphRowView): { insetInlineStart: string } | { insetInlin
  * Desktop career graph (mockup `.cg-wrap`): dashed year grid, one `<button aria-pressed>` row per
  * role with an outlined (build), filled (lead) or hatched (own) bar, an optional flag above the bar,
  * a filled lead segment from `leadAt`, and the label left or right of the bar. Rows carry
- * `data-role-id` and `data-dim="true"` while a selected skill excludes them. A flag on a late bar
+ * `data-role-id`. A flag on a late bar
  * (label on the left) with no lead segment is end-aligned to the bar so it can't run past the axis. Shown by
  * `career.css` only when the career container is ≥ 760px; `data-testid="career-graph"` is used by
  * unit tests and `tests/e2e/home.spec.ts`. Client component (selection); all text arrives in props.
  */
 export function CareerGraph({ rows, ticks }: { rows: GraphRowView[]; ticks: AxisTick[] }) {
-  const { selectedRoleId, selectRole, isDimmed } = useCareer();
+  const { selectedRoleId, selectRole } = useCareer();
   return (
     <div className="cg-wrap" data-testid="career-graph">
       <div className="cg">
@@ -43,7 +43,6 @@ export function CareerGraph({ rows, ticks }: { rows: GraphRowView[]; ticks: Axis
                 type="button"
                 className="cg-row"
                 data-role-id={r.id}
-                data-dim={isDimmed(r.id) ? "true" : undefined}
                 aria-pressed={selected}
                 onClick={() => selectRole(r.id)}
               >

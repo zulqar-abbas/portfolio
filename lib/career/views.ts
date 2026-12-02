@@ -144,39 +144,3 @@ export function buildCareerViews(site: Site, now: YearMonth): CareerViews {
   });
   return { graph, list, details, ticks };
 }
-
-/** One skill chip: name, matching role ids, receipt, and the "Used at" names joined for display. */
-export interface SkillView {
-  name: string;
-  roleIds: string[];
-  receipt: string;
-  /** Display names of the roles (`companyShort ?? company`), joined with " · ". */
-  usedAt: string;
-}
-
-/** A named group of skill chips. */
-export interface SkillGroupView {
-  name: string;
-  skills: SkillView[];
-}
-
-const USED_AT_SEPARATOR = " · ";
-
-/**
- * Builds the skills section's chip groups from site data. "Used at" names follow the skill's
- * `roles` order and use `companyShort ?? company`; unknown ids are skipped (the data test
- * `tests/site/data.test.ts` already fails the build on them). Pure.
- * Consumer: `components/skills/SkillsSection.tsx`.
- */
-export function buildSkillViews(site: Site): SkillGroupView[] {
-  const names = new Map(site.roles.map((r) => [r.id, r.companyShort ?? r.company]));
-  return site.skillGroups.map((group) => ({
-    name: group.name,
-    skills: group.skills.map((skill) => ({
-      name: skill.name,
-      roleIds: [...skill.roles],
-      receipt: skill.receipt,
-      usedAt: skill.roles.flatMap((id) => names.get(id) ?? []).join(USED_AT_SEPARATOR),
-    })),
-  }));
-}

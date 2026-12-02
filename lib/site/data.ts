@@ -4,7 +4,7 @@ import { rawWhatIDo } from "./whatIDo";
 
 /**
  * Raw site facts and copy. Owner-approved copy (`draft: false`), applied word for word from the approved
- * content files (W1 positioning, W2 proof strip, W5 career, W6 skills, W7 contract, W8 edges); do not reword
+ * content files (W1 positioning, W2 proof strip, W5 career, W7 contract, W8 edges); do not reword
  * without approval. UI labels live in `./labels.ts` and are placed under `labels` here; the
  * "What I do" copy (R1 §1) lives in `./whatIDo.ts` and is placed under `whatIDo`.
  * Not exported: consumers import the validated `site` below.
@@ -95,7 +95,6 @@ const raw: unknown = {
     {
       id: "autolabs",
       company: "Autolabs (acq. by Kenect)",
-      companyShort: "Autolabs",
       title: "Senior Full-Stack Engineer",
       start: "2023-02",
       end: "2025-04",
@@ -141,138 +140,6 @@ const raw: unknown = {
     },
   ],
   career: { defaultRoleId: "wow" },
-  skillGroups: [
-    {
-      name: "Agents & LLMs",
-      skills: [
-        {
-          name: "Multi-agent pipelines",
-          roles: ["wow"],
-          receipt: "Around 30 agents at WOW: one link in, a whole funnel out.",
-        },
-        {
-          name: "Typed agent contracts",
-          roles: ["wow"],
-          receipt: "Every handoff typed and checked at startup, in an engine I designed.",
-        },
-        {
-          name: "Claude Agent SDK · MCP",
-          roles: ["wow"],
-          receipt: "Both are part of the WOW stack.",
-        },
-        {
-          name: "OpenAI · Anthropic APIs",
-          roles: ["autolabs", "wow", "own"],
-          receipt: "From the Lex assistant at Autolabs to the ads engine at WOW.",
-        },
-        {
-          name: "Arabic multilingual generation",
-          roles: ["wow"],
-          receipt: "Shipped Arabic generation for WOW's pages and messages.",
-        },
-        {
-          name: "Claude Code · AI-native engineering",
-          roles: ["wow", "own"],
-          receipt: "My own skills, hooks and verifier agent; taught to the team in a workshop.",
-        },
-      ],
-    },
-    {
-      name: "Evals",
-      skills: [
-        {
-          name: "Benchmarks",
-          roles: ["turing"],
-          receipt: "Terminal Bench 1.0 and 2.0 tasks for frontier models.",
-        },
-        {
-          name: "Model bake-offs",
-          roles: ["wow"],
-          receipt: "Replaced retiring OpenAI models by a scored comparison, not a guess.",
-        },
-        {
-          name: "Eval suites",
-          roles: ["own", "autolabs"],
-          receipt: "Four eval suites in JebMap; the evaluation workflow behind the Lex rollout.",
-        },
-        {
-          name: "Run tracing · AI cost logging",
-          roles: ["wow", "own"],
-          receipt: "Every run traced at WOW; every AI call logged with its cost in JebMap.",
-        },
-      ],
-    },
-    {
-      name: "Backend",
-      skills: [
-        {
-          name: "TypeScript · Node.js",
-          roles: ["dubizzle", "marcus", "autolabs", "jibe", "wow", "own"],
-          receipt: "My main language since my first job.",
-        },
-        {
-          name: "BullMQ · Redis",
-          roles: ["wow", "dubizzle"],
-          receipt: "Concurrency, retries and parallel agent runs; caching that halved response times.",
-        },
-        {
-          name: "NestJS · Express",
-          roles: ["wow", "dubizzle", "marcus", "autolabs"],
-          receipt: "APIs from a 100k-user mobile app to the WOW platform.",
-        },
-        {
-          name: ".NET → Node migration",
-          roles: ["jibe"],
-          receipt: "Led the move of a legacy ERP backend.",
-        },
-      ],
-    },
-    {
-      name: "Data & search",
-      skills: [
-        {
-          name: "PostgreSQL · Supabase",
-          roles: ["autolabs", "wow", "own"],
-          receipt: "Row-level security on every table in JebMap.",
-        },
-        {
-          name: "OpenSearch",
-          roles: ["autolabs"],
-          receipt: "13M records per index, 30% faster queries.",
-        },
-        {
-          name: "MySQL · MongoDB",
-          roles: ["dubizzle", "marcus"],
-          receipt: "Query tuning behind the 50% faster responses.",
-        },
-      ],
-    },
-    {
-      name: "Cloud & frontend",
-      skills: [
-        {
-          name: "AWS",
-          roles: ["autolabs", "marcus"],
-          receipt: "Lambda, ECS, SQS, AppSync, OpenSearch.",
-        },
-        {
-          name: "GCP · GKE",
-          roles: ["wow"],
-          receipt: "Staging deploys with GitHub Actions.",
-        },
-        {
-          name: "React · Next.js",
-          roles: ["marcus", "autolabs", "wow", "own"],
-          receipt: "A shared UI kit at Marcus; JebMap on Next.js.",
-        },
-        {
-          name: "Angular",
-          roles: ["dubizzle", "marcus", "jibe"],
-          receipt: "From a legacy SPA refactor to a version migration.",
-        },
-      ],
-    },
-  ],
   contract: {
     needs: [
       "Context on the business problem, not just the ticket",
@@ -314,11 +181,6 @@ const raw: unknown = {
       intro:
         "Each bar is a role, from freelancing at the bottom to now at the top. Filled bars are where I led. Tap one to see what I walked into and what I left behind.",
     },
-    skills: {
-      heading: "Skills, with receipts",
-      intro:
-        "No ratings out of ten. Tap a skill to see where I used it: the graph above lights up the roles, and you get the proof in one line.",
-    },
     contract: {
       heading: "Working with me",
       intro: "Every agent I build has a typed contract: what it needs, what it gives back. Here's mine.",
@@ -353,7 +215,7 @@ const raw: unknown = {
  * The validated site facts and UI copy: the single source for every visible word on the home page
  * and site chrome. Parsed through `siteSchema` at module load, so a malformed edit fails the build.
  * Treat as immutable. Consumers: `app/` (layout metadata, home page, case study pages, 404, manifest, OG
- * images) and `components/` (header, hero, proof strip, What I do, career graph, skills, contract, case cards and
+ * images) and `components/` (header, hero, proof strip, What I do, career graph, contract, case cards and
  * case study labels, footer).
  */
 export const site: Site = siteSchema.parse(raw);

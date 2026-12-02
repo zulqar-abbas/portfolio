@@ -7,12 +7,11 @@ const pct = (n: number): string => `${n}%`;
 
 /**
  * Phone career list (mockup `.cg-list`): one `<button aria-pressed>` per role with company, year span,
- * title and a thin to-scale track, then the first and last axis years. Rows carry `data-role-id` and
- * `data-dim="true"` like the graph. Shown by `career.css` only when the career container is < 760px (phones and tablets);
+ * title and a thin to-scale track, then the first and last axis years. Rows carry `data-role-id`. Shown by `career.css` only when the career container is < 760px (phones and tablets);
  * `data-testid="career-list"` is used by unit tests and `tests/e2e/home.spec.ts`. Client component (selection).
  */
 export function CareerList({ rows, ticks }: { rows: ListRowView[]; ticks: AxisTick[] }) {
-  const { selectedRoleId, selectRole, isDimmed } = useCareer();
+  const { selectedRoleId, selectRole } = useCareer();
   const first = ticks[0];
   const last = ticks[ticks.length - 1];
   return (
@@ -23,7 +22,6 @@ export function CareerList({ rows, ticks }: { rows: ListRowView[]; ticks: AxisTi
           type="button"
           className="cg-li"
           data-role-id={r.id}
-          data-dim={isDimmed(r.id) ? "true" : undefined}
           aria-pressed={r.id === selectedRoleId}
           onClick={() => selectRole(r.id)}
         >

@@ -19,7 +19,7 @@ describe("Petrol palette contrast (WCAG AA, 4.5:1)", () => {
       ["accent", p.accent, p.bg],
       ["accent", p.accent, p.surface],
       ["ink", p.ink, p.soft],
-      // Text on soft surfaces: selected career rows, the skill receipt, chip counts.
+      // Text on soft surfaces: selected career rows.
       ["muted", p.muted, p.soft],
       ["accent", p.accent, p.soft],
     ];

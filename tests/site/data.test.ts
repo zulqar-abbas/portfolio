@@ -14,15 +14,6 @@ function collectStrings(value: unknown, path: string, out: Array<[string, string
 }
 
 describe("site facts", () => {
-  // Catches: a skill that highlights nothing because it names a role id that does not exist.
-  it("every skill.roles id exists in roles", () => {
-    const ids = new Set(site.roles.map((r) => r.id));
-    const unknown = site.skillGroups.flatMap((g) =>
-      g.skills.flatMap((s) => s.roles.filter((id) => !ids.has(id)).map((id) => `${s.name}: ${id}`)),
-    );
-    expect(unknown).toEqual([]);
-  });
-
   // Catches: a bar drawn backwards, or a lead marker outside its bar.
   it("every role has start <= end and leadFrom inside the role", () => {
     const bad = site.roles

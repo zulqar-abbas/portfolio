@@ -1,53 +1,29 @@
 "use client";
 
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
+import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
 
-/** The selected skill: its name (identity) and the role ids it lights up. */
-export interface SelectedSkill {
-  name: string;
-  roleIds: readonly string[];
-}
-
-/** Shared selection state for the career graph, phone list, detail card and skills section. */
+/** Shared selection state for the career graph, phone list and detail card. */
 export interface CareerState {
   selectedRoleId: string;
-  selectedSkill: SelectedSkill | null;
   selectRole: (id: string) => void;
-  /** Selects the skill, or clears it when the same skill (by name) is already selected. */
-  toggleSkill: (skill: SelectedSkill) => void;
-  clearSkill: () => void;
-  /** True when a skill is selected and this role is not one of its roles (rows render `data-dim`). */
-  isDimmed: (roleId: string) => boolean;
 }
 
 const CareerContext = createContext<CareerState | null>(null);
 
 /**
- * Client provider for career/skills selection (R21). Holds `selectedRoleId` (starts at
+ * Client provider for career role selection (R21). Holds `selectedRoleId` (starts at
  * `defaultRoleId`, i.e. `site.career.defaultRoleId`, so server HTML already shows that role's detail
- * card) and `selectedSkill` (starts null). Wrap BOTH `CareerSection` and `SkillsSection` in one
- * provider: selecting a skill dims non-matching rows in the graph and the list. Takes only a string
- * prop, never the whole `site`. Consumers: `CareerGraph`, `CareerList`, `RoleDetail`, `SkillReceipts`.
+ * card). Wrap `CareerSection` in it. Takes only a string prop, never the whole `site`.
+ * Consumers: `CareerGraph`, `CareerList`, `RoleDetail`.
  */
 export function CareerProvider({ defaultRoleId, children }: { defaultRoleId: string; children: ReactNode }) {
   const [selectedRoleId, setSelectedRoleId] = useState(defaultRoleId);
-  const [selectedSkill, setSelectedSkill] = useState<SelectedSkill | null>(null);
-
-  const toggleSkill = useCallback((skill: SelectedSkill) => {
-    setSelectedSkill((current) => (current?.name === skill.name ? null : skill));
-  }, []);
-  const clearSkill = useCallback(() => setSelectedSkill(null), []);
-
   const value = useMemo<CareerState>(
     () => ({
       selectedRoleId,
-      selectedSkill,
       selectRole: setSelectedRoleId,
-      toggleSkill,
-      clearSkill,
-      isDimmed: (roleId) => selectedSkill !== null && !selectedSkill.roleIds.includes(roleId),
     }),
-    [selectedRoleId, selectedSkill, toggleSkill, clearSkill],
+    [selectedRoleId],
   );
 
   return <CareerContext.Provider value={value}>{children}</CareerContext.Provider>;

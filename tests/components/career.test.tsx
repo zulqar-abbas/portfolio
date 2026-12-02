@@ -5,7 +5,6 @@ import { site } from "@/lib/site/data";
 import type { YearMonth } from "@/lib/site/schema";
 import { CareerProvider } from "@/components/career/CareerProvider";
 import { CareerSection } from "@/components/career/CareerSection";
-import { SkillsSection } from "@/components/skills/SkillsSection";
 import { ContractSection } from "@/components/contract/ContractSection";
 
 const NOW: YearMonth = "2026-12";
@@ -16,11 +15,10 @@ function roleById(id: string) {
   return role;
 }
 
-function renderCareerAndSkills() {
+function renderCareer() {
   return render(
     <CareerProvider defaultRoleId={site.career.defaultRoleId}>
       <CareerSection site={site} now={NOW} />
-      <SkillsSection site={site} />
     </CareerProvider>,
   );
 }
@@ -31,10 +29,10 @@ function rowsById(container: HTMLElement): Map<string, HTMLElement> {
   return new Map(rows.map((row) => [row.dataset.roleId ?? "", row]));
 }
 
-describe("career graph, skills and contract", () => {
+describe("career graph and contract", () => {
   // Catches: an empty detail card on first load and without JS.
   it("initial render shows WOW AI's walked-into and left-behind text", () => {
-    renderCareerAndSkills();
+    renderCareer();
     const wow = roleById("wow");
     expect(screen.getByText(wow.walkedInto)).toBeInTheDocument();
     expect(screen.getByText(wow.leftBehind)).toBeInTheDocument();
@@ -42,7 +40,7 @@ describe("career graph, skills and contract", () => {
 
   // Catches: role selection not updating the card.
   it("clicking the Autolabs bar shows Autolabs' left-behind text", () => {
-    renderCareerAndSkills();
+    renderCareer();
     const autolabs = roleById("autolabs");
     expect(screen.queryByText(autolabs.leftBehind)).not.toBeInTheDocument();
     const row = rowsById(screen.getByTestId("career-graph")).get("autolabs");
@@ -50,40 +48,6 @@ describe("career graph, skills and contract", () => {
     fireEvent.click(row);
     expect(screen.getByText(autolabs.leftBehind)).toBeInTheDocument();
     expect(row).toHaveAttribute("aria-pressed", "true");
-  });
-
-  // Catches: highlighting the wrong roles.
-  it("selecting BullMQ · Redis dims every role except WOW AI and Dubizzle, shows its receipt, and toggles off", () => {
-    renderCareerAndSkills();
-    const skill = site.skillGroups.flatMap((g) => g.skills).find((s) => s.name === "BullMQ · Redis");
-    if (skill === undefined) throw new Error("fixture skill missing from site data");
-    const chip = screen.getByRole("button", { name: new RegExp(`^${skill.name}`) });
-
-    fireEvent.click(chip);
-    expect(chip).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByText(skill.receipt)).toBeInTheDocument();
-    for (const testId of ["career-graph", "career-list"]) {
-      const rows = rowsById(screen.getByTestId(testId));
-      expect(rows.size).toBe(site.roles.length);
-      const lit = [...rows].filter(([, row]) => row.dataset.dim !== "true").map(([id]) => id);
-      expect(lit.sort()).toEqual(["dubizzle", "wow"]);
-    }
-
-    fireEvent.click(chip);
-    expect(chip).toHaveAttribute("aria-pressed", "false");
-    expect(screen.queryByText(skill.receipt)).not.toBeInTheDocument();
-    const dimmed = [...rowsById(screen.getByTestId("career-graph")).values()].filter((r) => r.dataset.dim === "true");
-    expect(dimmed).toHaveLength(0);
-  });
-
-  // Catches: screen readers announcing a bare number on skill chips ("BullMQ · Redis 2") with no unit.
-  it("gives each skill chip an accessible name with its role count and unit", () => {
-    renderCareerAndSkills();
-    const { countOne, countMany } = site.labels.skills;
-    for (const skill of site.skillGroups.flatMap((g) => g.skills)) {
-      const unit = skill.roles.length === 1 ? countOne : countMany;
-      expect(screen.getByRole("button", { name: `${skill.name} ${skill.roles.length} ${unit}` })).toBeInTheDocument();
-    }
   });
 
   // Catches: the contract unreadable without JS, or the wrong view first.
