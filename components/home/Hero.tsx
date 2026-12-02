@@ -17,7 +17,8 @@ function splitAround(text: string, emphasis: string): [string, string, string] {
  * (`site.headline`, emphasis in `<em>`), the lede (`site.intro` with `site.introEmphasis` in `<b>`), and one
  * actions row: the solid "Get in touch" pill (jumps to the footer, `#contact`), the outlined Résumé link and
  * the dot line `site.now`. Below it, three numbers between two hairlines (`site.numbers`: big accent value,
- * label, muted sub-line) as a `<ul>` named by `labels.home.numbersAria`. Stacks under 820px. Server
+ * label, muted sub-line) as a `<ul role="list">` (WebKit drops list semantics under `list-style: none`) named by
+ * `labels.home.numbersAria`. Stacks under 820px. Server
  * component; `data-section="hero"` is what the section-order e2e reads. Styles in `hero.css`.
  * Consumer: `app/page.tsx`.
  */
@@ -48,7 +49,7 @@ export function Hero() {
           </span>
         </div>
       </div>
-      <ul className="grid12 nums" aria-label={site.labels.home.numbersAria}>
+      <ul className="grid12 nums" role="list" aria-label={site.labels.home.numbersAria}>
         {site.numbers.map((n) => (
           <li className="num" key={n.label}>
             <b>{n.value}</b>

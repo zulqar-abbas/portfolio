@@ -6,8 +6,10 @@
   grid-column: 2 / span 4;
   font: 700 21px / 1.25 var(--font-bricolage, sans-serif), "Arial Black", Arial, sans-serif; letter-spacing: -0.015em;
 }
+/* The tag follows a real word space (WhatIDo.tsx, so assistive tech reads "AI-native Core"); that space is 4.5px
+   in the fixed 21px heading, so 5.5px of margin keeps the prototype's 10px gap. */
 .srow h3 .core {
-  display: inline-block; margin-inline-start: 10px; vertical-align: 4px;
+  display: inline-block; margin-inline-start: 5.5px; vertical-align: 4px;
   font: 500 10.5px / 1 var(--font-jetbrains, monospace), ui-monospace, Menlo, monospace;
   letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); background: var(--soft);
   padding: 5px 7px; border-radius: 5px;
