@@ -193,8 +193,8 @@ const raw: unknown = {
     },
     notes: { heading: "Notes", intro: "Short write-ups from building agent systems." },
     footer: {
-      heading: "Building something with agents? Let's talk.",
-      intro: "Send me a line about what you're working on and I'll reply with times that work.",
+      heading: "Have an agent that works in the demo but not in production?",
+      intro: "Send me a line about it. I'll reply with times that work.",
     },
   },
   labels: rawLabels,
