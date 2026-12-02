@@ -18,7 +18,7 @@
   font-family: var(--jm-sans); color: var(--jink); transition: opacity 0.5s;
 }
 .jm-sc[data-fade] .jm-app { opacity: 0; }
-.jm-chrome { display: flex; align-items: center; gap: 10px; padding-block: 9px; padding-inline: 14px; background: #fff; border-block-end: 1px solid var(--jline); font-size: 12px; }
+.jm-chrome { position: relative; display: flex; align-items: center; gap: 10px; padding-block: 9px; padding-inline: 14px; background: #fff; border-block-end: 1px solid var(--jline); font-size: 12px; }
 .jm-dots { display: flex; gap: 5px; }
 .jm-dots i { width: 8px; height: 8px; border-radius: 50%; background: #dcd9e8; display: block; }
 .jm-brand { font: 600 14px var(--jm-serif); color: var(--ind); letter-spacing: -0.01em; }
@@ -110,8 +110,12 @@
 .jm-track i { display: block; height: 100%; width: 0; background: var(--ind); border-radius: 99px; transition: width 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.2s; }
 .jm-sc[data-dash] .jm-track i { width: 62%; }
 .jm-pay span { font-size: 10.5px; color: var(--jmut); display: block; margin-block-start: 6px; }
+/* The "Every rupee explained" toast sits in the free right side of the top bar (.jm-chrome is its containing
+   block), vertically centred, never over the dashboard (R47). It fades and scales in place, so no entrance
+   frame leaves the bar. */
 .jm-toast {
-  position: absolute; inset-inline: 0; margin-inline: auto; width: max-content; inset-block-end: 12px; transform: translateY(16px); opacity: 0;
+  position: absolute; inset-inline-end: 14px; inset-block: 0; margin-block: auto; width: max-content; height: max-content;
+  transform: scale(0.92); opacity: 0;
   background: #1b1530; color: #fff; font: 600 11.5px var(--jm-sans); border-radius: 999px; padding-block: 7px; padding-inline: 10px 14px;
   display: flex; gap: 8px; align-items: center; box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.5);
   transition: all 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); white-space: nowrap; z-index: 3;

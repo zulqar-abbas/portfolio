@@ -76,7 +76,8 @@ function phaseText(status: PhaseStatus, index: number): string {
  * JebMap case-study replay (approved prototype `jebmap.html`, in JebMap's own look: Fraunces + Outfit,
  * indigo): three made-up statements are uploaded and checked, raw bank lines become clean names with
  * category chips, a plain-English rule makes an ATM withdrawal cash, then the dashboard appears, on an
- * 11 s loop. Scene authored at 720x460, stacked 380x760 below a 420px stage (`ReplayStage`).
+ * 11 s loop. Scene authored at 720x460, stacked 380x760 below a 420px stage (`ReplayStage`). The "Every
+ * rupee explained" toast sits in the free right side of the top bar, never over the dashboard (R47).
  *
  * The first render (server, no JS, reduced motion) is the finished dashboard with the "Every rupee
  * explained" toast; the timeline resets to the first frame only when `useReplay` starts a run (stage at
@@ -127,6 +128,10 @@ export function JebmapReplay() {
                 </span>
               ))}
             </span>
+            <div className="jm-toast">
+              <i />
+              {copy.ready}
+            </div>
           </div>
           <div className="jm-body">
             <div className="jm-rail">
@@ -208,10 +213,6 @@ export function JebmapReplay() {
                 </div>
               </div>
               <span className="jm-samp">{copy.sample}</span>
-              <div className="jm-toast">
-                <i />
-                {copy.ready}
-              </div>
             </div>
           </div>
         </div>

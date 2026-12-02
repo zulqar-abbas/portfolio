@@ -1,5 +1,5 @@
 /* Engine replay scene (EngineReplay.tsx), ported from the approved prototype engine-v3.html.
-   Authored at 720x460; the stacked layout (380x640) applies below a 420px stage through the
+   Authored at 720x460; the stacked layout (380x720) applies below a 420px stage through the
    ReplayStage container ("replay"). The window has its own light colours on the dark stage in both
    themes (AA contrast inside). State comes from data attributes set per frame. */
 
@@ -39,7 +39,7 @@
 
 /* status column */
 .eg-status {
-  border-inline-end: 1px solid #e3eaea; padding: 14px; display: flex; flex-direction: column; gap: 8px;
+  position: relative; border-inline-end: 1px solid #e3eaea; padding: 14px; display: flex; flex-direction: column; gap: 8px;
   background: #f6faf9;
 }
 .eg-st-h { display: flex; justify-content: space-between; align-items: baseline; font: 600 11px var(--font-geist, system-ui), system-ui, -apple-system, sans-serif; color: #10201f; }
@@ -93,14 +93,17 @@
   content: ""; position: absolute; inset-inline: 1px; inset-block-start: 1px; height: 5px;
   border-block-end: 1.5px solid #0b6a75; transform: skewY(18deg);
 }
+/* The "ready" toast sits in the status column's empty bottom strip (below the last step), never over the page
+   being built (R47). Wide: the column has ~80px free under its last step. Stacked: the strip is reserved with
+   padding-block-end on .eg-status. It fades and scales in place, so no entrance frame leaves the strip. */
 .eg-toast {
-  position: absolute; inset-inline-start: 50%; inset-block-end: 14px; transform: translateX(-50%);
+  position: absolute; inset-inline: 14px; margin-inline: auto; width: max-content; inset-block-end: 14px;
   background: #0d1f22; color: #fff; font: 600 11.5px var(--font-geist, system-ui), system-ui, -apple-system, sans-serif; border-radius: 999px;
   padding-block: 7px; padding-inline: 10px 14px; display: flex; gap: 8px; align-items: center;
   box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.5); white-space: nowrap;
   animation: eg-toast-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-@keyframes eg-toast-in { from { opacity: 0; transform: translate(-50%, 16px); } }
+@keyframes eg-toast-in { from { opacity: 0; transform: scale(0.92); } }
 .eg-toast i { width: 16px; height: 16px; border-radius: 50%; background: #4fd39a; display: block; position: relative; }
 .eg-toast i::after {
   content: ""; position: absolute; inset-inline-start: 5.5px; inset-block-start: 3px; width: 4px; height: 7px;
@@ -108,13 +111,15 @@
 }
 .eg-win[data-ready] .eg-preview { box-shadow: inset 0 0 0 2px #4fd39a55; }
 
-/* stacked layout below a 420px stage (prototype .win.stack) */
+/* stacked layout below a 420px stage (prototype .win.stack; 380x720: the prototype's 640 + 36 reserved for the
+   toast strip + 44 so the page's quote and reminder rows are no longer clipped) */
 @container replay (max-width: 419.98px) {
   .eg-win { padding: 14px; }
   .eg-dots, .eg-brandmark span { display: none; }
   .eg-go { padding: 5px 8px; }
   .eg-body { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
-  .eg-status { border-inline-end: 0; border-block-end: 1px solid #e3eaea; padding: 10px 12px; gap: 6px; }
+  .eg-status { border-inline-end: 0; border-block-end: 1px solid #e3eaea; padding: 10px 12px 46px; gap: 6px; }
+  .eg-toast { inset-block-end: 10px; }
   .eg-st { font-size: 11.5px; }
   .eg-st[data-wide-only] { display: none; }
   .eg-preview { padding: 12px 14px; gap: 8px; }

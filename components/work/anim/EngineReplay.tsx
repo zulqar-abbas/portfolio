@@ -15,7 +15,9 @@ const SWATCHES = ["#1f3350", "#f06b4f", "#f3e6cf", "#9fd9c9"] as const;
 /**
  * Engine case-study replay (approved prototype `engine-v3.html`): a WOW Webinar window where a link
  * is typed, status lines run, and a registration page builds until "Your webinar page is ready", on a
- * 9 s loop. Scene authored at 720x460, stacked 380x640 below a 420px stage (`ReplayStage`).
+ * 9 s loop. Scene authored at 720x460, stacked 380x720 below a 420px stage (`ReplayStage`; the prototype's
+ * 640 plus the reserved toast strip and the page's last rows, which used to be clipped). The "ready" toast
+ * closes the status column, in its empty bottom strip, so it never covers the page being built (R47).
  *
  * The first render (server, no JS, reduced motion) is the finished page; the timeline resets to the
  * first frame only when `useReplay` starts a run (stage at least 35% visible). Each frame is the pure
@@ -38,7 +40,7 @@ export function EngineReplay() {
   const { page } = copy;
 
   return (
-    <ReplayStage ref={ref} label={copy.ariaLabel} size={{ width: 720, height: 460 }} stacked={{ width: 380, height: 640 }}>
+    <ReplayStage ref={ref} label={copy.ariaLabel} size={{ width: 720, height: 460 }} stacked={{ width: 380, height: 720 }}>
       <div
         className="eg-win"
         data-brand={f.brand || undefined}
@@ -83,6 +85,12 @@ export function EngineReplay() {
                   ) : null}
                 </Fragment>
               ))}
+              {f.ready ? (
+                <div className="eg-toast">
+                  <i />
+                  {copy.ready}
+                </div>
+              ) : null}
             </div>
             <div className="eg-preview">
               <div className={piece("nav", "eg-pnav")}>
@@ -125,12 +133,6 @@ export function EngineReplay() {
                 <i />
                 {page.reminders}
               </div>
-              {f.ready ? (
-                <div className="eg-toast">
-                  <i />
-                  {copy.ready}
-                </div>
-              ) : null}
             </div>
           </div>
         </div>
