@@ -106,7 +106,8 @@ describe("career graph, skills and contract", () => {
     expect(doc.querySelector(`label[for="${checked[0].id}"]`)?.textContent).toBe(site.labels.contract.toggleContract);
   });
 
-  // Catches: screen-reader users getting only a generic label instead of the contract text.
+  // Catches: screen-reader users getting only a generic label instead of the contract text, or keyboard focus
+  // landing inside the aria-hidden code view (a scrollable region Chrome would otherwise make focusable).
   it("keeps the code view out of the accessibility tree so screen readers read the plain-words lists", () => {
     const html = renderToStaticMarkup(<ContractSection site={site} />);
     const doc = new DOMParser().parseFromString(html, "text/html");
@@ -114,6 +115,8 @@ describe("career graph, skills and contract", () => {
     expect(pre?.getAttribute("aria-hidden")).toBe("true");
     expect(pre?.hasAttribute("role")).toBe(false);
     expect(pre?.hasAttribute("aria-label")).toBe(false);
+    // Chrome can make a scrollable <pre> keyboard-focusable; an aria-hidden region must not take focus.
+    expect(pre?.getAttribute("tabindex")).toBe("-1");
     expect(doc.querySelectorAll(".ct-cols ul")).toHaveLength(3);
   });
 

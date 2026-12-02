@@ -48,7 +48,7 @@ function codeLines(contract: Contract, labels: ContractLabels): ReactNode[] {
 
 /**
  * "Working with me" card (mockup `.ct`), server component, no JavaScript needed. Both views are in the HTML:
- * the typed-contract code view (`<pre aria-hidden="true">`, decorative to assistive tech) and the plain-words
+ * the typed-contract code view (`<pre aria-hidden="true" tabIndex={-1}>`, decorative to assistive tech and out of the tab order) and the plain-words
  * three columns (real headings and `<li>` items). The view switch is a native radio group
  * (`role="radiogroup"`, named by the visible `labels.viewGroup` text via `aria-labelledby`) of visually hidden
  * but focusable inputs plus pill `<label>`s. The contract radio is `checked` by default (W7), so the code view
@@ -89,7 +89,8 @@ export function WorkingContract({ contract, labels }: { contract: Contract; labe
           </div>
         ))}
       </div>
-      <pre className="ct-code" aria-hidden="true">
+      {/* tabIndex -1: Chrome can make a scrollable region keyboard-focusable; an aria-hidden region must not take focus. */}
+      <pre className="ct-code" aria-hidden="true" tabIndex={-1}>
         {codeLines(contract, labels).map((line, i) => (
           <Fragment key={i}>
             {i > 0 ? "\n" : null}
