@@ -2,8 +2,9 @@ import { rawLabels } from "./labels";
 import { siteSchema, type Site } from "./schema";
 
 /**
- * Raw site facts and UI copy. PLACEHOLDER COPY (`draft: true`): the words are the round-3 mockup's,
- * verbatim except where noted in the task report; the approved copy replaces them here later.
+ * Raw site facts and copy. Owner-approved copy (`draft: false`), applied word for word from the approved
+ * content files (W1 positioning, W2 proof strip, W5 career, W6 skills, W7 contract, W8 edges); do not reword
+ * without approval. UI labels live in `./labels.ts` and are placed under `labels` here.
  * Not exported: consumers import the validated `site` below.
  */
 const raw: unknown = {
@@ -343,7 +344,8 @@ const raw: unknown = {
 /**
  * The validated site facts and UI copy: the single source for every visible word on the home page
  * and site chrome. Parsed through `siteSchema` at module load, so a malformed edit fails the build.
- * Treat as immutable. Consumers: Tasks 5 to 10 (timeline, career graph, skills, contract, cards,
- * header, hero, footer, case study labels, metadata, OG image).
+ * Treat as immutable. Consumers: `app/` (layout metadata, home page, case study pages, 404, manifest, OG
+ * images) and `components/` (header, hero, proof strip, career graph, skills, contract, case cards and
+ * case study labels, footer).
  */
 export const site: Site = siteSchema.parse(raw);

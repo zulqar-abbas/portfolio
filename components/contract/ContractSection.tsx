@@ -8,7 +8,7 @@ import "./contract.css";
  * Home-page "Working with me" section (server component): heading/intro from
  * `site.sections.contract`, the client `WorkingContract` card (gets only `site.contract` and
  * `site.labels.contract`), then the server `Recognition` strip. No provider needed.
- * Consumers: `app/page.tsx` (Task 8).
+ * Consumers: `app/page.tsx`.
  */
 export function ContractSection({ site }: { site: Site }) {
   return (

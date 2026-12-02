@@ -12,7 +12,7 @@ import "./career.css";
  * query at 760px), the legend, and the detail card. Computes geometry and date spans once via
  * `buildCareerViews(site, now)` and passes only slim serialisable props to the client children.
  * `now` is the build-time month from `currentYearMonth()` (R8). Must render inside `CareerProvider`.
- * Consumers: `app/page.tsx` (Task 8 assembles the final page).
+ * Consumers: `app/page.tsx`.
  */
 export function CareerSection({ site, now }: { site: Site; now: YearMonth }) {
   const views = buildCareerViews(site, now);

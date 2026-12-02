@@ -1,8 +1,8 @@
 import { z } from "zod";
 
 /**
- * Visual slots a CaseCard renders. Each slot maps to a static fallback visual now (Task 7) and can
- * be swapped for an animation later. Consumers: `caseStudyMetaSchema`, Task 7 CaseCard.
+ * Visual slots a case study renders (home card and case page figure). Each slot maps to its replay
+ * animation in `components/work/CaseVisual.tsx`. Consumers: `caseStudyMetaSchema`, `CaseVisual`.
  */
 export const caseVisuals = ["engine-anim", "ads-anim", "jebmap-anim", "studio-anim"] as const;
 
@@ -15,7 +15,7 @@ const text = z.string().trim().min(1);
  * `lede`, `tldr` and one of `team` / `status` (the third facts-row cell) are required only when `hasPage` is true (card-only studies take role/when
  * from their kicker). `kicker` is the home card kicker; `pageKicker` (optional) overrides it in the case
  * page header (page shows `labels.kickerPrefix` + `pageKicker ?? kicker`). `draft` defaults to false.
- * Consumers: `lib/content/caseStudies.ts` (validation), Task 7 CaseCard, Task 8 home, Task 9 page.
+ * Consumers: `lib/content/caseStudies.ts` (validation), `CaseCard`, `app/page.tsx`, `app/work/[slug]/page.tsx`.
  */
 export const caseStudyMetaSchema = z
   .object({

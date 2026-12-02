@@ -18,7 +18,7 @@ function flagStyle(r: GraphRowView): { insetInlineStart: string } | { insetInlin
  * `data-role-id` and `data-dim="true"` while a selected skill excludes them. A flag on a late bar
  * (label on the left) with no lead segment is end-aligned to the bar so it can't run past the axis. Shown by
  * `career.css` only when the career container is ≥ 760px; `data-testid="career-graph"` is used by
- * unit tests and the Task 11 e2e. Client component (selection); all text arrives in props.
+ * unit tests and `tests/e2e/home.spec.ts`. Client component (selection); all text arrives in props.
  */
 export function CareerGraph({ rows, ticks }: { rows: GraphRowView[]; ticks: AxisTick[] }) {
   const { selectedRoleId, selectRole, isDimmed } = useCareer();

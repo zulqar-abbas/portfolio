@@ -1,5 +1,6 @@
-/* Case study cards and their static fallback visuals. Mirrors mockup direction B (.case, .vis,
-   .rows, .samp; lines 124-197). The engine, ads and jebmap slots are replay animations (components/work/anim/). Imported by components/work/CaseCard.tsx.
+/* Case study cards and their visual slot. Mirrors mockup direction B (.case, .vis; lines 124-197). All four
+   slots (engine, ads, jebmap, studio) are replay animations (components/work/anim/), framed by .wk-vis here.
+   Imported by components/work/CaseCard.tsx.
    Colours are Petrol tokens from app/globals.css. */
 
 .wk-cases { display: flex; flex-direction: column; gap: 22px; container-type: inline-size; }

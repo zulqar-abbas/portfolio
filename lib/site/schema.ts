@@ -7,7 +7,7 @@ export type YearMonth = `${number}-${number}`;
 
 /**
  * Zod schema for a `YearMonth` string. Validates `^\d{4}-(0[1-9]|1[0-2])$` and types the output as
- * the template literal `YearMonth`. Consumers: `roleSchema`, Task 5 timeline math.
+ * the template literal `YearMonth`. Consumers: `roleSchema`, `lib/career/` timeline math.
  */
 export const yearMonthSchema = z
   .string()
@@ -16,11 +16,11 @@ export const yearMonthSchema = z
 
 /**
  * One career role drawn as a bar on the career graph.
- * `end: "now"` means ongoing (the page resolves it via `currentYearMonth`, Task 5). `kind` picks the
+ * `end: "now"` means ongoing (the page resolves it via `currentYearMonth` in `lib/career/now.ts`). `kind` picks the
  * bar style (build, lead, own). `leadFrom` marks when leading started inside a build role.
  * `companyShort` is an optional short display name (the skills receipt's "Used at" list shows
  * `companyShort ?? company`).
- * `walkedInto` / `leftBehind` fill the detail panel. Consumers: Task 5 timeline, Task 6 career graph.
+ * `walkedInto` / `leftBehind` fill the detail panel. Consumers: `lib/career/` timeline, `components/career/`.
  */
 export const roleSchema = z
   .object({
@@ -43,7 +43,7 @@ export type Role = z.infer<typeof roleSchema>;
 
 /**
  * A group of skills; each skill lists the role ids it lights up and a one-line receipt.
- * Consumers: Task 6 skills section (role ids are cross-checked against `roles` in tests).
+ * Consumers: `components/skills/` (role ids are cross-checked against `roles` in tests).
  */
 export const skillGroupSchema = z
   .object({
@@ -65,8 +65,9 @@ const textList = z.array(text).min(1);
  * Zod schema for all site facts and UI copy. `.strict()` everywhere so a misspelled key fails the
  * build. `headline.emphasis` must be a substring of `headline.text`. `career.defaultRoleId` (the role
  * the career detail card shows before any selection, and without JS) must be an existing role id. `testimonial` is optional and
- * currently absent (nothing renders). `draft: true` marks placeholder copy.
- * Consumers: `lib/site/data.ts` (parse at module load), Tasks 5 to 10.
+ * currently absent (nothing renders). `draft: true` would mark placeholder copy (the production build is
+ * blocked while it is true, see `scripts/check-drafts.mjs`); it is `false` now that all copy is approved.
+ * Consumers: `lib/site/data.ts` (parse at module load); every reader of `site` gets the parsed type.
  */
 export const siteSchema = z
   .object({

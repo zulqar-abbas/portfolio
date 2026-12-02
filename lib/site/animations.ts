@@ -14,6 +14,7 @@
  * Engine replay (prototype `engine-v3.html`): a website link goes into WOW Webinar, status lines tick
  * through, and a webinar registration page builds until the "ready" toast shows. `steps` keys are
  * matched to timings in `components/work/anim/engineTimeline.ts`; `ready` is the final-state text.
+ * `ariaLabel` needs owner approval (no prototype source).
  */
 export const engineReplay = {
   ariaLabel:

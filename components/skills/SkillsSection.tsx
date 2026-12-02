@@ -8,7 +8,7 @@ import "./skills.css";
  * Home-page "Skills, with receipts" section (server component). Heading/intro from
  * `site.sections.skills`; builds slim chip groups with `buildSkillViews(site)` and hands them, plus
  * `site.labels.skills`, to the client `SkillReceipts`. Must render inside the SAME `CareerProvider` as
- * `CareerSection` so a selected skill dims the career rows. Consumers: `app/page.tsx` (Task 8).
+ * `CareerSection` so a selected skill dims the career rows. Consumers: `app/page.tsx`.
  */
 export function SkillsSection({ site }: { site: Site }) {
   return (

@@ -8,7 +8,7 @@ import "./work.css";
  * outcome line and, only when `study.hasPage`, a link to `/work/<slug>/`. Root has `id={slug}` so the
  * case study page's "Next case study" link can target `/#<slug>` (R14). Even-numbered cards flip the
  * visual to the other side via CSS (`:nth-child(even)`), so render cards as siblings. Words come from
- * the study and `site.labels.work`. Server component. Consumers: Task 8 home.
+ * the study and `site.labels.work`. Server component. Consumers: `components/home/SelectedWork.tsx`.
  */
 export function CaseCard({ study }: { study: CaseStudy }) {
   return (

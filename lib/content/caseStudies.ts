@@ -36,7 +36,8 @@ function readOne(dir: string, file: string): CaseStudy {
  * Loads every `*.mdx` in `dir`, validates frontmatter, and returns published studies sorted by `order`.
  * Throws (failing the build) on invalid frontmatter, slug/filename mismatch, or duplicate `order`
  * (error names both files). Runs in Node only (build-time server components, tests).
- * Consumers: Task 8 home, Task 7 CaseCard data, Task 9 next-link logic.
+ * Consumers: `app/page.tsx` (home cards), `app/work/[slug]/page.tsx` (page and next-link logic), the case
+ * OG image route, `pageSlugs`, tests.
  */
 export function loadCaseStudies(dir: string = DEFAULT_DIR): CaseStudy[] {
   const files = fs.readdirSync(dir).filter((f) => f.endsWith(".mdx")).sort();
@@ -52,7 +53,7 @@ export function loadCaseStudies(dir: string = DEFAULT_DIR): CaseStudy[] {
 
 /**
  * Slugs of published studies that have their own page (`hasPage`), in `order`.
- * Consumers: Task 9 `generateStaticParams`, Task 10 sitemap.
+ * Consumers: `generateStaticParams` in `app/work/[slug]/page.tsx` and its OG image route, `app/sitemap.ts`.
  */
 export function pageSlugs(dir: string = DEFAULT_DIR): string[] {
   return loadCaseStudies(dir).filter((s) => s.hasPage).map((s) => s.slug);
