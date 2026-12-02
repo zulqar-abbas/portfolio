@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "test": "vitest run",
-    "e2e": "playwright test --pass-with-no-tests"
+    "e2e": "playwright test --pass-with-no-tests",
+    "test:build": "next build && vitest run -c vitest.build.config.ts"
   },
   "dependencies": {
     "@mdx-js/loader": "^3.1.1",

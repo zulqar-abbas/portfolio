@@ -12,3 +12,14 @@
     X-XSS-Protection = "1; mode=block"
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
+
+# Next exports the link preview images without a file extension; say what they are (nosniff is set above).
+[[headers]]
+  for = "/opengraph-image"
+  [headers.values]
+    Content-Type = "image/png"
+
+[[headers]]
+  for = "/work/*/opengraph-image"
+  [headers.values]
+    Content-Type = "image/png"

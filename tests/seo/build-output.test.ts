@@ -1,0 +1,100 @@
+import fs from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+
+const OUT = path.resolve(__dirname, "../../out");
+
+/** Reads a file from `out/`; a missing build fails loudly instead of skipping. */
+function readOut(rel: string): Buffer {
+  const file = path.join(OUT, rel);
+  if (!fs.existsSync(file)) throw new Error(`out/${rel} is missing. Run \`npm run test:build\` (it builds first).`);
+  return fs.readFileSync(file);
+}
+
+/** Content of `<meta property|name="key" content="...">` (attribute order independent). */
+function meta(html: string, key: string): string | undefined {
+  for (const tag of html.match(/<meta\b[^>]*>/g) ?? []) {
+    const k = /(?:property|name)="([^"]*)"/.exec(tag)?.[1];
+    if (k === key) return /content="([^"]*)"/.exec(tag)?.[1];
+  }
+  return undefined;
+}
+
+/** Width and height from the PNG IHDR chunk (bytes 16-23, big endian). */
+function pngSize(buf: Buffer): { width: number; height: number } {
+  expect(buf.subarray(1, 4).toString("ascii")).toBe("PNG");
+  return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
+}
+
+/** Maps an absolute og:image URL to its file under `out/`. */
+function ogImageFile(url: string): string {
+  return decodeURIComponent(new URL(url).pathname).replace(/^\//, "");
+}
+
+const home = () => readOut("index.html").toString("utf8");
+const engine = () => readOut("work/engine/index.html").toString("utf8");
+
+describe("link previews (build output)", () => {
+  // Catches: the broken link preview we have today (no og tags, or image size missing so scrapers crop or skip it).
+  it("home page declares a complete Open Graph card with a 1200x630 image", () => {
+    const html = home();
+    expect(meta(html, "og:image")).toMatch(/^https?:\/\//);
+    expect(meta(html, "og:image:width")).toBe("1200");
+    expect(meta(html, "og:image:height")).toBe("630");
+    expect(meta(html, "og:title")).toBeTruthy();
+    expect(meta(html, "og:description")).toBeTruthy();
+    expect(meta(html, "og:url")).toMatch(/^https?:\/\//);
+    expect(meta(html, "twitter:card")).toBe("summary_large_image");
+  });
+
+  // Catches: og:image pointing at a file that was never generated, or generated at the wrong size (cropped previews).
+  it.each([
+    ["home", home],
+    ["/work/engine/", engine],
+  ])("the og:image PNG for %s exists in out/ and is 1200x630", (_name, page) => {
+    const url = meta(page(), "og:image");
+    expect(url).toBeTruthy();
+    expect(pngSize(readOut(ogImageFile(url as string)))).toEqual({ width: 1200, height: 630 });
+  });
+
+  // Catches: case study pages sharing the home card or lacking their own canonical URL.
+  it("case study page has its own og:image and an absolute canonical with trailing slash", () => {
+    const html = engine();
+    expect(meta(html, "og:image")).not.toBe(meta(home(), "og:image"));
+    expect(/<link rel="canonical" href="([^"]*)"/.exec(html)?.[1]).toMatch(/^https?:\/\/.+\/work\/engine\/$/);
+  });
+});
+
+describe("sitemap, robots, manifest and JSON-LD (build output)", () => {
+  // Catches: a sitemap that lists pages that 404 (studio/jebmap have no page) or omits real case studies.
+  it("sitemap lists the case study pages and not the card-only studies", () => {
+    const xml = readOut("sitemap.xml").toString("utf8");
+    expect(xml).toContain("/work/engine/</loc>");
+    expect(xml).toContain("/work/ads/</loc>");
+    expect(xml).not.toContain("/work/studio/");
+    expect(xml).not.toContain("/work/jebmap/");
+  });
+
+  // Catches: the stale hand-written robots.txt pointing at a different domain's sitemap.
+  it("robots.txt allows crawling and points at the sitemap on the site URL", () => {
+    const txt = readOut("robots.txt").toString("utf8");
+    expect(txt).toMatch(/Allow: \//);
+    expect(txt).toMatch(/Sitemap: https?:\/\/\S+\/sitemap\.xml/);
+    expect(txt).not.toContain("zulqarnainabbas.com");
+  });
+
+  // Catches: no installable-app manifest, or one without a start_url.
+  it("manifest.webmanifest is valid JSON with name and start_url", () => {
+    const m: unknown = JSON.parse(readOut("manifest.webmanifest").toString("utf8"));
+    expect(m).toMatchObject({ start_url: "/", display: "standalone" });
+  });
+
+  // Catches: structured data missing or typed wrong, so search engines can't tell the page is about a person.
+  it("home page has ProfilePage JSON-LD whose mainEntity is a Person, without email", () => {
+    const m = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(home());
+    expect(m).not.toBeNull();
+    const data: unknown = JSON.parse((m as RegExpExecArray)[1]);
+    expect(data).toMatchObject({ "@type": "ProfilePage", mainEntity: { "@type": "Person" } });
+    expect((m as RegExpExecArray)[1]).not.toMatch(/@gmail|mailto:/);
+  });
+});

@@ -6,6 +6,7 @@ import { TlDr } from "@/components/work/TlDr";
 import "@/components/work/caseStudy.css";
 import "@/components/work/work.css";
 import { loadCaseStudies, pageSlugs } from "@/lib/content/caseStudies";
+import { pageOpenGraph } from "@/lib/seo/metadata";
 import { site } from "@/lib/site/data";
 
 /** Only slugs from `pageSlugs()` exist; any other `/work/<x>/` is a 404 in the static export. */
@@ -16,12 +17,19 @@ export function generateStaticParams() {
   return pageSlugs().map((slug) => ({ slug }));
 }
 
-/** Title is `<study title> · <site name>`, description is the lede. Task 10 adds OG. */
+/** Title is `<study title> · <site name>`, description is the lede. Canonical is `/work/<slug>/`; og:image comes from `opengraph-image.tsx` beside this file. */
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const study = loadCaseStudies().find((s) => s.slug === slug);
   if (!study) return {};
-  return { title: `${study.title} · ${site.name}`, description: study.lede };
+  const title = `${study.title} · ${site.name}`;
+  const path = `/work/${slug}/`;
+  return {
+    title,
+    description: study.lede,
+    alternates: { canonical: path },
+    openGraph: pageOpenGraph({ title, description: study.lede ?? site.meta.description, path }),
+  };
 }
 
 /**

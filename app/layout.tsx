@@ -3,14 +3,25 @@ import type { Metadata } from "next";
 import { Bricolage_Grotesque, Geist, JetBrains_Mono } from "next/font/google";
 import { SiteChrome } from "@/components/home/SiteChrome";
 import { site } from "@/lib/site/data";
+import { siteUrl } from "@/lib/site/url";
 import "./globals.css";
 
 const display = Bricolage_Grotesque({ subsets: ["latin"], display: "swap", variable: "--font-bricolage" });
 const body = Geist({ subsets: ["latin"], display: "swap", variable: "--font-geist" });
 const mono = JetBrains_Mono({ subsets: ["latin"], display: "swap", variable: "--font-jetbrains" });
 
-/** Page title and description from `site.meta` (Task 10 adds OG, canonical and JSON-LD). */
-export const metadata: Metadata = { title: site.meta.title, description: site.meta.description };
+/**
+ * Site-wide metadata from `site.meta`. `metadataBase` (from `SITE_URL`) makes every relative URL absolute, including og:image.
+ * Pages that set their own `openGraph` (home, case studies) replace this block, so they build it with `lib/seo/metadata.ts`;
+ * canonical URLs are set per page, not here.
+ */
+export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl()),
+  title: site.meta.title,
+  description: site.meta.description,
+  openGraph: { type: "website", siteName: site.name, title: site.meta.title, description: site.meta.description },
+  twitter: { card: "summary_large_image" },
+};
 
 /**
  * Root layout. Loads the three site fonts via `next/font/google` and exposes them as
