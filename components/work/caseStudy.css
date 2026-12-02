@@ -5,8 +5,6 @@
 
 .cs { max-width: calc(900px + 2 * var(--pad)); margin-inline: auto; padding: 0 var(--pad) 64px; }
 .cs > * { min-width: 0; }
-/* Case pages: the header and footer columns share the 900px content column, so the brand and the text line up. */
-body:has(main.cs) :is(.hdr, .foot) .wrap { max-width: calc(900px + 2 * var(--pad)); }
 .cs-back { display: inline-block; margin-block: 28px 8px; font: 500 14px var(--font-jetbrains, monospace), ui-monospace, Menlo, monospace; color: var(--muted); text-decoration: none; }
 .cs-back::before { content: "← "; }
 .cs-back:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
