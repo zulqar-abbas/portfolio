@@ -23,10 +23,13 @@ const raw: unknown = {
     "Senior AI Engineer and Tech Lead with 7+ years in TypeScript and Node. I lead the engineering team behind WOW Webinar, report to the CTO, and own the agent pipeline from the plan to the release.",
   now: "Based in Lahore. Works in any timezone.",
   proof: [
-    { title: "Tech lead at WOW AI", detail: "Leads the team, reports to the CTO, runs the releases" },
-    { title: "Owns a ~30-agent pipeline", detail: "Plus the AI ads engine, end to end" },
-    { title: "Frontier-model evals", detail: "Wrote Terminal Bench 1.0 and 2.0 tasks as pod lead at Turing" },
-    { title: "Cross-border teams", detail: "Led delivery across Pakistan and Vietnam" },
+    {
+      title: "Agents in production",
+      detail: "Around 30 agents at WOW AI turn one website link into a whole webinar funnel.",
+    },
+    { title: "Teams across borders", detail: "Led delivery for a team split between Pakistan and Vietnam." },
+    { title: "Brand-true AI ads", detail: "Colour error in generated ads cut from ΔE 24 to 5." },
+    { title: "AI-native team", detail: "Built the team's Claude Code setup and taught it in a workshop." },
   ],
   roles: [
     {
