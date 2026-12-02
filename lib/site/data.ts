@@ -303,6 +303,7 @@ const raw: unknown = {
       role: "Role",
       when: "When",
       team: "Team",
+      status: "Status",
       stack: "Stack",
       kickerPrefix: "Case study",
       allWork: "All work",

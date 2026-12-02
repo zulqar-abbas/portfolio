@@ -123,6 +123,7 @@ export const siteSchema = z
             role: text,
             when: text,
             team: text,
+            status: text,
             stack: text,
             kickerPrefix: text,
             allWork: text,

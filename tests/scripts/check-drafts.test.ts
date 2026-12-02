@@ -21,7 +21,7 @@ describe("scripts/check-drafts.mjs", () => {
     expect(prod.status).toBe(1);
     expect(prod.stderr).toContain("lib/site/data.ts");
     expect(prod.stderr).toContain("site.draft is true");
-    expect(prod.stderr).toContain("content/work/jebmap.mdx");
+    expect(prod.stderr).toContain("content/work/studio.mdx");
     expect(prod.stderr).toContain("[Placeholder");
 
     expect(run(undefined).status).toBe(0);

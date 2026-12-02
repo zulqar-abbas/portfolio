@@ -23,6 +23,10 @@ test("case study pages exist only for studies with hasPage", async ({ page }) =>
   expect(ads?.status()).toBe(200);
   await expect(page.getByRole("heading", { level: 1, name: byslug("ads").title })).toBeVisible();
 
+  const jebmap = await page.goto("/work/jebmap/");
+  expect(jebmap?.status()).toBe(200);
+  await expect(page.getByRole("heading", { level: 1, name: byslug("jebmap").title })).toBeVisible();
+
   expect(byslug("studio").hasPage).toBe(false);
   const studio = await page.goto("/work/studio/");
   expect(studio?.status()).toBe(404);

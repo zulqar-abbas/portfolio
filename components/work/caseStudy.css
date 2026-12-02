@@ -48,6 +48,11 @@
 
 .cs-note { max-width: 66ch; margin: 10px 0 0; font-size: 13px; line-height: 1.5; color: var(--muted); overflow-wrap: anywhere; }
 
+.cs-numbers { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); border-block: 1px solid var(--line); }
+.cs-numbers li { display: flex; flex-direction: column; gap: 4px; padding-block: 16px; padding-inline: 0 14px; min-width: 0; }
+.cs-numbers strong { font: 800 clamp(28px, 4vw, 38px) / 1.05 var(--font-bricolage), "Arial Black", Arial, sans-serif; letter-spacing: -0.03em; color: var(--accent); overflow-wrap: anywhere; }
+.cs-numbers span { font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
+
 .cs-mypart { background: var(--soft); border-radius: 10px; padding: 16px 18px; max-width: 66ch; }
 .cs-mypart .cs-p:last-child { margin-bottom: 0; }
 

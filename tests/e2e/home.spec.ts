@@ -8,7 +8,7 @@ test("phone has no horizontal scroll and shows the career list; desktop shows th
   page,
 }) => {
   await page.setViewportSize(PHONE);
-  for (const path of ["/", "/work/engine/", "/work/ads/", "/does-not-exist/"]) {
+  for (const path of ["/", "/work/engine/", "/work/ads/", "/work/jebmap/", "/does-not-exist/"]) {
     await page.goto(path);
     const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
     expect(scrollWidth, `scrollWidth on ${path}`).toBe(PHONE.width);
