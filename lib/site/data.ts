@@ -259,11 +259,18 @@ const raw: unknown = {
       heading: "Working with me",
       intro: "Every agent I build has a typed contract: what it needs, what it gives back. Here's mine.",
     },
+    notes: { heading: "Notes", intro: "Short write-ups from building agent systems." },
     footer: { heading: "Building something with agents? Let's talk." },
   },
   labels: {
-    nav: { work: "Work" },
-    cta: { email: "Get in touch", resume: "Résumé (PDF)" },
+    nav: { work: "Work", main: "Main" },
+    cta: {
+      email: "Get in touch",
+      resume: "Résumé (PDF)",
+      copy: "Copy email address",
+      copied: "Copied",
+      selectAddress: "Select the address to copy it",
+    },
     work: { readCaseStudy: "Read the case study", visualOk: "Passed:", visualBad: "Failed:" },
     career: {
       legend: { build: "Building", lead: "Leading", own: "My own products" },
@@ -300,6 +307,7 @@ const raw: unknown = {
       nextCaseStudy: "Next case study",
     },
     social: { linkedin: "LinkedIn", github: "GitHub" },
+    home: { proofAria: "At a glance", footerLinksAria: "Elsewhere" },
   },
   visuals: {
     "engine-anim": {

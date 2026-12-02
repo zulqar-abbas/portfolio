@@ -86,12 +86,12 @@ export const siteSchema = z
     contract: z.object({ needs: textList, gives: textList, promises: textList }).strict(),
     recognition: z.array(titleDetail).min(1),
     sections: z
-      .object({ work: section, career: section, skills: section, contract: section, footer: section })
+      .object({ work: section, career: section, skills: section, contract: section, notes: section, footer: section })
       .strict(),
     labels: z
       .object({
-        nav: z.object({ work: text }).strict(),
-        cta: z.object({ email: text, resume: text }).strict(),
+        nav: z.object({ work: text, main: text }).strict(),
+        cta: z.object({ email: text, resume: text, copy: text, copied: text, selectAddress: text }).strict(),
         work: z.object({ readCaseStudy: text, visualOk: text, visualBad: text }).strict(),
         career: z
           .object({
@@ -130,6 +130,7 @@ export const siteSchema = z
           })
           .strict(),
         social: z.object({ linkedin: text, github: text }).strict(),
+        home: z.object({ proofAria: text, footerLinksAria: text }).strict(),
       })
       .strict(),
     visuals: z

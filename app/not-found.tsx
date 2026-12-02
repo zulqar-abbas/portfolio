@@ -1,4 +1,17 @@
-/** Placeholder 404 page. With `output: "export"` Next emits it as `out/404.html`. */
+import { Button } from "@/components/ui/Button";
+import { site } from "@/lib/site/data";
+import "@/components/home/home.css";
+
+/**
+ * 404 page (emitted as `out/404.html` by the static export). Header and footer come from the root
+ * layout; this renders heading, body and a home link from `site.notFound`.
+ */
 export default function NotFound() {
-  return <main>Page not found</main>;
+  return (
+    <main className="hm-in hm-nf">
+      <h1>{site.notFound.heading}</h1>
+      <p>{site.notFound.body}</p>
+      <Button href="/">{site.notFound.home}</Button>
+    </main>
+  );
 }
