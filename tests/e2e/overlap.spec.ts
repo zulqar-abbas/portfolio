@@ -169,3 +169,42 @@ for (const { path } of PAGES) {
     });
   }
 }
+
+/**
+ * Hero portrait (R2b): the figure is in-flow but its layers are absolute, so findClashes cannot judge the picture
+ * itself. Checks the portrait's own box against the hero text, buttons, dot line and numbers, and that the cutout's
+ * head starts above the panel (the panel is the bottom 72% of the figure; the head must rise out of it).
+ */
+const PORTRAIT_WIDTHS = [390, 1024, 1440, 1920] as const;
+for (const width of PORTRAIT_WIDTHS) {
+  // Catches: the hero portrait covering the headline, lede, buttons, "Based in" line or numbers row, or the head
+  // sinking into the panel instead of rising above its top edge.
+  test(`hero portrait clears the text and its head clears the panel at ${width}px`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    await page.evaluate(() => document.fonts.ready);
+    const boxes = await page.evaluate(() => {
+      const rect = (sel: string) => Array.from(document.querySelectorAll(sel)).map((el) => {
+        const r = el.getBoundingClientRect();
+        return { sel, top: r.top, bottom: r.bottom, left: r.left, right: r.right };
+      });
+      const img = document.querySelector(".portrait .person img")?.getBoundingClientRect();
+      const panel = document.querySelector(".portrait .panel")?.getBoundingClientRect();
+      return {
+        portrait: rect(".portrait .person img")[0] ?? null,
+        figure: rect(".portrait")[0] ?? null,
+        others: [...rect(".hero h1"), ...rect(".hero .lede"), ...rect(".hero .acts .btn"), ...rect(".hero .where"), ...rect(".nums")],
+        imgTop: img?.top ?? NaN,
+        panelTop: panel?.top ?? NaN,
+      };
+    });
+    if (!boxes.figure) throw new Error("portrait not rendered");
+    for (const o of boxes.others) {
+      const dx = Math.min(boxes.figure.right, o.right) - Math.max(boxes.figure.left, o.left);
+      const dy = Math.min(boxes.figure.bottom, o.bottom) - Math.max(boxes.figure.top, o.top);
+      expect(dx > 1 && dy > 1, `${o.sel} overlaps the portrait at ${width} (${dx.toFixed(1)}x${dy.toFixed(1)})`).toBe(false);
+    }
+    expect(boxes.imgTop, "portrait image top vs panel top").toBeLessThan(boxes.panelTop);
+  });
+}

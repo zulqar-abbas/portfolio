@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/Button";
+import { PortraitParallax } from "./PortraitParallax";
 import { anchors } from "@/lib/site/anchors";
 import { site } from "@/lib/site/data";
 import "./hero.css";
@@ -18,8 +19,9 @@ function splitAround(text: string, emphasis: string): [string, string, string] {
  * actions row: the solid "Get in touch" pill (jumps to the footer, `#contact`), the outlined Résumé link and
  * the dot line `site.now`. Below it, three numbers between two hairlines (`site.numbers`: big accent value,
  * label, muted sub-line) as a `<ul role="list">` (WebKit drops list semantics under `list-style: none`) named by
- * `labels.home.numbersAria`. Stacks under 820px. Server
- * component; `data-section="hero"` is what the section-order e2e reads. Styles in `hero.css`.
+ * `labels.home.numbersAria`. Stacks under 820px. The text block (`.htext`, cols 1-7)
+ * sits beside the black-and-white portrait (`PortraitParallax` figure, cols 8-12: petrol `.panel` + masked `.person`
+ * cutout from `/images/portrait.{webp,png}`, alt `site.name`). Server component (the figure is a client island); `data-section="hero"` is what the section-order e2e reads. Styles in `hero.css`.
  * Consumer: `app/page.tsx`.
  */
 export function Hero() {
@@ -28,6 +30,7 @@ export function Hero() {
   return (
     <section className="wrap hero" data-section="hero">
       <div className="grid12">
+        <div className="htext">
         <h1>
           {hBefore}
           <em>{hEm}</em>
@@ -48,6 +51,16 @@ export function Hero() {
             {site.now}
           </span>
         </div>
+        </div>
+        <PortraitParallax>
+          <div className="panel" data-d="5" />
+          <div className="person" data-d="12">
+            <picture>
+              <source srcSet="/images/portrait.webp" type="image/webp" />
+              <img src="/images/portrait.png" alt={site.name} width={1000} height={1000} decoding="async" />
+            </picture>
+          </div>
+        </PortraitParallax>
       </div>
       <ul className="grid12 nums" role="list" aria-label={site.labels.home.numbersAria}>
         {site.numbers.map((n) => (
