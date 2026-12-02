@@ -66,6 +66,19 @@ describe("link previews (build output)", () => {
   });
 });
 
+describe("case study markup (build output)", () => {
+  // Catches: Decisions wrapping the MDX <strong> lead in a second <strong> (nested strong strong markup).
+  it("engine decisions render each bold lead as one strong, never strong inside strong", () => {
+    const list = /<ol class="cs-decisions">([\s\S]*?)<\/ol>/.exec(engine())?.[1];
+    expect(list).toBeTruthy();
+    const doc = list as string;
+    const items = doc.match(/<li\b/g)?.length ?? 0;
+    expect(items).toBeGreaterThan(0);
+    expect(doc.match(/<strong\b/g)?.length ?? 0).toBe(items);
+    expect(doc).not.toMatch(/<strong\b[^>]*>\s*<strong\b/);
+  });
+});
+
 describe("sitemap, robots, manifest and JSON-LD (build output)", () => {
   // Catches: a sitemap that lists pages that 404 (studio/jebmap have no page) or omits real case studies.
   it("sitemap lists the case study pages and not the card-only studies", () => {

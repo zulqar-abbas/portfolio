@@ -10,7 +10,7 @@ import { WowScreenshot } from "./visuals/WowScreenshot";
  * Maps a case study's `visual` slot to its static fallback. The `switch` is exhaustive with a `never`
  * check: adding a slot to `caseVisuals` without a fallback here fails type-check. Animations replace
  * these fallbacks later. All words come from `site.visuals` / `site.labels.work`. Server component.
- * Consumers: `CaseCard`.
+ * Consumers: `CaseCard` (home cards) and `app/work/[slug]/page.tsx` (case study hero visual).
  */
 export function CaseVisual({ slot, site }: { slot: CaseStudy["visual"]; site: Site }) {
   switch (slot) {
