@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 /**
  * Case study page (mockup `CASE()`): back link, header (page kicker, h1, lede, Role/When/Team/Status/Stack, rendering only the cells the study has),
- * TL;DR box, main visual with optional caption, the MDX body from `content/work/<slug>.mdx`, then
+ * main visual with optional caption (only when the slot data has one), TL;DR box, the MDX body from `content/work/<slug>.mdx`, then
  * `NextStudy`. Frontmatter comes from `loadCaseStudies()`; the body is a template-literal dynamic import,
  * so the bundler includes every `content/work/*.mdx` (only this slug's is rendered). Server component.
  */
@@ -75,13 +75,13 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
           ))}
         </dl>
       </header>
-      <TlDr items={study.tldr} />
       <figure className="cs-fig">
         <div className="cs-fig-vis">
           <CaseVisual slot={study.visual} site={site} />
         </div>
         {caption ? <figcaption>{caption}</figcaption> : null}
       </figure>
+      <TlDr items={study.tldr} />
       <div className="cs-body">
         <Body />
       </div>

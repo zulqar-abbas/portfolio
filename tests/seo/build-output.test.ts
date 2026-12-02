@@ -103,6 +103,22 @@ describe("case study markup (build output)", () => {
   });
 });
 
+describe("case study layout order (build output)", () => {
+  // Catches: the figure drifting back below the TL;DR box (R32), or the stale engine caption returning (R33).
+  it.each(["engine", "ads", "jebmap", "studio"])("/work/%s/ renders header, then figure, then TL;DR, then body", (slug) => {
+    const html = readOut(`work/${slug}/index.html`).toString("utf8");
+    const at = (needle: string) => {
+      const i = html.indexOf(needle);
+      expect(i, needle).toBeGreaterThan(-1);
+      return i;
+    };
+    expect(at('class="cs-head"')).toBeLessThan(at('class="cs-fig"'));
+    expect(at('class="cs-fig"')).toBeLessThan(at(site.labels.caseStudy.tldrHeading));
+    expect(at(site.labels.caseStudy.tldrHeading)).toBeLessThan(at('class="cs-body"'));
+    expect(html).not.toContain("the product the pipeline powers");
+  });
+});
+
 describe("sitemap, robots, manifest and JSON-LD (build output)", () => {
   // Catches: a sitemap that lists pages that 404 (none of the four studies is card-only now) or omits real case studies.
   it("sitemap lists every case study page", () => {

@@ -372,9 +372,7 @@ const raw: unknown = {
     home: { proofAria: "At a glance", footerLinksAria: "Elsewhere" },
   },
   visuals: {
-    "engine-anim": {
-      caption: "wow-webinar.com, the product the pipeline powers.",
-    },
+    "engine-anim": {},
     "ads-anim": {
       label: "Illustration",
       swatches: [
