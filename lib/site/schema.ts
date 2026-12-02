@@ -92,7 +92,7 @@ export const siteSchema = z
       .object({
         nav: z.object({ work: text }).strict(),
         cta: z.object({ email: text, resume: text }).strict(),
-        work: z.object({ readCaseStudy: text }).strict(),
+        work: z.object({ readCaseStudy: text, visualOk: text, visualBad: text }).strict(),
         career: z
           .object({
             legend: z.object({ build: text, lead: text, own: text }).strict(),

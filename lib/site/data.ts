@@ -264,7 +264,7 @@ const raw: unknown = {
   labels: {
     nav: { work: "Work" },
     cta: { email: "Get in touch", resume: "Résumé (PDF)" },
-    work: { readCaseStudy: "Read the case study" },
+    work: { readCaseStudy: "Read the case study", visualOk: "Passed:", visualBad: "Failed:" },
     career: {
       legend: { build: "Building", lead: "Leading", own: "My own products" },
       walkedInto: "Walked into",
