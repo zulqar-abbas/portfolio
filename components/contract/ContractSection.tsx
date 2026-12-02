@@ -13,7 +13,7 @@ import "./contract.css";
  */
 export function ContractSection({ site }: { site: Site }) {
   return (
-    <Section id={anchors.how} heading={site.sections.contract.heading} intro={site.sections.contract.intro}>
+    <Section id={anchors.how} heading={site.sections.contract.heading} intro={site.sections.contract.intro} flush>
       <div className="ct-root">
         <WorkingContract contract={site.contract} labels={site.labels.contract} />
         <Recognition items={site.recognition} />

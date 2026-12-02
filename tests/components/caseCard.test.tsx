@@ -51,7 +51,7 @@ describe("CaseCard", () => {
     const { container } = render(<CaseCard study={study({ kicker: "K", title: "T", outcome: "Out." })} />);
     expect(screen.getByText("K")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "T" })).toBeInTheDocument();
-    expect(screen.getByText("Out.")).toHaveClass("wk-result");
+    expect(screen.getByText("Out.")).toHaveClass("result");
     expect(screen.queryByText(/Sample summary/)).toBeNull();
     expect(screen.queryByText(/Sample problem/)).toBeNull();
     expect(container.querySelectorAll(".wk-txt p")).toHaveLength(1);

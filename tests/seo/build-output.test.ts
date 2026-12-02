@@ -224,8 +224,8 @@ describe("case study kickers (build output)", () => {
     const kick = (html: string, cls: string): string[] =>
       [...html.matchAll(new RegExp(`<span class="${cls}">([\\s\\S]*?)</span>`, "g"))].map((m) => m[1].replaceAll("<!-- -->", ""));
     expect(kick(engine(), "cs-kick")).toEqual(["Case study · WOW AI · 2026"]);
-    expect(kick(home(), "wk-kick")).toContain("WOW AI · 2026 · Tech lead");
-    expect(kick(home(), "wk-kick").some((k) => k.startsWith("Case study"))).toBe(false);
+    expect(kick(home(), "kick")).toContain("WOW AI · 2026 · Tech lead");
+    expect(kick(home(), "kick").some((k) => k.startsWith("Case study"))).toBe(false);
   });
 });
 

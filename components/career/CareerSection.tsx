@@ -19,7 +19,7 @@ export function CareerSection({ site, now }: { site: Site; now: YearMonth }) {
   const views = buildCareerViews(site, now);
   const { legend, walkedInto, leftBehind } = site.labels.career;
   return (
-    <Section id={anchors.path} heading={site.sections.career.heading} intro={site.sections.career.intro}>
+    <Section id={anchors.path} heading={site.sections.career.heading} intro={site.sections.career.intro} flush>
       <div className="cg-root">
         <CareerGraph rows={views.graph} ticks={views.ticks} />
         <CareerList rows={views.list} ticks={views.ticks} />

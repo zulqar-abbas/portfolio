@@ -4,11 +4,13 @@ import { CaseVisual } from "./CaseVisual";
 import "./work.css";
 
 /**
- * One "Selected work" card (lighter variant A, R1 §2): visual slot beside kicker, title, ONE result
- * line (`study.outcome`, accent left border) and, only when `study.hasPage`, a link to `/work/<slug>/`. Root has `id={slug}` so the
- * case study page's "Next case study" link can target `/#<slug>` (R14). Even-numbered cards flip the
- * visual to the other side via CSS (`:nth-child(even)`), so render cards as siblings. Words come from
- * the study and `site.labels.work`. Server component. Consumers: `components/home/SelectedWork.tsx`.
+ * One "Selected work" gallery cell (R2 prototype `.case`): the live replay on a dark rounded stage
+ * (`.wk-vis`, aspect ratio 1.56, natural height under 520px where the replay stacks), then, under it, the
+ * mono kicker, the `<h3>` title, ONE result line (`study.outcome`, accent left bar) and, only when
+ * `study.hasPage`, the "Read the case study" link to `/work/<slug>/`. No card background: the section's
+ * only card is the Stack. Root has `id={slug}` so the case study page's "Next case study" link can target
+ * `/#<slug>` (R14). Words come from the study and `site.labels.work`. Server component.
+ * Consumers: `components/home/SelectedWork.tsx` (the 2x2 grid, `.wk-cases`). Styles in `work.css`.
  */
 export function CaseCard({ study }: { study: CaseStudy }) {
   return (
@@ -17,12 +19,15 @@ export function CaseCard({ study }: { study: CaseStudy }) {
         <CaseVisual slot={study.visual} />
       </div>
       <div className="wk-txt">
-        <span className="wk-kick">{study.kicker}</span>
+        <span className="kick">{study.kicker}</span>
         <h3>{study.title}</h3>
-        <p className="wk-result">{study.outcome}</p>
+        <p className="result">{study.outcome}</p>
         {study.hasPage ? (
-          <a className="wk-more" href={`/work/${study.slug}/`}>
+          <a className="more" href={`/work/${study.slug}/`}>
             {site.labels.work.readCaseStudy}
+            <span className="ar" aria-hidden="true">
+              →
+            </span>
           </a>
         ) : null}
       </div>

@@ -5,8 +5,9 @@ import { anchors } from "@/lib/site/anchors";
 import { site } from "@/lib/site/data";
 
 /**
- * "Selected work" section (`id="work"`, the header link target): heading/intro from
- * `site.sections.work`, then one `CaseCard` per study in the order given (the loader sorts by `order`).
+ * "Selected work" section (`id="work"`, the header link target), straight after the hero numbers row (the
+ * hero has no bottom padding, so this section keeps its top spacing): heading/intro from `site.sections.work`,
+ * then a 2x2 gallery of `CaseCard`s in the order given (the loader sorts by `order`; one column under 900px).
  * Server component. Consumer: `app/page.tsx`.
  */
 export function SelectedWork({ studies }: { studies: readonly CaseStudy[] }) {

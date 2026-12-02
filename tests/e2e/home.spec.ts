@@ -42,7 +42,7 @@ test("tablet shows the career list; wider viewports show a graph with no inner o
   }
 });
 
-// Catches: sections rendered in the wrong order (the Stack band belongs right after Selected work, before the career graph).
+// Catches: sections rendered in the wrong order (R2 prototype order: Selected work straight after the hero numbers, then What I do, then the career path).
 test("home sections appear in the approved order", async ({ page }) => {
   await page.goto("/");
   // Each section is named by data-section, else its id, else the id of its heading (the Stack band).
@@ -51,7 +51,7 @@ test("home sections appear in the approved order", async ({ page }) => {
       (s) => s.getAttribute("data-section") ?? (s.id || s.getAttribute("aria-labelledby") || "?"),
     ),
   );
-  expect(names).toEqual(["hero", "services", "work", "stack-heading", "path", "how"]);
+  expect(names).toEqual(["hero", "work", "services", "path", "stack-heading", "how"]);
 });
 
 /** True when two bounding boxes share any area. */
