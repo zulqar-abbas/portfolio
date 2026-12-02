@@ -58,8 +58,6 @@ export type SkillGroup = z.infer<typeof skillGroupSchema>;
 const titleDetail = z.object({ title: text, detail: text }).strict();
 const section = z.object({ heading: text, intro: text.optional() }).strict();
 const textList = z.array(text).min(1);
-/** Visual line: `ok` / `bad` get a check or cross glyph added by the component; `plain` gets none. */
-const visualLine = z.object({ kind: z.enum(["ok", "bad", "plain"]), text }).strict();
 
 /**
  * Zod schema for all site facts and UI copy. `.strict()` everywhere so a misspelled key fails the
@@ -92,7 +90,7 @@ export const siteSchema = z
       .object({
         nav: z.object({ work: text, main: text }).strict(),
         cta: z.object({ email: text, resume: text, copy: text, copied: text, selectAddress: text }).strict(),
-        work: z.object({ readCaseStudy: text, visualOk: text, visualBad: text }).strict(),
+        work: z.object({ readCaseStudy: text }).strict(),
         career: z
           .object({
             legend: z.object({ build: text, lead: text, own: text }).strict(),
@@ -140,7 +138,7 @@ export const siteSchema = z
       .strict(),
     visuals: z
       .object({
-        "engine-anim": z.object({ imageAlt: text, chipTitle: text, lines: z.array(visualLine).min(1), caption: text.optional() }).strict(),
+        "engine-anim": z.object({ caption: text.optional() }).strict(),
         "ads-anim": z
           .object({
             label: text,

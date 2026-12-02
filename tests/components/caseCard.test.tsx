@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { CaseCard } from "@/components/work/CaseCard";
 import { loadCaseStudies, type CaseStudy } from "@/lib/content/caseStudies";
+import { engineReplay } from "@/lib/site/animations";
 import { site } from "@/lib/site/data";
 
 function study(overrides: Partial<CaseStudy>): CaseStudy {
@@ -63,18 +64,10 @@ describe("CaseCard", () => {
     expect(screen.getByText(site.visuals["jebmap-anim"].rows[0].title)).toBeInTheDocument();
   });
 
-  // Catches: the engine startup check shown as a real log (chip loses its "illustration" title), or an image without alt text.
-  it("engine fallback shows the screenshot with alt text and the illustration chip", () => {
+  // Catches: the engine replay reaching screen readers as moving fragments (or nothing) instead of one
+  // stable description from data.
+  it("engine card shows the replay as one labelled image", () => {
     render(<CaseCard study={loaded("engine")} />);
-    const v = site.visuals["engine-anim"];
-    expect(screen.getByText(v.chipTitle)).toBeInTheDocument();
-    expect(screen.getByRole("img", { name: v.imageAlt })).toHaveAttribute("src", "/images/wow-webinar.jpg");
-  });
-
-  // Catches: ok/bad meaning conveyed only by a glyph hidden from screen readers.
-  it("engine chip lines expose ok/bad meaning as text, not only glyphs", () => {
-    render(<CaseCard study={loaded("engine")} />);
-    expect(screen.getAllByText(site.labels.work.visualOk).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(site.labels.work.visualBad).length).toBeGreaterThan(0);
+    expect(screen.getByRole("img", { name: engineReplay.ariaLabel })).toBeInTheDocument();
   });
 });

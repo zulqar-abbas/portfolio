@@ -271,7 +271,7 @@ const raw: unknown = {
       copied: "Copied",
       selectAddress: "Select the address to copy it",
     },
-    work: { readCaseStudy: "Read the case study", visualOk: "Passed:", visualBad: "Failed:" },
+    work: { readCaseStudy: "Read the case study" },
     career: {
       legend: { build: "Building", lead: "Leading", own: "My own products" },
       walkedInto: "Walked into",
@@ -318,14 +318,7 @@ const raw: unknown = {
   },
   visuals: {
     "engine-anim": {
-      imageAlt: "WOW Webinar homepage",
       caption: "wow-webinar.com, the product the pipeline powers.",
-      chipTitle: "Startup check · illustration",
-      lines: [
-        { kind: "ok", text: "41 handoffs match" },
-        { kind: "bad", text: "agent 7 expects a field agent 4 no longer writes" },
-        { kind: "plain", text: "deploy stopped before any customer run" },
-      ],
     },
     "ads-anim": {
       label: "Illustration",
