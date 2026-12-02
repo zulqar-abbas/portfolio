@@ -24,7 +24,6 @@ export const rawLabels: unknown = {
     months: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
   },
   contract: {
-    fileName: "working-with-me.ts",
     viewGroup: "View",
     toggleContract: "As a contract",
     togglePlain: "In plain words",

@@ -137,7 +137,6 @@ export const siteSchema = z
           .strict(),
         contract: z
           .object({
-            fileName: text,
             viewGroup: text,
             toggleContract: text,
             togglePlain: text,
