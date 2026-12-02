@@ -1,1 +1,66 @@
 @import "tailwindcss";
+
+/* Colour values mirror lib/design/tokens.ts; tests/design/css-tokens.test.ts enforces it. */
+:root {
+  color-scheme: light dark;
+  --bg: #f7faf9;
+  --surface: #eaf1f0;
+  --ink: #0d1f22;
+  --muted: #4f6467;
+  --line: #d6e2e1;
+  --accent: #0b6a75;
+  --accent-ink: #ffffff;
+  --soft: #d9eeec;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0a1517;
+    --surface: #112123;
+    --ink: #e5f0f0;
+    --muted: #93a9ab;
+    --line: #1f3436;
+    --accent: #4fc6d2;
+    --accent-ink: #0a1517;
+    --soft: #123236;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-soft: var(--soft);
+  --font-display: var(--font-bricolage), "Arial Black", Arial, sans-serif;
+  --font-sans: var(--font-geist), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, Menlo, monospace;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-geist), system-ui, -apple-system, sans-serif;
+  line-height: 1.6;
+}
+
+h1, h2, h3, h4 {
+  margin: 0;
+  text-wrap: balance;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
