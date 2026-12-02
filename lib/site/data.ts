@@ -10,7 +10,7 @@ import { siteSchema, type Site } from "./schema";
 const raw: unknown = {
   name: "Zulqarnain Abbas",
   role: "Senior AI Engineer & Tech Lead",
-  email: "zulqarnainabbas001@gmail.com",
+  email: "hello@zulqarnainabbas.dev",
   resumeHref: "/resume.pdf",
   links: {
     linkedin: "https://www.linkedin.com/in/zulqarabbas",

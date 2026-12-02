@@ -175,13 +175,36 @@ describe("sitemap, robots, manifest and JSON-LD (build output)", () => {
     expect(title).toBe(`${site.notFound.heading} · ${site.name}`.replaceAll("'", "&#x27;"));
   });
 
-  // Catches: structured data missing or typed wrong, so search engines can't tell the page is about a person.
-  it("home page has ProfilePage JSON-LD whose mainEntity is a Person, without email", () => {
+  // Catches: structured data missing or typed wrong, so search engines can't tell the page is about a person,
+  // or the Person carrying an address other than the site's contact email (owner's choice 2026-12-02: include it).
+  it("home page has ProfilePage JSON-LD whose mainEntity is a Person with the site email", () => {
     const m = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(home());
     expect(m).not.toBeNull();
     const data: unknown = JSON.parse((m as RegExpExecArray)[1]);
-    expect(data).toMatchObject({ "@type": "ProfilePage", mainEntity: { "@type": "Person" } });
+    expect(data).toMatchObject({ "@type": "ProfilePage", mainEntity: { "@type": "Person", email: site.email } });
     expect((m as RegExpExecArray)[1]).not.toMatch(/@gmail|mailto:/);
+  });
+
+  // Catches: one of canonical, og:url, og:image, sitemap, robots or the JSON-LD url still on an old origin (the
+  // netlify.app default) after the move to zulqarnainabbas.dev, or hard-coded instead of coming from siteUrl().
+  it("every absolute URL in the build uses the site origin", () => {
+    const origin = process.env.SITE_URL?.trim().replace(/\/+$/, "") || "https://zulqarnainabbas.dev";
+    const html = home();
+    const ld = JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)?.[1] ?? "{}") as {
+      mainEntity?: { url?: string };
+    };
+    const urls = [
+      /<link rel="canonical" href="([^"]*)"/.exec(html)?.[1],
+      /<link rel="canonical" href="([^"]*)"/.exec(engine())?.[1],
+      meta(html, "og:url"),
+      meta(html, "og:image"),
+      meta(engine(), "og:image"),
+      ld.mainEntity?.url,
+      ...[...readOut("sitemap.xml").toString("utf8").matchAll(/<loc>([^<]*)<\/loc>/g)].map((x) => x[1]),
+      /Sitemap: (\S+)/.exec(readOut("robots.txt").toString("utf8"))?.[1],
+    ];
+    expect(urls.length).toBeGreaterThan(8);
+    for (const url of urls) expect(url?.startsWith(`${origin}/`), String(url)).toBe(true);
   });
 });
 

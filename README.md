@@ -20,4 +20,4 @@ Draft guard: when `CONTEXT=production` (Netlify sets this for production deploys
 
 ## Environment
 
-- `SITE_URL` (optional, see `.env.example`): public origin used for canonical URLs, `og:url`, the sitemap and robots.txt. Defaults to the Netlify URL in `lib/site/url.ts`. Set it in Netlify once the domain is decided.
+- `SITE_URL` (optional, see `.env.example`): public origin used for canonical URLs, `og:url`, `og:image`, the sitemap, robots.txt and the JSON-LD `url`. Defaults to `https://zulqarnainabbas.dev` (`lib/site/url.ts`); set it only to build for another origin.
