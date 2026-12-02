@@ -49,7 +49,9 @@
 }
 .c-k, .c-p { color: #4fc6d2; }
 .c-s { color: #b9cfcf; }
-.c-c { color: #6f8b8d; }
+/* Comment colour: the prototype's #6f8b8d is 4.14:1 / 4.43:1 on the light / dark stage (fails AA), so it is
+   lightened to #80999b (4.99:1 / 5.35:1), as ruling R43 did for --faint. Guarded by tests/design/contrast.test.ts. */
+.c-c { color: #80999b; }
 
 .ct-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); }
 .ct-cols > div { border-block-start: 2px solid var(--accent); padding-block-start: 16px; }

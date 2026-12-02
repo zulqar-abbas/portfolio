@@ -1,8 +1,25 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { contrastRatio } from "@/lib/design/contrast";
 import { tokens } from "@/lib/design/tokens";
 
 const AA = 4.5;
+
+/** The contract code panel's syntax colours are hex literals in contract.css, drawn on `--stage` in both themes. */
+const contractCss = readFileSync(path.resolve(__dirname, "../../components/contract/contract.css"), "utf8");
+function cssColour(selector: string): string {
+  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const match = contractCss.match(new RegExp(`${escaped}[^{]*\\{[^}]*?[^-]color:\\s*(#[0-9a-fA-F]{6})`));
+  if (!match?.[1]) throw new Error(`no hex colour for ${selector} in contract.css`);
+  return match[1];
+}
+const codeColours: ReadonlyArray<[string, string]> = [
+  ["code text (.ct-code)", cssColour(".ct-code")],
+  ["keyword (.c-k)", cssColour(".c-k")],
+  ["string (.c-s)", cssColour(".c-s")],
+  ["comment (.c-c)", cssColour(".c-c")],
+];
 
 describe("Petrol palette contrast (WCAG AA, 4.5:1)", () => {
   // Catches: a contrast formula bug (wrong luminance gamma/weights) that would make every other check meaningless.
@@ -32,6 +49,13 @@ describe("Petrol palette contrast (WCAG AA, 4.5:1)", () => {
       // Catches: a token edit that makes text unreadable in one theme.
       it(`${theme}: ${name} ${fg} on ${bg} >= ${AA}`, () => {
         expect(contrastRatio(fg, bg)).toBeGreaterThanOrEqual(AA);
+      });
+    }
+
+    for (const [name, fg] of codeColours) {
+      // Catches: a contract code panel colour (e.g. the prototype's #6f8b8d comment, 4.14:1) unreadable on the stage.
+      it(`${theme}: contract ${name} ${fg} on stage ${p.stage} >= ${AA}`, () => {
+        expect(contrastRatio(fg, p.stage)).toBeGreaterThanOrEqual(AA);
       });
     }
 
