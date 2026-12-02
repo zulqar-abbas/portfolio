@@ -11,13 +11,14 @@ import "./chrome.css";
  * pill, the address as a large mailto link, and the `CopyButton` island (only when the Clipboard API
  * exists; status announced in a polite live region). Bottom bar: the copyright line, then LinkedIn and
  * GitHub (`rel="me noopener"`) and the Résumé link. Words from `site.labels` / `site.sections.footer`.
- * Styles in `chrome.css`.
+ * Styles in `chrome.css`. R2c cursor snap targets: the address link (`data-cursor="snap"`), the pill (via `Button`)
+ * and the copy button (via `CopyButton`); `data-cursor-inv` gives the cursor the band's light accent.
  */
 export function Footer() {
   const { cta, social, footer, home } = site.labels;
   const mailto = `mailto:${site.email}`;
   return (
-    <footer className="foot" id={anchors.contact}>
+    <footer className="foot" id={anchors.contact} data-cursor-inv="">
       <div className="wrap">
         <div className="grid12 foot-contact">
           <span className="kick">{footer.kicker}</span>
@@ -25,7 +26,7 @@ export function Footer() {
           <p>{site.sections.footer.intro}</p>
           <div className="foot-acts">
             <Button href={mailto}>{cta.email}</Button>
-            <a className="foot-mail" href={mailto}>
+            <a className="foot-mail" href={mailto} data-cursor="snap">
               {site.email}
             </a>
             <CopyButton address={site.email} labels={cta} className="foot-copy" />

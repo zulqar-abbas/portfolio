@@ -26,7 +26,7 @@ const clipboardAvailable = () => typeof navigator !== "undefined" && navigator.c
  * the button already shows it. The button has a constant accessible name (`labels.copy`, which contains
  * the visible text). It is rendered only when the Clipboard API exists (server snapshot is `false`, so
  * there is no button without JS or in in-app browsers; the visible address and the mailto link are the
- * fallback). Resets after 2.5 s. Consumers: `components/home/Footer.tsx`.
+ * fallback). Resets after 2.5 s. The button is an R2c cursor snap target (`data-cursor="snap"`). Consumers: `components/home/Footer.tsx`.
  */
 export function CopyButton({ address, labels, className = "" }: CopyButtonProps) {
   const canCopy = useSyncExternalStore(noopSubscribe, clipboardAvailable, () => false);
@@ -51,7 +51,7 @@ export function CopyButton({ address, labels, className = "" }: CopyButtonProps)
   return (
     <>
       {canCopy ? (
-        <button type="button" className={className} aria-label={labels.copy} onClick={copy}>
+        <button type="button" className={className} aria-label={labels.copy} onClick={copy} data-cursor="snap">
           {status === "copied" ? labels.copied : labels.copyShort}
         </button>
       ) : null}

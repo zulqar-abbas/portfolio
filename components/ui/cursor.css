@@ -1,0 +1,36 @@
+/* Morphing outline cursor (R2c; cursor prototype option C, `.morph` / `.mdot`). Imported by components/ui/Cursor.tsx,
+   which only mounts these elements on hover-capable, fine-pointer devices without reduced motion.
+   Both layers are fixed to the viewport and positioned by `transform` from the pointer's clientX/clientY, which are
+   physical viewport coordinates, so they anchor at the physical top-left corner on purpose (not logical insets). */
+.cur-ring,
+.cur-dot {
+  position: fixed; left: 0; top: 0; z-index: 100; pointer-events: none; opacity: 0;
+}
+.cur-ring {
+  width: 28px; height: 28px; border: 1.5px solid var(--accent); border-radius: 999px;
+  transition:
+    width 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    height 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-radius 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.2s,
+    background-color 0.25s;
+}
+.cur-dot {
+  width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 50%; background: var(--accent);
+  transition: opacity 0.2s;
+}
+.cur-ring.on, .cur-dot.on { opacity: 1; }
+.cur-ring.snap { background-color: color-mix(in srgb, var(--accent) 10%, transparent); }
+.cur-dot.on.snap { opacity: 0; }
+/* Over the always-dark footer band the light theme's accent is too faint: use the band's own light accent (the
+   value its solid pill turns on hover, components/home/chrome.css). Dark theme already uses it. */
+.cur-ring.inv, .cur-dot.inv { --accent: #4fc6d2; }
+
+/* Native cursor hidden only while the custom one is live; text fields keep their I-beam. The :not() list lifts
+   the specificity above component rules such as `.btn { cursor: pointer }`. */
+html.has-cur,
+html.has-cur :not(input, textarea, select, [contenteditable]) { cursor: none; }
+/* Magnetic buttons ease back when the pointer leaves (transform only, so layout never moves). */
+html.has-cur [data-cursor="magnet"] {
+  transition: background 0.2s, color 0.2s, transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}

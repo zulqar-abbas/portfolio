@@ -11,7 +11,8 @@ import "./chrome.css";
  * `site.shortRole` in mono, the latter hidden under 820px). Right: Work, What I do, Experience, Working
  * with me (hidden under 820px), then the outlined "Get in touch" pill to the footer. Every link is a
  * site-root `/#…` URL (`homeHref`) so it works from case pages and the 404 too. Words from
- * `site.labels.nav` / `site.labels.cta`. Styles in `chrome.css`.
+ * `site.labels.nav` / `site.labels.cta`. Styles in `chrome.css`. Nav links are R2c cursor snap targets
+ * (`data-cursor="snap"`); the pill is one through `Button`.
  */
 export function Header() {
   const { nav, cta } = site.labels;
@@ -30,7 +31,7 @@ export function Header() {
         </a>
         <nav className="hdr-nav" aria-label={nav.main}>
           {links.map(([anchor, label]) => (
-            <a key={anchor} className="hdr-link" href={homeHref(anchor)}>
+            <a key={anchor} className="hdr-link" href={homeHref(anchor)} data-cursor="snap">
               {label}
             </a>
           ))}

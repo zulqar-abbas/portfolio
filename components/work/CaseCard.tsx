@@ -14,13 +14,20 @@ import "./work.css";
  * Whole-card link (R2c): with a page, the card gets `linked` and the "Read the case study" link stretches over
  * the whole card through its `::after` overlay (`work.css`), so clicking the replay stage or the text opens the
  * case study. It stays ONE link and ONE tab stop with its visible text as its name (purpose clear from the card's
- * `<h3>` context), nothing interactive is nested, and its focus ring stays on the visible link text.
+ * `<h3>` context), nothing interactive is nested, and its focus ring stays on the visible link text. Cursor
+ * markers (no copy): the link and the stage carry `data-cursor="snap"` and the card `data-cursor-area`, so
+ * `components/ui/Cursor.tsx` wraps the stage while the pointer is over it (the overlay reports the link as the
+ * event target there). Without a page there is no link and no marker.
  * Consumers: `components/home/SelectedWork.tsx` (the 2x2 grid, `.wk-cases`). Styles in `work.css`.
  */
 export function CaseCard({ study }: { study: CaseStudy }) {
   return (
-    <article className={study.hasPage ? "wk-case linked" : "wk-case"} id={study.slug}>
-      <div className="wk-vis">
+    <article
+      className={study.hasPage ? "wk-case linked" : "wk-case"}
+      id={study.slug}
+      data-cursor-area={study.hasPage ? "" : undefined}
+    >
+      <div className="wk-vis" data-cursor={study.hasPage ? "snap" : undefined}>
         <CaseVisual slot={study.visual} />
       </div>
       <div className="wk-txt">
@@ -28,7 +35,7 @@ export function CaseCard({ study }: { study: CaseStudy }) {
         <h3>{study.title}</h3>
         <p className="result">{study.outcome}</p>
         {study.hasPage ? (
-          <a className="more" href={`/work/${study.slug}/`}>
+          <a className="more" href={`/work/${study.slug}/`} data-cursor="snap">
             {site.labels.work.readCaseStudy}
             <span className="ar" aria-hidden="true">
               →

@@ -55,7 +55,7 @@ function codeLines(contract: Contract, labels: ContractLabels): ReactNode[] {
  * (`role="radiogroup"`, named by the visible `labels.viewGroup` text via `aria-labelledby`) of visually hidden
  * but focusable inputs plus pill `<label>`s. The contract radio is `checked` by default (R40), so the code view
  * is what the server HTML shows and nothing swaps after hydration (no layout jump). Arrow keys move between
- * radios natively.
+ * radios natively. The toggle pill is an R2c cursor snap target (`data-cursor="snap"`, the ring wraps the whole group).
  *
  * Ruling R35: sighted users see one view at a time; screen readers always get the plain-words lists. While
  * the code view shows, `contract.css` keeps `.ct-cols` visually hidden (sr-only, still in the accessibility tree);
@@ -83,7 +83,7 @@ export function WorkingContract({
           <span id={VIEW_LABEL_ID} className="kick">
             {labels.viewGroup}
           </span>
-          <div className="ct-tog" role="radiogroup" aria-labelledby={VIEW_LABEL_ID}>
+          <div className="ct-tog" role="radiogroup" aria-labelledby={VIEW_LABEL_ID} data-cursor="snap">
             <input type="radio" name={NAME} id={ID.contract} className="ct-radio" defaultChecked />
             <label htmlFor={ID.contract}>{labels.toggleContract}</label>
             <input type="radio" name={NAME} id={ID.plain} className="ct-radio" />

@@ -19,12 +19,12 @@ export const pct = (n: number): string => `${n}%`;
  * `<details>` element carries the expanded state). The body shows "Walked into" / "Left behind". `row.open`
  * sets the server-rendered `open` attribute (only the default role). Spaces between the summary's parts are
  * real text nodes so screen readers don't run "WOW AIReports to the CTO" together; flex layout ignores them.
- * Rows carry `data-role-id` (tests and e2e use it). Styles in `./career.css`. Consumer: `CareerSection`.
+ * Rows carry `data-role-id` (tests and e2e use it). The summary is an R2c cursor snap target (`data-cursor="snap"`). Styles in `./career.css`. Consumer: `CareerSection`.
  */
 export function CareerRow({ row, labels }: { row: CareerRowView; labels: CareerRowLabels }) {
   return (
     <details className="cr-row" open={row.open} data-role-id={row.id}>
-      <summary>
+      <summary data-cursor="snap">
         <span className="cr-who">
           <b>{row.company}</b>{" "}
           {row.flag !== undefined ? <span className="cr-flag">{row.flag}</span> : null}{" "}
