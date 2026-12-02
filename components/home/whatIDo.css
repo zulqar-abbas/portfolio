@@ -54,15 +54,20 @@
 /* The arrows are decoration: empty alt text keeps them out of the accessible name (older engines use the first line). */
 .wd-chip-link::after { content: " →"; content: " →" / ""; color: var(--accent); }
 .wd-chip-el:hover { border-color: var(--accent); background: var(--soft); }
+.wd-sizer { display: none; }
 .wd-hint { font-size: 13px; line-height: 1.45; color: var(--muted); padding-inline-start: 11px; }
 
 @media (hover: hover) {
   @container wd (min-width: 561px) {
     .wd-chips {
       flex-direction: row; flex-wrap: wrap; gap: 6px; position: relative;
-      padding-block-end: calc(3 * 1.45 * 13.5px + 10px);
     }
     .wd-chip { display: block; }
+    /* Reserves the hint line: every hint's text is stacked in ONE grid cell (via data-t), so the cell is as
+       tall as the tallest hint at the current width, however many lines it wraps to. Same box as .wd-hint. */
+    .wd-sizer { display: grid; flex: 0 0 100%; margin: 4px 0 0; padding: 0; list-style: none; visibility: hidden; }
+    .wd-size { grid-area: 1 / 1; font-size: 13.5px; line-height: 1.45; border-inline-start: 3px solid transparent; padding-inline-start: 10px; }
+    .wd-size::before { content: attr(data-t); }
     .wd-hint {
       position: absolute; inset-inline: 0; inset-block-end: 0; width: 1px; height: 1px;
       overflow: hidden; clip-path: inset(50%); white-space: nowrap;
@@ -161,7 +166,7 @@
 .wd-three h3 {
   font: 700 21px / 1.15 var(--font-bricolage, sans-serif), "Arial Black", Arial, sans-serif; letter-spacing: -0.015em;
 }
-.wd-three p { margin: 0; color: var(--muted); font-size: 15.5px; }
+.wd-three p:not(.wd-n) { margin: 0; color: var(--muted); font-size: 15.5px; }
 .wd-three .wd-result { margin-top: auto; font-size: 14.5px; color: var(--ink); }
 
 /* ---------- CTA ---------- */
