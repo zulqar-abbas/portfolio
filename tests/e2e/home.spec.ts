@@ -90,3 +90,20 @@ test("phone: hero buttons, dot line and numbers row do not overlap", async ({ pa
     }
   }
 });
+
+// Catches: a replay stage that does not open its case study when clicked (the card link's overlay missing, or a
+// replay layer drawn above it swallowing the click), so the most eye-catching part of each card is a dead end.
+test("clicking a card's replay stage opens that case study", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const slug of ["engine", "ads", "jebmap", "studio"]) {
+    await page.goto("/");
+    const stage = page.locator(`#${slug} .wk-vis`);
+    await stage.scrollIntoViewIfNeeded();
+    const box = await stage.boundingBox();
+    if (box === null) throw new Error(`${slug} stage not rendered`);
+    // A raw mouse click at the stage centre: Playwright's locator click would refuse because the overlay (the link)
+    // is what receives the pointer there, which is exactly the behaviour under test.
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await expect(page, `${slug} stage click`).toHaveURL(new RegExp(`/work/${slug}/$`));
+  }
+});
