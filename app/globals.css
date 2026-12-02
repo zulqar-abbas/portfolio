@@ -118,7 +118,9 @@ h1, h2, h3, h4 {
 .more .ar { color: var(--accent); transition: transform 0.2s ease; }
 a:hover .ar { transform: translateX(4px); }
 .result { border-inline-start: 2px solid var(--accent); padding-inline-start: 16px; font-size: 16.5px; line-height: 1.55; }
-section[id] { scroll-margin-top: 72px; }
+/* Anchor targets land below the sticky header (68px + 1px hairline, 60px under 820px): the prototype's 72px,
+   extended from sections to <main id="top"> and <footer id="contact">. */
+:is(main, section, footer)[id] { scroll-margin-top: 72px; }
 
 .sec { padding-block: var(--sec); }
 .sec.flush { padding-block-start: 0; }
