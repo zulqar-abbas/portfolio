@@ -10,10 +10,12 @@ import "./jebmap.css";
 
 /**
  * JebMap's own faces, loaded only by this module (so only pages that render the replay get the CSS).
- * Latin subset, the axes the prototype uses (Fraunces: weight + optical size; Outfit: weight),
- * `preload: false` so the files never compete with LCP and are fetched when the stage first paints text.
+ * Latin subset and only what the prototype uses: Fraunces at weight 600 (brand, headings, KPI numbers),
+ * static instance with no optical-size axis; Outfit is variable (the scene uses 400 to 700, statics
+ * would save almost nothing). `preload: false` so the files never compete with LCP; they are fetched
+ * when the stage first paints text.
  */
-const fraunces = Fraunces({ subsets: ["latin"], weight: "variable", axes: ["opsz"], display: "swap", preload: false, variable: "--font-fraunces" });
+const fraunces = Fraunces({ weight: "600", subsets: ["latin"], display: "swap", preload: false, variable: "--font-fraunces" });
 const outfit = Outfit({ subsets: ["latin"], weight: "variable", display: "swap", preload: false, variable: "--font-outfit" });
 
 /** Colour of each statement's logo mark (matches `copy.files`). Decorative, not copy. */
@@ -38,6 +40,19 @@ const DAYS = [30, 52, 24, 40, 68, 35, 20, 46, 58, 92, 38, 27, 50, 33] as const;
 const HIGHLIGHT_DAY = 9;
 /** Nav item keys in display order (match `copy.nav`). */
 const NAV = ["upload", "activity", "home"] as const;
+
+/** Compile-time guard: resolves to `true` only when both tuples have the same length. */
+type SameLength<A extends readonly unknown[], B extends readonly unknown[]> = A["length"] extends B["length"]
+  ? B["length"] extends A["length"]
+    ? true
+    : never
+  : never;
+const LENGTHS_MATCH: [
+  SameLength<typeof FILE_COLOURS, typeof copy.files>,
+  SameLength<typeof ROW_KINDS, typeof copy.activity.rows>,
+  SameLength<typeof BARS, typeof copy.dashboard.where.bars>,
+] = [true, true, true];
+void LENGTHS_MATCH;
 
 function barStyle(width: number, colour: string): CSSProperties & Record<"--w", string> {
   return { "--w": `${width}%`, background: colour };

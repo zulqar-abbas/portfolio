@@ -17,6 +17,10 @@ describe("JebmapReplay", () => {
     mockReducedMotion(true);
     mockIntersection(true);
     render(<JebmapReplay />);
+    // The toast text is always in the DOM (it fades in), so assert the scene's ready state instead.
+    const scene = screen.getByRole("img").querySelector(".jm-sc");
+    expect(scene).toHaveAttribute("data-ready");
+    expect(scene).toHaveAttribute("data-dash");
     expect(screen.getByText(jebmapReplay.ready)).toBeInTheDocument();
     expect(screen.getByText(jebmapReplay.files[0].ok)).toBeInTheDocument();
     expect(screen.queryByText(jebmapReplay.fileStatus.uploading)).toBeNull();
