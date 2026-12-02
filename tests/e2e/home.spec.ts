@@ -41,3 +41,15 @@ test("tablet shows the career list; wider viewports show a graph with no inner o
     expect(overflow.scroll, `career layout overflows its box at ${width}px`).toBeLessThanOrEqual(overflow.client);
   }
 });
+
+// Catches: sections rendered in the wrong order (the Stack band belongs right after Selected work, before the career graph).
+test("home sections appear in the approved order", async ({ page }) => {
+  await page.goto("/");
+  const ids = await page.evaluate(() =>
+    Array.from(document.querySelectorAll("main > section")).map((s) => s.id || s.getAttribute("aria-labelledby") || s.className),
+  );
+  const at = (needle: string) => ids.findIndex((id) => id.includes(needle));
+  const order = ["what-i-do", "work", "stack-heading", "career", "contract"].map(at);
+  expect(order, `section ids: ${ids.join(", ")}`).toEqual([...order].sort((a, b) => a - b));
+  expect(order.every((i) => i >= 0), `all found in ${ids.join(", ")}`).toBe(true);
+});

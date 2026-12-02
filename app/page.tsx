@@ -26,9 +26,11 @@ export const metadata: Metadata = {
 const notes: readonly NoteTeaser[] = [];
 
 /**
- * Home page (spec §7 order). Header and footer come from `app/layout.tsx`; this renders Hero, proof
- * strip, What I do (R1 §1), selected work, career graph (inside `CareerProvider` for role selection), the Stack band (R1 §3), working-with-me + recognition, then the testimonial and notes teaser, both hidden
- * until real data exists. Also emits ProfilePage JSON-LD (`lib/seo/jsonld.ts`). `now` is computed once at build time (R8) and passed down.
+ * Home page. Header and footer come from `app/layout.tsx`. Section order: Hero, proof strip, What I do
+ * (R1 §1), Selected work, Stack band (R1 §3), career graph (inside `CareerProvider` for role selection),
+ * working-with-me + recognition, then the testimonial and notes teaser, both hidden until real data
+ * exists. Also emits ProfilePage JSON-LD (`lib/seo/jsonld.ts`). `now` is computed once at build time (R8)
+ * and passed down.
  */
 export default function HomePage() {
   const now = currentYearMonth();
@@ -39,10 +41,10 @@ export default function HomePage() {
       <ProofStrip />
       <WhatIDo />
       <SelectedWork studies={loadCaseStudies()} />
+      <StackBand />
       <CareerProvider defaultRoleId={site.career.defaultRoleId}>
         <CareerSection site={site} now={now} />
       </CareerProvider>
-      <StackBand />
       <ContractSection site={site} />
       <Testimonial testimonial={site.testimonial} />
       <NotesTeaser notes={notes} />
