@@ -105,4 +105,15 @@ describe("career graph, skills and contract", () => {
       "true",
     );
   });
+
+  // Catches: the approved default (contract code view after hydration) regressing to plain words, or the
+  // swap breaking the toggle back to plain words.
+  it("shows the code view first once mounted and can switch back to plain words", () => {
+    render(<ContractSection site={site} />);
+    expect(screen.getByRole("img", { name: site.labels.contract.codeAria })).toHaveTextContent(site.contract.promises[3]);
+    expect(screen.getByRole("button", { name: site.labels.contract.toggleContract })).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(screen.getByRole("button", { name: site.labels.contract.togglePlain }));
+    expect(screen.getByText(site.contract.promises[3])).toBeInTheDocument();
+    expect(screen.queryByRole("img", { name: site.labels.contract.codeAria })).not.toBeInTheDocument();
+  });
 });

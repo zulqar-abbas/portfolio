@@ -283,13 +283,14 @@ const raw: unknown = {
       "I own it from the plan to production",
       "If something slips, you hear it from me first",
       "I don't hand over code nobody else can maintain",
+      "I don't just promise. I deliver.",
     ],
   },
   recognition: [
     { title: "Promoted in year one", detail: "Dubizzle Labs, 2021" },
-    { title: "Top performer", detail: "Both Terminal Bench projects, Turing" },
-    { title: "Taught the team", detail: "Ran an internal workshop on AI-native engineering" },
-    { title: "Hired for it", detail: "A recruitment cycle across 20+ candidates, AI tooling as a real skill" },
+    { title: "Top performer", detail: "both Terminal Bench projects, Turing" },
+    { title: "Built the team's AI workflow", detail: "Claude Code skills, hooks and a verifier agent, then taught it" },
+    { title: "Built the team", detail: "hired across DevOps, data, AI and senior engineering, 20+ candidates" },
   ],
   sections: {
     work: {

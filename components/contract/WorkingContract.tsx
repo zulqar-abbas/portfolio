@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useState, type ReactNode } from "react";
 import type { Site } from "@/lib/site/schema";
 
 type Contract = Site["contract"];
@@ -43,13 +43,16 @@ function codeLines(contract: Contract, labels: ContractLabels): ReactNode[] {
 
 /**
  * "Working with me" card (mockup `.ct`): file-name bar, a two-button view toggle (`aria-pressed`,
- * group label from data), and either the plain-words three columns (DEFAULT, so server HTML and
- * no-JS readers get real `<li>` items; plan Review Focus 1 overrides the mockup) or the typed-contract
- * code view (`<pre role="img">` with `labels.codeAria`). Client component (contract toggle only).
- * Consumer: `ContractSection`.
+ * group label from data), and either the plain-words three columns or the typed-contract
+ * code view (`<pre role="img">` with `labels.codeAria`). The server-rendered state (and no-JS readers)
+ * is plain words, so the HTML has real `<li>` items; once hydrated, an effect switches to the code view,
+ * which is the approved default (W7). The swap is instant (no transition, so `prefers-reduced-motion` is
+ * respected by construction). Client component (contract toggle only). Consumer: `ContractSection`.
  */
 export function WorkingContract({ contract, labels }: { contract: Contract; labels: ContractLabels }) {
   const [view, setView] = useState<View>("plain");
+  // Approved default is the code view; it is applied after mount so the server HTML stays plain words.
+  useEffect(() => setView("contract"), []);
   const toggle: Array<[View, string]> = [
     ["contract", labels.toggleContract],
     ["plain", labels.togglePlain],
