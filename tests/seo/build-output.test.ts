@@ -143,6 +143,18 @@ function htmlFiles(dir = OUT): string[] {
   });
 }
 
+describe("case study kickers (build output)", () => {
+  // Catches: the page kicker (pageKicker, "Case study · WOW AI · 2026") and the home card kicker
+  // ("WOW AI · 2026 · Tech lead") drifting into each other, so the page gains the role or the card loses it.
+  it("engine page header and home card use their own kickers", () => {
+    const kick = (html: string, cls: string): string[] =>
+      [...html.matchAll(new RegExp(`<span class="${cls}">([\\s\\S]*?)</span>`, "g"))].map((m) => m[1].replaceAll("<!-- -->", ""));
+    expect(kick(engine(), "cs-kick")).toEqual(["Case study · WOW AI · 2026"]);
+    expect(kick(home(), "wk-kick")).toContain("WOW AI · 2026 · Tech lead");
+    expect(kick(home(), "wk-kick").some((k) => k.startsWith("Case study"))).toBe(false);
+  });
+});
+
 describe("copy rules on every exported page (build output)", () => {
   // Catches: a copy rule broken in MDX prose or case study data, which the home-only unit tests never see.
   it("no page has an em dash, Tencent, or job-hunting phrases (scripts stripped)", () => {

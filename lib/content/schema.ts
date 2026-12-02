@@ -13,7 +13,8 @@ const text = z.string().trim().min(1);
  *
  * Behaviour: `.strict()` so unknown or misspelled keys fail the build. `role`, `when`, `team`,
  * `lede` and `tldr` are required only when `hasPage` is true (card-only studies take role/when
- * from their kicker). `draft` defaults to false.
+ * from their kicker). `kicker` is the home card kicker; `pageKicker` (optional) overrides it in the case
+ * page header (page shows `labels.kickerPrefix` + `pageKicker ?? kicker`). `draft` defaults to false.
  * Consumers: `lib/content/caseStudies.ts` (validation), Task 7 CaseCard, Task 8 home, Task 9 page.
  */
 export const caseStudyMetaSchema = z
@@ -21,6 +22,7 @@ export const caseStudyMetaSchema = z
     slug: text,
     title: text,
     kicker: text,
+    pageKicker: text.optional(),
     role: text.optional(),
     when: text.optional(),
     team: text.optional(),

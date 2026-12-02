@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 /**
- * Case study page (mockup `CASE()`): back link, header (kicker, h1, lede, Role/When/Team/Stack),
+ * Case study page (mockup `CASE()`): back link, header (page kicker, h1, lede, Role/When/Team/Stack),
  * TL;DR box, main visual with optional caption, the MDX body from `content/work/<slug>.mdx`, then
  * `NextStudy`. Frontmatter comes from `loadCaseStudies()`; the body is a template-literal dynamic import,
  * so the bundler includes every `content/work/*.mdx` (only this slug's is rendered). Server component.
@@ -60,7 +60,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
       </a>
       <header className="cs-head">
         <span className="cs-kick">
-          {labels.kickerPrefix} · {study.kicker}
+          {labels.kickerPrefix} · {study.pageKicker ?? study.kicker}
         </span>
         <h1>{study.title}</h1>
         <p className="cs-lede">{study.lede}</p>
