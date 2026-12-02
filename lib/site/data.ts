@@ -305,6 +305,9 @@ const raw: unknown = {
       kickerPrefix: "Case study",
       allWork: "All work",
       nextCaseStudy: "Next case study",
+      decisionPrefix: "D",
+      before: "Before",
+      after: "After",
     },
     social: { linkedin: "LinkedIn", github: "GitHub" },
     home: { proofAria: "At a glance", footerLinksAria: "Elsewhere" },
@@ -312,6 +315,7 @@ const raw: unknown = {
   visuals: {
     "engine-anim": {
       imageAlt: "WOW Webinar homepage",
+      caption: "wow-webinar.com, the product the pipeline powers.",
       chipTitle: "Startup check · illustration",
       lines: [
         { kind: "ok", text: "41 handoffs match" },
@@ -339,7 +343,6 @@ const raw: unknown = {
       label: "Illustration",
       lines: ["[Placeholder: pending workshop]"],
     },
-    caseFigureCaption: "wow-webinar.com, the product the pipeline powers.",
   },
   meta: {
     title: "Zulqarnain Abbas · Senior AI Engineer & Tech Lead",

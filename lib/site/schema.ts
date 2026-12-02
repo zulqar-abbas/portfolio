@@ -127,6 +127,9 @@ export const siteSchema = z
             kickerPrefix: text,
             allWork: text,
             nextCaseStudy: text,
+            decisionPrefix: text,
+            before: text,
+            after: text,
           })
           .strict(),
         social: z.object({ linkedin: text, github: text }).strict(),
@@ -135,7 +138,7 @@ export const siteSchema = z
       .strict(),
     visuals: z
       .object({
-        "engine-anim": z.object({ imageAlt: text, chipTitle: text, lines: z.array(visualLine).min(1) }).strict(),
+        "engine-anim": z.object({ imageAlt: text, chipTitle: text, lines: z.array(visualLine).min(1), caption: text.optional() }).strict(),
         "ads-anim": z
           .object({
             label: text,
@@ -149,7 +152,6 @@ export const siteSchema = z
           })
           .strict(),
         "studio-anim": z.object({ label: text, lines: z.array(text).min(1) }).strict(),
-        caseFigureCaption: text,
       })
       .strict(),
     meta: z.object({ title: text, description: text }).strict(),
