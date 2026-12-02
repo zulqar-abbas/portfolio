@@ -1,5 +1,5 @@
 import type { Role, Site, YearMonth } from "@/lib/site/schema";
-import { AXIS, barGeometry, labelSide, toPercent } from "./scale";
+import { type Axis, axisFor, barGeometry, labelSide, toPercent } from "./scale";
 
 /** Bar position on the axis, in percent (rounded to 2 decimals). `leadAt` is % of the bar's own width. */
 export interface BarView {
@@ -76,8 +76,8 @@ export function formatMonth(ym: YearMonth, months: readonly string[]): string {
   return `${months[month - 1]} ${year}`;
 }
 
-function bar(role: Role, now: YearMonth): BarView {
-  const g = barGeometry(role, now);
+function bar(role: Role, now: YearMonth, axis: Axis): BarView {
+  const g = barGeometry(role, now, axis);
   const base = { left: round2(g.left), width: round2(g.width) };
   return g.leadAt === undefined ? base : { ...base, leadAt: round2(g.leadAt) };
 }
@@ -95,14 +95,16 @@ function monthSpan(role: Role, months: readonly string[], nowLabel: string): str
 
 /**
  * Builds every view model the career section renders, from validated site data and the build-time
- * `now` (R8; never read a clock here). Geometry comes from `barGeometry` / `labelSide`; percentages
+ * `now` (R8; never read a clock here). The axis is `axisFor(now)` (Jan 2019 to January after `now`,
+ * R27), and the year ticks run over that same axis. Geometry comes from `barGeometry` / `labelSide`; percentages
  * are rounded to 2 decimals so server HTML stays small and hydration-stable. Role order is kept
  * (data order = top to bottom). Pure. Consumer: `components/career/CareerSection.tsx`.
  */
 export function buildCareerViews(site: Site, now: YearMonth): CareerViews {
   const { months, now: nowLabel } = site.labels.career;
+  const axis = axisFor(now);
   const graph = site.roles.map((role): GraphRowView => {
-    const b = bar(role, now);
+    const b = bar(role, now, axis);
     return {
       ...b,
       id: role.id,
@@ -116,7 +118,7 @@ export function buildCareerViews(site: Site, now: YearMonth): CareerViews {
   });
   const list = site.roles.map(
     (role): ListRowView => ({
-      ...bar(role, now),
+      ...bar(role, now, axis),
       id: role.id,
       company: role.company,
       title: role.title,
@@ -134,11 +136,11 @@ export function buildCareerViews(site: Site, now: YearMonth): CareerViews {
       leftBehind: role.leftBehind,
     }),
   );
-  const firstYear = splitYm(AXIS.start).year;
-  const lastYear = splitYm(AXIS.end).year;
+  const firstYear = splitYm(axis.start).year;
+  const lastYear = splitYm(axis.end).year;
   const ticks = Array.from({ length: lastYear - firstYear + 1 }, (_, i): AxisTick => {
     const year = firstYear + i;
-    return { year, left: round2(toPercent(`${year}-01`, now)) };
+    return { year, left: round2(toPercent(`${year}-01`, now, axis)) };
   });
   return { graph, list, details, ticks };
 }
