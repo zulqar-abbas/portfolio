@@ -13,6 +13,8 @@
 }
 .stk-sh p { margin: 0; font-size: 14px; color: var(--muted); }
 .stk-col { grid-column: span 2; }
+/* text-wrap: wrap undoes the global h1-h4 `balance` (app/globals.css): the prototype's caption is a plain span,
+   so a two-line name (e.g. "Cloud & front end" just above 1000px) breaks like body text, not balanced. */
 .stk-col h4 { font: inherit; text-wrap: wrap; }
 .stk-col ul {
   margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 7px;

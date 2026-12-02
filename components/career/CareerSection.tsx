@@ -3,13 +3,11 @@ import { Section } from "@/components/ui/Section";
 import { buildCareerViews } from "@/lib/career/views";
 import { anchors } from "@/lib/site/anchors";
 import type { Site, YearMonth } from "@/lib/site/schema";
-import { CareerRow } from "./CareerRow";
+import { CareerRow, pct } from "./CareerRow";
 import "./career.css";
 
 /** Legend order as in the prototype: filled, outlined, dashed. */
 const LEGEND_ORDER = ["lead", "build", "own"] as const;
-
-const pct = (n: number): string => `${n}%`;
 
 /**
  * Home-page career section (R2 prototype `#path`; server component, no client JS): heading and intro from

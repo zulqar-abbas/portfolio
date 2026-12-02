@@ -6,7 +6,11 @@ export interface CareerRowLabels {
   leftBehind: string;
 }
 
-const pct = (n: number): string => `${n}%`;
+/**
+ * A percentage of the career axis as a CSS length (`12.5` → `"12.5%"`). Used for bar insets/widths here and
+ * for the year-tick insets in `CareerSection`.
+ */
+export const pct = (n: number): string => `${n}%`;
 
 /**
  * One career role as a native `<details>` row (R2 prototype `.row`, server component, no JS). The `<summary>`
