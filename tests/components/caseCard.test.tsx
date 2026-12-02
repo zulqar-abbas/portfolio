@@ -45,6 +45,18 @@ describe("CaseCard", () => {
     expect(screen.getByRole("link", { name: site.labels.work.readCaseStudy })).toHaveAttribute("href", "/work/engine/");
   });
 
+  // Catches: the lighter card (R37) regressing to the heavy one, with the summary and problem paragraph back
+  // above the result line instead of kicker, title and one result line only.
+  it("shows kicker, title and the outcome as the only copy, without summary or problem", () => {
+    const { container } = render(<CaseCard study={study({ kicker: "K", title: "T", outcome: "Out." })} />);
+    expect(screen.getByText("K")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "T" })).toBeInTheDocument();
+    expect(screen.getByText("Out.")).toHaveClass("wk-result");
+    expect(screen.queryByText(/Sample summary/)).toBeNull();
+    expect(screen.queryByText(/Sample problem/)).toBeNull();
+    expect(container.querySelectorAll(".wk-txt p")).toHaveLength(1);
+  });
+
   // Catches: the "Next case study" anchor (/#<slug>) landing nowhere because the card has no id.
   it("gives the card root id = slug", () => {
     const { container } = render(<CaseCard study={study({ slug: "jebmap" })} />);
