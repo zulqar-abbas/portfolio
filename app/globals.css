@@ -35,15 +35,15 @@
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
   --color-soft: var(--soft);
-  --font-display: var(--font-bricolage), "Arial Black", Arial, sans-serif;
-  --font-sans: var(--font-geist), system-ui, -apple-system, sans-serif;
-  --font-mono: var(--font-jetbrains), ui-monospace, Menlo, monospace;
+  --font-display: var(--font-bricolage, sans-serif), "Arial Black", Arial, sans-serif;
+  --font-sans: var(--font-geist, system-ui), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains, monospace), ui-monospace, Menlo, monospace;
 }
 
 body {
   background: var(--bg);
   color: var(--ink);
-  font-family: var(--font-geist), system-ui, -apple-system, sans-serif;
+  font-family: var(--font-geist, system-ui), system-ui, -apple-system, sans-serif;
   line-height: 1.6;
 }
 

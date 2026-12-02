@@ -6,7 +6,7 @@
 .ct-bar {
   display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
   padding: 10px 14px; border-bottom: 1px solid var(--line);
-  font: 500 12.5px var(--font-jetbrains), ui-monospace, Menlo, monospace; color: var(--muted);
+  font: 500 12.5px var(--font-jetbrains, monospace), ui-monospace, Menlo, monospace; color: var(--muted);
 }
 .ct-view { display: inline-flex; align-items: center; gap: 10px; }
 .ct-view-label { text-transform: uppercase; letter-spacing: 0.08em; font-size: 11.5px; }
@@ -15,7 +15,7 @@
 .ct-radio { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
 .ct-tog label {
   padding: 6px 12px; background: transparent; color: var(--ink); cursor: pointer;
-  font: 500 12.5px var(--font-geist), system-ui, sans-serif;
+  font: 500 12.5px var(--font-geist, system-ui), system-ui, sans-serif;
 }
 .ct-radio:checked + label { background: var(--ink); color: var(--bg); }
 .ct-radio:focus-visible + label { outline: 2px solid var(--accent); outline-offset: -3px; }
@@ -38,7 +38,7 @@
 
 .ct-code {
   margin: 0; padding: 22px clamp(16px, 3cqi, 30px); overflow-x: auto; white-space: pre; color: var(--ink);
-  font: 400 clamp(12.5px, 1.45cqi, 15px) / 1.75 var(--font-jetbrains), ui-monospace, Menlo, monospace;
+  font: 400 clamp(12.5px, 1.45cqi, 15px) / 1.75 var(--font-jetbrains, monospace), ui-monospace, Menlo, monospace;
 }
 @container (max-width: 560px) {
   .ct-code { white-space: pre-wrap; font-size: 12px; padding-inline: 14px; }
@@ -58,7 +58,7 @@
 }
 .ct-cap {
   display: block; margin-bottom: 6px;
-  font: 500 11.5px var(--font-jetbrains), ui-monospace, Menlo, monospace; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent);
+  font: 500 11.5px var(--font-jetbrains, monospace), ui-monospace, Menlo, monospace; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent);
 }
 .ct-cols ul {
   display: flex; flex-direction: column; gap: 8px; margin: 0; padding-inline-start: 18px;
@@ -73,5 +73,5 @@
   .recog { grid-template-columns: 1fr; }
 }
 .recog div { display: flex; flex-direction: column; gap: 2px; padding-block: 18px; padding-inline: 0 16px; }
-.recog b { font: 700 17px / 1.2 var(--font-bricolage), "Arial Black", Arial, sans-serif; }
+.recog b { font: 700 17px / 1.2 var(--font-bricolage, sans-serif), "Arial Black", Arial, sans-serif; }
 .recog span { font-size: 14px; color: var(--muted); }

@@ -4,22 +4,22 @@
 .cs { max-width: 900px; margin-inline: auto; padding: 0 20px 64px; }
 @media (min-width: 640px) { .cs { padding-inline: 40px; } }
 .cs > * { min-width: 0; }
-.cs-back { display: inline-block; margin-block: 28px 8px; font: 500 14px var(--font-jetbrains), ui-monospace, Menlo, monospace; color: var(--muted); text-decoration: none; }
+.cs-back { display: inline-block; margin-block: 28px 8px; font: 500 14px var(--font-jetbrains, monospace), ui-monospace, Menlo, monospace; color: var(--muted); text-decoration: none; }
 .cs-back::before { content: "← "; }
 .cs-back:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
 
 .cs-head { display: flex; flex-direction: column; gap: 16px; padding-block: 20px 28px; }
-.cs-kick { font: 500 12.5px var(--font-jetbrains), ui-monospace, Menlo, monospace; color: var(--accent); text-transform: uppercase; letter-spacing: 0.08em; }
-.cs-head h1 { font: 800 clamp(30px, 5vw, 50px) / 1.08 var(--font-bricolage), "Arial Black", Arial, sans-serif; letter-spacing: -0.035em; overflow-wrap: break-word; }
+.cs-kick { font: 500 12.5px var(--font-jetbrains, monospace), ui-monospace, Menlo, monospace; color: var(--accent); text-transform: uppercase; letter-spacing: 0.08em; }
+.cs-head h1 { font: 800 clamp(30px, 5vw, 50px) / 1.08 var(--font-bricolage, sans-serif), "Arial Black", Arial, sans-serif; letter-spacing: -0.035em; overflow-wrap: break-word; }
 .cs-lede { margin: 0; font-size: 19px; color: var(--muted); max-width: 58ch; }
 .cs-meta { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 8px 0 0; border-block: 1px solid var(--line); }
 @media (max-width: 640px) { .cs-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .cs-meta div { padding-block: 14px; padding-inline: 0 14px; font-size: 14.5px; overflow-wrap: anywhere; }
-.cs-meta dt { font: 500 11px var(--font-jetbrains), ui-monospace, Menlo, monospace; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); margin-bottom: 2px; }
+.cs-meta dt { font: 500 11px var(--font-jetbrains, monospace), ui-monospace, Menlo, monospace; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); margin-bottom: 2px; }
 .cs-meta dd { margin: 0; }
 
 .cs-tldr { border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; background: var(--surface); display: flex; flex-direction: column; gap: 8px; max-width: 66ch; }
-.cs-tldr b { font: 500 11.5px var(--font-jetbrains), ui-monospace, Menlo, monospace; text-transform: uppercase; letter-spacing: 0.07em; color: var(--accent); }
+.cs-tldr b { font: 500 11.5px var(--font-jetbrains, monospace), ui-monospace, Menlo, monospace; text-transform: uppercase; letter-spacing: 0.07em; color: var(--accent); }
 .cs-tldr ul { list-style: disc; margin: 0; padding-inline-start: 18px; display: flex; flex-direction: column; gap: 4px; }
 
 .cs-fig { margin: 24px 0 0; }
@@ -28,20 +28,20 @@
 .cs-fig figcaption { font-size: 13px; color: var(--muted); margin-top: 8px; }
 
 .cs-body { min-width: 0; }
-.cs-h2 { font: 700 clamp(22px, 3vw, 28px) / 1.2 var(--font-bricolage), "Arial Black", Arial, sans-serif; letter-spacing: -0.015em; margin: 44px 0 12px; }
+.cs-h2 { font: 700 clamp(22px, 3vw, 28px) / 1.2 var(--font-bricolage, sans-serif), "Arial Black", Arial, sans-serif; letter-spacing: -0.015em; margin: 44px 0 12px; }
 .cs-p { max-width: 66ch; margin: 0 0 14px; overflow-wrap: anywhere; }
 .cs-list { list-style: revert; margin: 0 0 14px; padding-inline-start: 22px; max-width: 66ch; display: flex; flex-direction: column; gap: 6px; }
 
 .cs-decisions { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
 .cs-decisions li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 12px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
-.cs-decisions b { font: 600 13px / 1.9 var(--font-jetbrains), ui-monospace, Menlo, monospace; color: var(--accent); }
+.cs-decisions b { font: 600 13px / 1.9 var(--font-jetbrains, monospace), ui-monospace, Menlo, monospace; color: var(--accent); }
 .cs-decisions strong { display: block; margin-bottom: 2px; color: var(--ink); }
 .cs-decisions span { color: var(--muted); font-size: 15px; overflow-wrap: anywhere; }
 
 .cs-ba { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 6px; }
 @media (max-width: 640px) { .cs-ba { grid-template-columns: 1fr; } }
 .cs-ba > div { border: 1px solid var(--line); border-radius: 10px; padding: 16px; background: var(--surface); }
-.cs-ba h3 { font: 500 11.5px var(--font-jetbrains), ui-monospace, Menlo, monospace; text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 8px; }
+.cs-ba h3 { font: 500 11.5px var(--font-jetbrains, monospace), ui-monospace, Menlo, monospace; text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 8px; }
 .cs-before h3 { color: var(--muted); }
 .cs-after h3 { color: var(--accent); }
 .cs-ba .cs-list { list-style: disc; font-size: 15px; margin: 0; padding-inline-start: 18px; }
@@ -50,7 +50,7 @@
 
 .cs-numbers { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); border-block: 1px solid var(--line); }
 .cs-numbers li { display: flex; flex-direction: column; gap: 4px; padding-block: 16px; padding-inline: 0 14px; min-width: 0; }
-.cs-numbers strong { font: 800 clamp(28px, 4vw, 38px) / 1.05 var(--font-bricolage), "Arial Black", Arial, sans-serif; letter-spacing: -0.03em; color: var(--accent); overflow-wrap: anywhere; }
+.cs-numbers strong { font: 800 clamp(28px, 4vw, 38px) / 1.05 var(--font-bricolage, sans-serif), "Arial Black", Arial, sans-serif; letter-spacing: -0.03em; color: var(--accent); overflow-wrap: anywhere; }
 .cs-numbers span { font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
 
 .cs-mypart { background: var(--soft); border-radius: 10px; padding: 16px 18px; max-width: 66ch; }
@@ -63,4 +63,4 @@
 .cs-next-link { text-align: start; }
 .cs-next-link small { text-align: start; }
 .cs-next-link::after { content: " →"; color: var(--accent); }
-.cs-next small { display: block; font: 400 12px var(--font-jetbrains), ui-monospace, Menlo, monospace; color: var(--muted); }
+.cs-next small { display: block; font: 400 12px var(--font-jetbrains, monospace), ui-monospace, Menlo, monospace; color: var(--muted); }
