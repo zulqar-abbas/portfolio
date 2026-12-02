@@ -17,7 +17,9 @@ import "./work.css";
  * `<h3>` context), nothing interactive is nested, and its focus ring stays on the visible link text. Cursor
  * markers (no copy): the link and the stage carry `data-cursor="snap"` and the card `data-cursor-area`, so
  * `components/ui/Cursor.tsx` wraps the stage while the pointer is over it (the overlay reports the link as the
- * event target there). Without a page there is no link and no marker.
+ * event target there). The link's `aria-describedby` points at the card's `<h3>` (`<slug>-title`), so the four identical link names
+ * stay distinguishable in a screen reader's link list (name unchanged, description added). Without a page there is
+ * no link and no marker.
  * Consumers: `components/home/SelectedWork.tsx` (the 2x2 grid, `.wk-cases`). Styles in `work.css`.
  */
 export function CaseCard({ study }: { study: CaseStudy }) {
@@ -32,10 +34,13 @@ export function CaseCard({ study }: { study: CaseStudy }) {
       </div>
       <div className="wk-txt">
         <span className="kick">{study.kicker}</span>
-        <h3>{study.title}</h3>
+        <h3 id={`${study.slug}-title`}>{study.title}</h3>
         <p className="result">{study.outcome}</p>
         {study.hasPage ? (
-          <a className="more" href={`/work/${study.slug}/`} data-cursor="snap">
+          <a className="more" href={`/work/${study.slug}/`}
+            data-cursor="snap"
+            aria-describedby={`${study.slug}-title`}
+          >
             {site.labels.work.readCaseStudy}
             <span className="ar" aria-hidden="true">
               →

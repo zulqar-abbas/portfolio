@@ -45,6 +45,16 @@ describe("CaseCard", () => {
     expect(screen.getByRole("link", { name: site.labels.work.readCaseStudy })).toHaveAttribute("href", "/work/engine/");
   });
 
+  // Catches: the four identical "Read the case study" links being indistinguishable in a screen reader's link
+  // list (no description), or described by another card's heading.
+  it.each(["engine", "ads", "jebmap", "studio"])("the %s link is described by its own card heading", (slug) => {
+    const study = loaded(slug);
+    render(<CaseCard study={study} />);
+    const link = screen.getByRole("link", { name: site.labels.work.readCaseStudy });
+    expect(link).toHaveAccessibleDescription(study.title);
+    expect(link.getAttribute("aria-describedby")).toBe(`${slug}-title`);
+  });
+
   // Catches: a card linking to the wrong case study, or a second link added for the replay stage (a duplicate tab
   // stop per card for keyboard users); the whole card must click through via its one "Read the case study" link.
   it.each(["engine", "ads", "jebmap", "studio"])("the %s card has exactly one tab stop, linking to its case study", (slug) => {

@@ -43,6 +43,23 @@ test("fine pointer: hovering the header 'Get in touch' wraps the ring around it"
     .toBe("wrapped");
 });
 
+// Catches: the cursor's magnetic-button rule (html.has-cur [data-cursor="magnet"]) replacing the `.btn` transition
+// shorthand and dropping a property it had (the colour/background hover fade), while adding `transform`.
+test("magnetic rule keeps every .btn transition and adds transform", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const read = () => page.locator(HEADER_PILL).evaluate((el) => getComputedStyle(el).transitionProperty.split(", ").sort());
+  const without = await read();
+  await page.mouse.move(700, 450);
+  await page.mouse.move(710, 460);
+  await expect(page.locator("html")).toHaveClass(/\bhas-cur\b/);
+  const withCur = await read();
+  console.log("transition-property without has-cur:", without.join(","), "| with:", withCur.join(","));
+  expect(without.length).toBeGreaterThan(0);
+  for (const prop of without) expect(withCur, `kept ${prop}`).toContain(prop);
+  expect(withCur).toContain("transform");
+});
+
 test.describe("reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
 

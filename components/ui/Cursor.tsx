@@ -75,7 +75,8 @@ function radiusOf(el: HTMLElement): string {
  * shows both and adds `has-cur` to `<html>` (hides the native cursor, text fields keep the I-beam). The dot
  * follows the pointer exactly; the ring eases after it (lerp 0.2) in ONE requestAnimationFrame loop that idles
  * once the ring has settled and runs every frame only while snapped (it reads the target's rect each frame then,
- * so scrolling and the magnetic pull stay wrapped). Snapped: the ring takes the element's box + 6px and its radius,
+ * so scrolling and the magnetic pull stay wrapped; a snapped element removed from the DOM sends the ring back to rest
+ * and releases the magnet). Snapped: the ring takes the element's box + 6px and its radius,
  * fills 10% accent, and the dot fades (CSS). `data-cursor="magnet"` elements (the `.btn` pills) also lean towards
  * the pointer (18% / 25% of its offset from their centre, `transform` only) and ease back on leave. Inside a
  * `[data-cursor-inv]` band (the always-dark footer) both layers take that band's light accent. Leaving the
@@ -126,7 +127,7 @@ function CursorLayer() {
     };
 
     const pull = () => {
-      if (!magnet) return;
+      if (!magnet?.isConnected) return;
       const r = magnet.getBoundingClientRect();
       const dx = x - (r.left + r.width / 2);
       const dy = y - (r.top + r.height / 2);
@@ -134,6 +135,11 @@ function CursorLayer() {
     };
 
     const frame = () => {
+      // The snapped element was removed while the pointer is still: its rect is all zeros, so go back to rest.
+      if (target.el && !target.el.isConnected) {
+        release();
+        apply({ mode: "rest", el: null });
+      }
       let cx = x;
       let cy = y;
       let w = REST;

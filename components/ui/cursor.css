@@ -30,7 +30,8 @@
    the specificity above component rules such as `.btn { cursor: pointer }`. */
 html.has-cur,
 html.has-cur :not(input, textarea, select, [contenteditable]) { cursor: none; }
-/* Magnetic buttons ease back when the pointer leaves (transform only, so layout never moves). */
+/* Magnetic buttons ease back when the pointer leaves (transform only, so layout never moves). This repeats every
+   transition `.btn` has in app/globals.css (`background 0.2s, color 0.2s`) and adds `transform`: keep the two in step. */
 html.has-cur [data-cursor="magnet"] {
   transition: background 0.2s, color 0.2s, transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
