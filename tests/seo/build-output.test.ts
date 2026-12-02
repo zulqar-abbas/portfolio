@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { site } from "@/lib/site/data";
 
 const OUT = path.resolve(__dirname, "../../out");
 
@@ -101,6 +102,13 @@ describe("sitemap, robots, manifest and JSON-LD (build output)", () => {
       const rel = new URL(src, "https://x.test").pathname.slice(1);
       expect(fs.existsSync(path.join(OUT, rel)), `out/${rel} (from ${src})`).toBe(true);
     }
+  });
+
+  // Catches: the 404 page showing the home page's tab title, so a broken link looks like the home page.
+  it("404 page has its own title from site.notFound", () => {
+    const title = /<title>([^<]*)<\/title>/.exec(readOut("404.html").toString("utf8"))?.[1];
+    // React escapes apostrophes in static markup.
+    expect(title).toBe(`${site.notFound.heading} · ${site.name}`.replaceAll("'", "&#x27;"));
   });
 
   // Catches: structured data missing or typed wrong, so search engines can't tell the page is about a person.

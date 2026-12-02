@@ -102,7 +102,7 @@ export const siteSchema = z
             months: z.array(text).length(12),
           })
           .strict(),
-        skills: z.object({ hint: text, usedAt: text, clear: text }).strict(),
+        skills: z.object({ hint: text, usedAt: text, clear: text, countOne: text, countMany: text }).strict(),
         contract: z
           .object({
             fileName: text,
@@ -127,6 +127,7 @@ export const siteSchema = z
             kickerPrefix: text,
             allWork: text,
             nextCaseStudy: text,
+            moreWorkAria: text,
             decisionPrefix: text,
             before: text,
             after: text,

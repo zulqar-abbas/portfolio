@@ -62,6 +62,8 @@
 .hm-foot .ce-status { color: inherit; }
 .hm-foot .hm-pill { background: var(--bg); color: var(--ink); border-color: var(--bg); }
 .hm-foot .hm-sec { background: transparent; color: var(--bg); border-color: var(--bg); }
+/* The band is --ink, so the default --accent ring is too faint there; --bg on --ink is ≥ 3:1 in both themes. */
+.hm-foot :focus-visible { outline-color: var(--bg); }
 .hm-links { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 15px; opacity: 0.85; }
 .hm-links a { color: inherit; }
 

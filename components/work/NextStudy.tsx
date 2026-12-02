@@ -6,6 +6,8 @@ import { site } from "@/lib/site/data";
  * to the study after `currentSlug` by `order` among ALL published studies, wrapping to the first. Href
  * is `/work/<slug>/` when that study has a page, else the home card anchor `/#<slug>`. `studies` must
  * be the sorted output of `loadCaseStudies()`. Renders only the back link if there is no other study.
+ * Link text comes from `site.labels.caseStudy.allWork` / `nextCaseStudy`; the `<nav>` is labelled by
+ * `moreWorkAria` so it is distinguishable from the header and footer navs.
  * Server component. Consumers: `app/work/[slug]/page.tsx`.
  */
 export function NextStudy({ studies, currentSlug }: { studies: readonly CaseStudy[]; currentSlug: string }) {
@@ -13,7 +15,7 @@ export function NextStudy({ studies, currentSlug }: { studies: readonly CaseStud
   const next = studies.length > 1 && index >= 0 ? studies[(index + 1) % studies.length] : undefined;
   const labels = site.labels.caseStudy;
   return (
-    <nav className="cs-next">
+    <nav className="cs-next" aria-label={labels.moreWorkAria}>
       <a className="cs-back-link" href="/#work">
         {labels.allWork}
       </a>

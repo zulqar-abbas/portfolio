@@ -8,11 +8,16 @@ export interface SkillLabels {
   hint: string;
   usedAt: string;
   clear: string;
+  /** Visually hidden unit after a chip's count of 1 (e.g. "role"), so screen readers don't hear a bare number. */
+  countOne: string;
+  /** Visually hidden unit after any other count (e.g. "roles"). */
+  countMany: string;
 }
 
 /**
  * Skill chips grouped by area (mockup `.sk`) plus the receipt line (`aria-live="polite"`). Each chip
- * is a `<button aria-pressed>` showing the skill and how many roles it appears in; clicking selects it
+ * is a `<button aria-pressed>` showing the skill and how many roles it appears in (the count is followed
+ * by visually hidden `countOne` / `countMany` text, so the accessible name reads "Skill 2 roles"); clicking selects it
  * in `CareerProvider` (dimming non-matching career rows), clicking it again or "Clear" deselects.
  * With no selection the receipt shows the hint. Client component (selection); text arrives in props.
  * Consumer: `SkillsSection`.
@@ -36,6 +41,10 @@ export function SkillReceipts({ groups, labels }: { groups: SkillGroupView[]; la
                   onClick={() => toggleSkill({ name: skill.name, roleIds: skill.roleIds })}
                 >
                   {skill.name} <span className="sk-count">{skill.roleIds.length}</span>
+                  <span className="sk-sr">
+                    {" "}
+                    {skill.roleIds.length === 1 ? labels.countOne : labels.countMany}
+                  </span>
                 </button>
               ))}
             </div>

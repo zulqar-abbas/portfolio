@@ -283,6 +283,8 @@ const raw: unknown = {
       hint: "The small number on each skill is how many roles it shows up in.",
       usedAt: "Used at:",
       clear: "Clear",
+      countOne: "role",
+      countMany: "roles",
     },
     contract: {
       fileName: "working-with-me.ts",
@@ -305,6 +307,7 @@ const raw: unknown = {
       kickerPrefix: "Case study",
       allWork: "All work",
       nextCaseStudy: "Next case study",
+      moreWorkAria: "More work",
       decisionPrefix: "D",
       before: "Before",
       after: "After",

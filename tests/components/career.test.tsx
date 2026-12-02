@@ -76,6 +76,16 @@ describe("career graph, skills and contract", () => {
     expect(dimmed).toHaveLength(0);
   });
 
+  // Catches: screen readers announcing a bare number on skill chips ("BullMQ · Redis 2") with no unit.
+  it("gives each skill chip an accessible name with its role count and unit", () => {
+    renderCareerAndSkills();
+    const { countOne, countMany } = site.labels.skills;
+    for (const skill of site.skillGroups.flatMap((g) => g.skills)) {
+      const unit = skill.roles.length === 1 ? countOne : countMany;
+      expect(screen.getByRole("button", { name: `${skill.name} ${skill.roles.length} ${unit}` })).toBeInTheDocument();
+    }
+  });
+
   // Catches: contract unreadable to non-technical readers or without JS.
   it("renders the contract as plain-words list items in server HTML and toggles to the code view", () => {
     const html = renderToStaticMarkup(<ContractSection site={site} />);

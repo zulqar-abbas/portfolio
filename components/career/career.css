@@ -21,7 +21,13 @@
 }
 .cg-row:hover { background: color-mix(in srgb, var(--soft) 55%, transparent); }
 .cg-row[aria-pressed="true"] { background: var(--soft); }
-.cg-row[data-dim="true"] { opacity: 0.22; }
+/* Dimmed rows (skill selected elsewhere): grey the bar only; label text stays at full contrast
+   (company drops from ink to muted, which is still >= 4.5:1 on bg, surface and soft). */
+.cg-row[data-dim="true"] .cg-bar { background: var(--surface); border-color: var(--line); }
+.cg-row[data-dim="true"] .cg-leadpart { background: var(--line); }
+.cg-row[data-dim="true"] .cg-bar::after { border-inline-start-color: var(--line); }
+.cg-row[data-dim="true"] .cg-lab b,
+.cg-row[data-dim="true"] .cg-flag { color: var(--muted); }
 
 .cg-bar {
   position: absolute; top: 9px; height: 22px; border-radius: 6px;
@@ -71,7 +77,9 @@
   text-align: start; cursor: pointer; font: inherit;
 }
 .cg-li[aria-pressed="true"] { background: var(--soft); }
-.cg-li[data-dim="true"] { opacity: 0.25; }
+.cg-li[data-dim="true"] .cg-trk { opacity: 0.3; } /* decorative track only; text below stays readable */
+.cg-li[data-dim="true"] b,
+.cg-li[data-dim="true"] .cg-li-years { color: var(--muted); }
 .cg-li-top { display: flex; justify-content: space-between; gap: 10px; }
 .cg-li-years { font: 500 12px var(--font-jetbrains), ui-monospace, Menlo, monospace; color: var(--accent); white-space: nowrap; padding-top: 3px; }
 .cg-li-title { font-size: 14px; color: var(--muted); }
