@@ -2,10 +2,11 @@ import type { MDXComponents } from "mdx/types";
 import { After, Before, BeforeAfter } from "@/components/work/BeforeAfter";
 import { Decisions } from "@/components/work/Decisions";
 import { MyPart } from "@/components/work/MyPart";
+import { Note } from "@/components/work/Note";
 
 /**
  * Component map for case study MDX (`content/work/*.mdx`, R16). Maps the wrapper components
- * `Decisions`, `BeforeAfter`/`Before`/`After` and `MyPart`, and gives plain `h2`, `p`, `ol`, `ul`
+ * `Decisions`, `BeforeAfter`/`Before`/`After`, `MyPart` and `Note` (small muted explainer line), and gives plain `h2`, `p`, `ol`, `ul`
  * their case study classes (styled in `components/work/caseStudy.css`). Required by `@next/mdx` at
  * the project root; consumers: `app/work/[slug]/page.tsx` (via the compiled MDX modules).
  * Note: `Decisions` reads its raw `<ol>` children instead of rendering the mapped `ol`.
@@ -21,6 +22,7 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
     Before,
     After,
     MyPart,
+    Note,
     ...components,
   };
 }

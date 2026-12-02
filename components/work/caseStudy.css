@@ -46,6 +46,8 @@
 .cs-after h3 { color: var(--accent); }
 .cs-ba .cs-list { list-style: disc; font-size: 15px; margin: 0; padding-inline-start: 18px; }
 
+.cs-note { max-width: 66ch; margin: 10px 0 0; font-size: 13px; line-height: 1.5; color: var(--muted); overflow-wrap: anywhere; }
+
 .cs-mypart { background: var(--soft); border-radius: 10px; padding: 16px 18px; max-width: 66ch; }
 .cs-mypart .cs-p:last-child { margin-bottom: 0; }
 
