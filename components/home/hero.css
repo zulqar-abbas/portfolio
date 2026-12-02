@@ -80,20 +80,22 @@ html.narrow .portrait .panel { border-radius: 22px; }
 /* animated breakpoint switch (R2d): the portrait, text and numbers glide to their new places inside a view transition
    (HeroLayoutSwitch). The page itself does not cross-fade (root animation off). Text and numbers keep their snapshot
    unscaled at the top-left and swap with a short fade (old out over 0.22s, new in over 0.4s after 0.18s), so the
-   headline never shows as a ghosted double while its box resizes. */
-.portrait { view-transition-name: hero-portrait; }
-.htext { view-transition-name: hero-text; }
-.hero .nums { view-transition-name: hero-nums; }
-::view-transition-group(hero-portrait),
-::view-transition-group(hero-text),
-::view-transition-group(hero-nums) { animation-duration: 0.7s; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
-::view-transition-old(root),
-::view-transition-new(root) { animation: none; }
-::view-transition-old(hero-portrait),
-::view-transition-new(hero-portrait) { height: 100%; object-fit: contain; }
-::view-transition-old(hero-text),
-::view-transition-old(hero-nums) { object-fit: none; object-position: left top; height: 100%; animation: hero-vt-out 0.22s ease both; }
-::view-transition-new(hero-text),
-::view-transition-new(hero-nums) { object-fit: none; object-position: left top; height: 100%; animation: hero-vt-in 0.4s 0.18s ease both; }
+   headline never shows as a ghosted double while its box resizes.
+   Every rule is scoped to the `hero-layout` transition type (HeroLayoutSwitch's HERO_LAYOUT_TRANSITION), so other view
+   transitions keep the browser defaults and never capture the hero by these names. */
+:root:active-view-transition-type(hero-layout) .portrait { view-transition-name: hero-portrait; }
+:root:active-view-transition-type(hero-layout) .htext { view-transition-name: hero-text; }
+:root:active-view-transition-type(hero-layout) .hero .nums { view-transition-name: hero-nums; }
+:root:active-view-transition-type(hero-layout)::view-transition-group(hero-portrait),
+:root:active-view-transition-type(hero-layout)::view-transition-group(hero-text),
+:root:active-view-transition-type(hero-layout)::view-transition-group(hero-nums) { animation-duration: 0.7s; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+:root:active-view-transition-type(hero-layout)::view-transition-old(root),
+:root:active-view-transition-type(hero-layout)::view-transition-new(root) { animation: none; }
+:root:active-view-transition-type(hero-layout)::view-transition-old(hero-portrait),
+:root:active-view-transition-type(hero-layout)::view-transition-new(hero-portrait) { height: 100%; object-fit: contain; }
+:root:active-view-transition-type(hero-layout)::view-transition-old(hero-text),
+:root:active-view-transition-type(hero-layout)::view-transition-old(hero-nums) { object-fit: none; object-position: left top; height: 100%; animation: hero-vt-out 0.22s ease both; }
+:root:active-view-transition-type(hero-layout)::view-transition-new(hero-text),
+:root:active-view-transition-type(hero-layout)::view-transition-new(hero-nums) { object-fit: none; object-position: left top; height: 100%; animation: hero-vt-in 0.4s 0.18s ease both; }
 @keyframes hero-vt-out { to { opacity: 0; } }
 @keyframes hero-vt-in { from { opacity: 0; } }

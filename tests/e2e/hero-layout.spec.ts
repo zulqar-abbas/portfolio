@@ -46,15 +46,21 @@ test.describe("without JavaScript", () => {
   });
 });
 
-/** Stubs `document.startViewTransition` before any page script runs and counts its calls on `window.__vtCalls`. */
+/**
+ * Stubs `document.startViewTransition` before any page script runs: counts its calls on `window.__vtCalls` and records
+ * the transition types of each call on `window.__vtTypes`. Accepts both the callback and the `{ update, types }` form.
+ */
 const STUB_VIEW_TRANSITION = () => {
-  const w = window as unknown as { __vtCalls: number };
+  const w = window as unknown as { __vtCalls: number; __vtTypes: string[][] };
   w.__vtCalls = 0;
+  w.__vtTypes = [];
   Object.defineProperty(document, "startViewTransition", {
     configurable: true,
-    value: (cb: () => void) => {
+    value: (arg?: (() => void) | { update?: (() => void) | null; types?: string[] | null }) => {
       w.__vtCalls += 1;
-      cb();
+      const update = typeof arg === "function" ? arg : arg?.update;
+      w.__vtTypes.push(typeof arg === "function" || !arg?.types ? [] : [...arg.types]);
+      update?.();
       const done = Promise.resolve();
       return { finished: done, ready: done, updateCallbackDone: done, skipTransition: () => {} };
     },
@@ -71,8 +77,11 @@ async function crossBreakpoint(page: import("@playwright/test").Page) {
   await page.waitForFunction(() => document.documentElement.classList.contains("narrow"));
   await page.setViewportSize({ width: 1024, height: 900 });
   await page.waitForFunction(() => !document.documentElement.classList.contains("narrow"));
-  const calls = await page.evaluate(() => (window as unknown as { __vtCalls: number }).__vtCalls);
-  return { before, calls };
+  const { calls, types } = await page.evaluate(() => {
+    const w = window as unknown as { __vtCalls: number; __vtTypes: string[][] };
+    return { calls: w.__vtCalls, types: w.__vtTypes };
+  });
+  return { before, calls, types };
 }
 
 // Catches: the breakpoint switch animating under reduced motion (calling startViewTransition regardless of the
@@ -87,9 +96,12 @@ test("reduced motion switches the hero layout without a view transition", async 
 
 // Control for the test above: with motion allowed the same resizes go through startViewTransition (twice), so a
 // zero count under reduced motion means the preference was honoured, not that the stub never ran.
-test("motion allowed switches the hero layout inside a view transition", async ({ page }) => {
+// Catches: the switch never animating, or starting untyped transitions (hero.css scopes every hero transition rule to
+// the `hero-layout` type, so an untyped call would fall back to the default root cross-fade).
+test("motion allowed switches the hero layout inside a typed view transition", async ({ page }) => {
   await page.addInitScript(STUB_VIEW_TRANSITION);
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  const { calls } = await crossBreakpoint(page);
+  const { calls, types } = await crossBreakpoint(page);
   expect(calls, "startViewTransition calls with motion allowed").toBe(2);
+  expect(types, "transition types per call").toEqual([["hero-layout"], ["hero-layout"]]);
 });
