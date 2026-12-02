@@ -1,5 +1,15 @@
 @import "tailwindcss";
 
+/* Font stacks: one form everywhere (this file, component CSS and the replay animations).
+   `var(--font-x, <generic>), <named fallbacks...>, <generic>`: the next/font variable comes first, its
+   var() fallback is a single generic family keyword (never a named font), so a missing variable leaves a
+   valid stack instead of dropping the whole declaration; the named fallbacks follow. One stack per font:
+     --font-bricolage  var(--font-bricolage, sans-serif), "Arial Black", Arial, sans-serif
+     --font-geist      var(--font-geist, system-ui), system-ui, -apple-system, sans-serif
+     --font-jetbrains  var(--font-jetbrains, monospace), ui-monospace, Menlo, monospace
+     --font-fraunces   var(--font-fraunces, serif), Georgia, serif            (JebMap replay only)
+     --font-outfit     var(--font-outfit, system-ui), system-ui, -apple-system, sans-serif  (JebMap replay only) */
+
 /* Colour values mirror lib/design/tokens.ts; tests/design/css-tokens.test.ts enforces it. */
 :root {
   color-scheme: light dark;

@@ -15,7 +15,7 @@
 .ct-radio { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
 .ct-tog label {
   padding: 6px 12px; background: transparent; color: var(--ink); cursor: pointer;
-  font: 500 12.5px var(--font-geist, system-ui), system-ui, sans-serif;
+  font: 500 12.5px var(--font-geist, system-ui), system-ui, -apple-system, sans-serif;
 }
 .ct-radio:checked + label { background: var(--ink); color: var(--bg); }
 .ct-radio:focus-visible + label { outline: 2px solid var(--accent); outline-offset: -3px; }

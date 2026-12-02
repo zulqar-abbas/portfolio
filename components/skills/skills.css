@@ -11,7 +11,7 @@
 .sk-chip {
   display: inline-flex; align-items: center; gap: 8px; padding-block: 8px; padding-inline: 14px 8px;
   border: 1.5px solid var(--line); border-radius: 999px; background: var(--bg); color: var(--ink);
-  font: 500 14.5px var(--font-geist, system-ui), system-ui, sans-serif; cursor: pointer; text-align: start;
+  font: 500 14.5px var(--font-geist, system-ui), system-ui, -apple-system, sans-serif; cursor: pointer; text-align: start;
 }
 .sk-chip:hover { border-color: var(--accent); }
 .sk-chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }

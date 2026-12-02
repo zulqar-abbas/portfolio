@@ -19,14 +19,14 @@
 }
 .eg-dots { display: flex; gap: 5px; }
 .eg-dots i { width: 8px; height: 8px; border-radius: 50%; background: #cdd8d7; display: block; }
-.eg-brandmark { display: flex; align-items: center; gap: 6px; font: 700 12px var(--font-bricolage, "Arial Black"), "Arial Black", Arial, sans-serif; color: #10201f; letter-spacing: -0.01em; }
+.eg-brandmark { display: flex; align-items: center; gap: 6px; font: 700 12px var(--font-bricolage, sans-serif), "Arial Black", Arial, sans-serif; color: #10201f; letter-spacing: -0.01em; }
 .eg-brandmark b { font-weight: 800; letter-spacing: 0.02em; }
 .eg-brandmark span { font-weight: 500; color: #55686a; }
 .eg-urlbox {
   flex: 1; display: flex; gap: 8px; align-items: center; background: #fff; border: 1px solid #d5e0df;
   border-radius: 8px; padding-block: 5px; padding-inline: 10px 6px; min-width: 0;
 }
-.eg-typed { font: 500 12px var(--font-jetbrains, ui-monospace), ui-monospace, Menlo, monospace; color: #10201f; white-space: nowrap; overflow: hidden; }
+.eg-typed { font: 500 12px var(--font-jetbrains, monospace), ui-monospace, Menlo, monospace; color: #10201f; white-space: nowrap; overflow: hidden; }
 .eg-placeholder { font-size: 12px; color: #627476; white-space: nowrap; overflow: hidden; }
 .eg-caret { width: 1px; height: 14px; background: #0b6a75; animation: eg-blink 1s steps(1) infinite; }
 @keyframes eg-blink { 50% { opacity: 0; } }
@@ -43,7 +43,7 @@
   background: #f6faf9;
 }
 .eg-st-h { display: flex; justify-content: space-between; align-items: baseline; font: 600 11px var(--font-geist, system-ui), system-ui, -apple-system, sans-serif; color: #10201f; }
-.eg-st-h small { font: 500 10.5px var(--font-jetbrains, ui-monospace), ui-monospace, Menlo, monospace; color: #0b6a75; }
+.eg-st-h small { font: 500 10.5px var(--font-jetbrains, monospace), ui-monospace, Menlo, monospace; color: #0b6a75; }
 .eg-st {
   display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 8px; align-items: center;
   font-size: 12px; color: #7d8f90; opacity: 0.35; transition: opacity 0.3s, color 0.3s;
@@ -66,14 +66,14 @@
 .eg-piece { opacity: 0; transform: translateY(8px); transition: opacity 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .eg-piece.eg-on { opacity: 1; transform: none; }
 .eg-pnav { display: flex; justify-content: space-between; align-items: center; }
-.eg-logo { font: 800 12px var(--font-bricolage, "Arial Black"), "Arial Black", Arial, sans-serif; letter-spacing: -0.01em; color: #9aabac; transition: color 0.4s; }
+.eg-logo { font: 800 12px var(--font-bricolage, sans-serif), "Arial Black", Arial, sans-serif; letter-spacing: -0.01em; color: #9aabac; transition: color 0.4s; }
 .eg-win[data-brand] .eg-logo { color: #1f3350; }
 .eg-reg { font: 600 10px var(--font-geist, system-ui), system-ui, -apple-system, sans-serif; padding: 4px 9px; border-radius: 999px; background: #d7e0df; color: #10201f; transition: background 0.4s; }
 .eg-win[data-brand] .eg-reg { background: #f06b4f; }
-.eg-badge { align-self: flex-start; font: 600 9px var(--font-jetbrains, ui-monospace), ui-monospace, Menlo, monospace; letter-spacing: 0.08em; color: #1f3350; background: #f3e6cf; border-radius: 4px; padding: 2px 6px; }
-.eg-hl { font: 800 25px / 1.02 var(--font-bricolage, "Arial Black"), "Arial Black", Arial, sans-serif; letter-spacing: -0.03em; color: #1f3350; margin: 0; }
+.eg-badge { align-self: flex-start; font: 600 9px var(--font-jetbrains, monospace), ui-monospace, Menlo, monospace; letter-spacing: 0.08em; color: #1f3350; background: #f3e6cf; border-radius: 4px; padding: 2px 6px; }
+.eg-hl { font: 800 25px / 1.02 var(--font-bricolage, sans-serif), "Arial Black", Arial, sans-serif; letter-spacing: -0.03em; color: #1f3350; margin: 0; }
 .eg-sub { font-size: 11.5px; color: #55686a; margin: 0; max-width: 42ch; }
-.eg-meta { display: flex; gap: 8px; font: 500 10.5px var(--font-jetbrains, ui-monospace), ui-monospace, Menlo, monospace; color: #1f3350; }
+.eg-meta { display: flex; gap: 8px; font: 500 10.5px var(--font-jetbrains, monospace), ui-monospace, Menlo, monospace; color: #1f3350; }
 .eg-meta span { background: #eef3f2; border-radius: 4px; padding: 2px 6px; }
 .eg-grid2 { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 12px; align-items: start; }
 .eg-ben { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; font-size: 11px; color: #10201f; }
@@ -87,7 +87,7 @@
 .eg-btn { height: 24px; border-radius: 999px; background: #f06b4f; color: #10201f; font: 600 11px / 24px var(--font-geist, system-ui), system-ui, -apple-system, sans-serif; text-align: center; }
 .eg-quote { font-size: 10.5px; color: #55686a; border-inline-start: 2px solid #f3e6cf; padding-inline-start: 8px; }
 .eg-quote b { color: #9a6614; letter-spacing: 1px; }
-.eg-rem { display: flex; gap: 6px; align-items: center; font: 500 10px var(--font-jetbrains, ui-monospace), ui-monospace, Menlo, monospace; color: #0b6a75; }
+.eg-rem { display: flex; gap: 6px; align-items: center; font: 500 10px var(--font-jetbrains, monospace), ui-monospace, Menlo, monospace; color: #0b6a75; }
 .eg-rem i { width: 16px; height: 12px; border: 1.5px solid #0b6a75; border-radius: 2px; display: block; position: relative; }
 .eg-rem i::after {
   content: ""; position: absolute; inset-inline: 1px; inset-block-start: 1px; height: 5px;

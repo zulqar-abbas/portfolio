@@ -6,9 +6,9 @@
 
 .jm-sc {
   --ind: #4a16a8; --out: #fe7268; --in: #0d7a5f; --tr: #0257bd; --jbg: #f7f7fb; --jink: #1b1530; --jmut: #6f6889; --jline: #e8e6f1;
-  --jm-serif: var(--font-fraunces, Georgia), Georgia, serif;
-  --jm-sans: var(--font-outfit, "Segoe UI"), system-ui, -apple-system, sans-serif;
-  --jm-mono: var(--font-jetbrains, ui-monospace), ui-monospace, Menlo, monospace;
+  --jm-serif: var(--font-fraunces, serif), Georgia, serif;
+  --jm-sans: var(--font-outfit, system-ui), system-ui, -apple-system, sans-serif;
+  --jm-mono: var(--font-jetbrains, monospace), ui-monospace, Menlo, monospace;
   box-sizing: border-box; width: 100%; height: 100%; padding: 22px;
 }
 .jm-sc *, .jm-sc *::before, .jm-sc *::after { box-sizing: border-box; }

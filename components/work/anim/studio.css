@@ -5,9 +5,9 @@
    set per frame on .st-win. */
 
 .st-win {
-  --st-display: var(--font-bricolage, "Arial Black"), "Arial Black", Arial, sans-serif;
+  --st-display: var(--font-bricolage, sans-serif), "Arial Black", Arial, sans-serif;
   --st-body: var(--font-geist, system-ui), system-ui, -apple-system, sans-serif;
-  --st-mono: var(--font-jetbrains, ui-monospace), ui-monospace, Menlo, monospace;
+  --st-mono: var(--font-jetbrains, monospace), ui-monospace, Menlo, monospace;
   box-sizing: border-box; width: 100%; height: 100%; padding: 22px;
 }
 .st-win *, .st-win *::before, .st-win *::after { box-sizing: border-box; }
