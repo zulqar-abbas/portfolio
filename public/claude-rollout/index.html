@@ -1,25 +1,26 @@
 <!doctype html>
 <!--
   Static page served at /claude-rollout/ (Next copies public/ into out/ as is; no React, no site chrome).
-  A seven-slide interactive deck: slide 1 lists what an AI-enablement job post asks for, and each later slide
-  answers one ask with Zulqar's own work (one figure + one interaction each), all vanilla JS at the bottom.
-  Every fact traces to his profile and approved resume (fact-checked 2026-12-03); keep it that way.
-  Colour tokens mirror app/globals.css (Petrol); violet marks agents/automation.
+  An eight-slide interactive deck: slide 1 scores the 13 requirements of an AI-enablement job post (Proof or
+  Proof + plan); each later slide quotes the post, shows Zulqar's own proof (one figure + one interaction) and,
+  where proof is thin, a plan clearly labelled PLAN. Every fact is checked against his profile, approved resume and
+  counts from his own setup (fact-checked 2026-12-03); keep it that way. Vanilla JS at the bottom.
+  Colour tokens mirror app/globals.css (Petrol); violet marks agents/automation, amber marks PLAN.
   The build-output copy-rule test scans this file outside <script> (no em dashes, no job-search phrases);
-  the ASKS/LAYERS/KIT/CASES/ROLES/AUD copy inside the script needs the same care by hand.
+  the REQS/PRODS/RUNGS/BUILDS/CASES/INDS/WEEK/AUD copy inside the script needs the same care by hand.
 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>How I roll out Claude · Zulqarnain Abbas</title>
-<meta name="description" content="What an AI enablement role asks for, answered with Zulqarnain Abbas's own work: his Claude setup, the workshop he built and ran, three real fixes, and what he has shipped. Seven interactive slides.">
+<meta name="description" content="The 13 requirements of an AI enablement role, each matched to Zulqarnain Abbas's own proof: Claude across every product, team rollouts, a workshop he built and ran, and real fixes. Eight interactive slides.">
 <link rel="canonical" href="https://zulqarnainabbas.dev/claude-rollout/">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Zulqarnain Abbas">
 <meta property="og:title" content="How I roll out Claude">
-<meta property="og:description" content="Leading a Claude rollout, training every role, finding where work breaks: answered with my own work. Seven interactive slides.">
+<meta property="og:description" content="13 requirements of an AI enablement role, each matched to my proof, with a plan where I'd go further. Eight interactive slides.">
 <meta property="og:url" content="https://zulqarnainabbas.dev/claude-rollout/">
 <meta property="og:image" content="https://zulqarnainabbas.dev/opengraph-image">
 <meta property="og:image:width" content="1200">
@@ -29,29 +30,30 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Geist:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
 <style>
-/* Layout: a seven-slide horizontal deck. Slide 1 lists what the job post asks for; each later slide answers one ask
-   with one figure + one interaction, from Zulqar's own work. Petrol tokens from the portfolio; violet = automation/agents. */
+/* Layout: eight-slide horizontal deck. Slide 1 = the 13 job requirements as a scorecard (Proof / Proof + plan), each
+   tile jumps to its slide. Every later slide: their words → my proof (one figure, one interaction) → a plan where the
+   proof is thin, always labelled. Petrol tokens from the portfolio; violet = agents/automation; amber = PLAN. */
 :root{
   --bg:#f7faf9;--surface:#eaf1f0;--card:#ffffff;--ink:#0d1f22;--muted:#4f6467;--faint:#626e70;--line:#d6e2e1;
-  --accent:#0b6a75;--accent-ink:#ffffff;--soft:#d9eeec;--auto:#5b4bb7;--auto-soft:#e9e6fb;--warn:#b4500f;--warn-soft:#fbe9dc;
-  --bad:#b42318;--bad-soft:#fde4e1;--hero-accent:#4fc6d2;
+  --accent:#0b6a75;--soft:#d9eeec;--auto:#5b4bb7;--auto-soft:#e9e6fb;--plan:#a14d0b;--plan-soft:#fbeedd;
+  --bad:#b42318;--bad-soft:#fde4e1;--hero-accent:#4fc6d2;--hero-plan:#f0a36b;
   --display:"Bricolage Grotesque","Arial Black",Arial,sans-serif;
   --sans:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;
   --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#0a1517;--surface:#112123;--card:#132729;--ink:#e5f0f0;--muted:#93a9ab;--faint:#7f9799;--line:#1f3436;
-  --accent:#4fc6d2;--accent-ink:#0a1517;--soft:#123236;--auto:#b3a8ff;--auto-soft:#25214a;--warn:#f0a36b;--warn-soft:#3a2416;
-  --bad:#ff8a80;--bad-soft:#3a1a18;--hero-accent:#0b6a75;color-scheme:dark}}
+  --accent:#4fc6d2;--soft:#123236;--auto:#b3a8ff;--auto-soft:#25214a;--plan:#f0a36b;--plan-soft:#3a2416;
+  --bad:#ff8a80;--bad-soft:#3a1a18;--hero-accent:#0b6a75;--hero-plan:#a14d0b;color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0a1517;--surface:#112123;--card:#132729;--ink:#e5f0f0;--muted:#93a9ab;--faint:#7f9799;--line:#1f3436;
-  --accent:#4fc6d2;--accent-ink:#0a1517;--soft:#123236;--auto:#b3a8ff;--auto-soft:#25214a;--warn:#f0a36b;--warn-soft:#3a2416;
-  --bad:#ff8a80;--bad-soft:#3a1a18;--hero-accent:#0b6a75;color-scheme:dark}
+  --accent:#4fc6d2;--soft:#123236;--auto:#b3a8ff;--auto-soft:#25214a;--plan:#f0a36b;--plan-soft:#3a2416;
+  --bad:#ff8a80;--bad-soft:#3a1a18;--hero-accent:#0b6a75;--hero-plan:#a14d0b;color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 img{max-width:100%}
 html{-webkit-text-size-adjust:100%}
-.top{max-width:1040px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-top:calc(16px + env(safe-area-inset-top,0px));display:flex;justify-content:space-between;align-items:center;gap:12px}
+.top{max-width:1060px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-top:calc(16px + env(safe-area-inset-top,0px));display:flex;justify-content:space-between;align-items:center;gap:12px}
 .brand{display:inline-flex;align-items:baseline;gap:10px;font:600 15px/1.2 var(--display);color:var(--ink);text-decoration:none}
 .brand small{font:500 12px/1.2 var(--mono);color:var(--faint)}
 .top .more{font-size:14px;font-weight:500;color:var(--muted);text-decoration:none}
@@ -62,25 +64,28 @@ p{margin:0}
 a{color:var(--accent)}
 button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.wrap{max-width:1040px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px calc(20px + env(safe-area-inset-bottom,0px))}
+.wrap{max-width:1060px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px calc(20px + env(safe-area-inset-bottom,0px))}
 .kick{font:500 11.5px/1.3 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--faint)}
-.ask{justify-self:start;font:500 11px/1.2 var(--mono);letter-spacing:.05em;color:var(--accent);background:var(--soft);padding:6px 9px;border-radius:7px;display:inline-flex;gap:6px;align-items:center;max-width:100%}
-.ask::before{content:"YOUR POST";color:var(--faint)}
 .num{font-variant-numeric:tabular-nums}
 .ic{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .hint{font:500 11px/1.2 var(--mono);color:var(--faint);letter-spacing:.04em;display:inline-flex;align-items:center;gap:6px}
 .hint::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent);animation:ping 1.6s ease-out infinite}
 @keyframes ping{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 60%,transparent)}100%{box-shadow:0 0 0 8px transparent}}
-.tagline{font-size:14px;color:var(--muted)}
-.tagline b{color:var(--ink);font-weight:600}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.tag{font:500 10.5px/1 var(--mono);letter-spacing:.06em;padding:5px 7px;border-radius:6px;white-space:nowrap;display:inline-block}
+.tag.p{color:var(--accent);background:var(--soft)}
+.tag.pl{color:var(--plan);background:var(--plan-soft)}
 
 /* deck shell */
 .deck{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;scrollbar-width:none;outline:none}
 .deck::-webkit-scrollbar{display:none}
-.slide{flex:0 0 100%;min-width:0;scroll-snap-align:center;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(20px,3.4vw,40px);display:flex;flex-direction:column;gap:16px;min-height:min(620px,calc(100svh - 120px))}
-.sh{display:grid;gap:8px}
-.sh h2{font-size:clamp(24px,3vw,36px);line-height:1.08;font-weight:800}
-.body{flex:1;display:grid;align-content:center;gap:16px;min-height:0}
+.slide{flex:0 0 100%;min-width:0;scroll-snap-align:center;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(20px,3.2vw,38px);display:flex;flex-direction:column;gap:16px;min-height:min(640px,calc(100svh - 120px))}
+.req{display:grid;gap:6px;padding:12px 14px;border-radius:12px;background:var(--surface);border-inline-start:3px solid var(--accent)}
+.req .rl{font:500 10.5px/1 var(--mono);letter-spacing:.07em;color:var(--faint);text-transform:uppercase;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.req q{display:block;font-size:14.5px;line-height:1.45;quotes:"\201C" "\201D"}
+.sh h2{font-size:clamp(23px,2.9vw,34px);line-height:1.08;font-weight:800}
+.body{flex:1;display:grid;align-content:center;gap:14px;min-height:0}
 .nav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px}
 .navb{width:46px;height:46px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);display:grid;place-items:center}
 .navb svg{width:20px;height:20px}
@@ -90,170 +95,186 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pips button[aria-current="true"]{width:28px;background:var(--ink)}
 .count{font:500 12px/1 var(--mono);color:var(--faint)}
 .seg{display:inline-flex;padding:4px;border-radius:999px;background:var(--surface);border:1px solid var(--line);gap:2px;flex-wrap:wrap;justify-self:start}
-.seg button{border:0;background:transparent;padding:8px 14px;border-radius:999px;font-weight:500;font-size:14px;color:var(--muted);white-space:nowrap;transition:background .2s,color .2s}
+.seg button{border:0;background:transparent;padding:8px 13px;border-radius:999px;font-weight:500;font-size:14px;color:var(--muted);white-space:nowrap;transition:background .2s,color .2s}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.planbox{border:1.5px dashed color-mix(in srgb,var(--plan) 55%,transparent);border-radius:14px;padding:14px;display:grid;gap:10px;background:color-mix(in srgb,var(--plan-soft) 45%,transparent)}
+.planbox .ph{display:flex;gap:8px;align-items:center;font-weight:600;flex-wrap:wrap}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:760px){.split{grid-template-columns:1fr}}
 
-/* 1 title: the job post as a menu */
+/* 1 scorecard */
 .s1{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .s1 .kick{color:color-mix(in srgb,var(--bg) 62%,transparent)}
-.s1 h1{font-size:clamp(28px,3.8vw,48px);line-height:1.04;font-weight:800;max-width:20ch}
+.s1 h1{font-size:clamp(28px,3.6vw,46px);line-height:1.04;font-weight:800;max-width:22ch}
 .s1 h1 em{font-style:normal;color:var(--hero-accent)}
-.s1 .who{font-size:15px;color:color-mix(in srgb,var(--bg) 72%,transparent)}
-.s1 .who b{color:var(--bg);font-weight:600}
-.asks{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.asks button{width:100%;display:grid;grid-template-columns:34px minmax(0,1fr) 20px;gap:12px;align-items:center;text-align:start;padding:12px 14px;border-radius:14px;border:1px solid color-mix(in srgb,var(--bg) 18%,transparent);background:color-mix(in srgb,var(--bg) 6%,transparent);color:var(--bg);transition:background .2s,border-color .2s,transform .2s}
-.asks button:hover{background:color-mix(in srgb,var(--bg) 12%,transparent);border-color:var(--hero-accent);transform:translateY(-1px)}
-.asks .n{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--hero-accent);color:var(--ink);font:800 15px/1 var(--display)}
-.asks b{display:block;font-weight:600;font-size:15px;line-height:1.25}
-.asks small{display:block;font-size:12.5px;color:color-mix(in srgb,var(--bg) 62%,transparent);margin-top:2px}
-.asks .go{width:18px;height:18px;color:var(--hero-accent)}
+.score{display:flex;gap:18px;flex-wrap:wrap;align-items:center;font-size:14px;color:color-mix(in srgb,var(--bg) 72%,transparent)}
+.score b{font:800 30px/1 var(--display);color:var(--bg);margin-inline-end:6px}
+.grid13{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.grid13 button{width:100%;height:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;text-align:start;padding:11px 12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--bg) 16%,transparent);background:color-mix(in srgb,var(--bg) 5%,transparent);color:var(--bg);font-size:14px;font-weight:500;line-height:1.3;transition:background .2s,border-color .2s,transform .2s;animation:pop .4s both;animation-delay:var(--d,0s)}
+.grid13 button:hover{background:color-mix(in srgb,var(--bg) 12%,transparent);border-color:var(--hero-accent);transform:translateY(-1px)}
+.grid13 .ok{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--hero-accent);color:var(--ink)}
+.grid13 .ok svg{width:14px;height:14px;stroke-width:2.6}
+.grid13 .ok.pl{background:transparent;color:var(--hero-plan);box-shadow:inset 0 0 0 2px var(--hero-plan)}
+.s1 .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:color-mix(in srgb,var(--bg) 70%,transparent)}
+.s1 .legend span{display:inline-flex;gap:7px;align-items:center}
+.s1 .legend i{width:12px;height:12px;border-radius:50%;display:inline-block;background:var(--hero-accent)}
+.s1 .legend i.pl{background:transparent;box-shadow:inset 0 0 0 2px var(--hero-plan)}
+.s1 .who{font-size:14.5px;color:color-mix(in srgb,var(--bg) 72%,transparent)}
+.s1 .who b{color:var(--bg)}
 .s1 .hint{color:color-mix(in srgb,var(--bg) 62%,transparent)}
 .s1 .hint::before{background:var(--hero-accent)}
-@media (max-width:640px){.asks{grid-template-columns:1fr}.asks button{padding:10px 12px}}
+@media (max-width:820px){.grid13{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:480px){.grid13{grid-template-columns:1fr}.grid13 button{padding:9px 11px}}
 
-/* 2 rollout stack */
-.stackwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:center}
-.stack{display:grid;gap:8px}
-.layer{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:start;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);transition:border-color .2s,background .2s,transform .25s;transform:translateX(calc(var(--i) * 10px))}
-.layer .li{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:var(--surface);color:var(--accent)}
-.layer .li svg{width:22px;height:22px}
-.layer b{font-weight:600}
-.layer .v{font:500 12.5px/1 var(--mono);color:var(--muted)}
-.layer[aria-pressed="true"]{border-color:var(--accent);background:var(--soft)}
-.layer[aria-pressed="true"] .li{background:var(--card)}
-.panel{border-radius:16px;background:var(--surface);padding:20px;display:grid;gap:10px;min-height:190px;align-content:start}
-.panel .big{font:800 clamp(34px,4vw,46px)/1 var(--display);color:var(--accent)}
-.panel .t{font:700 18px/1.2 var(--display)}
-.panel p{color:var(--muted);font-size:15px}
-.result{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;padding:12px 14px;border-radius:12px;border:1px dashed var(--line)}
-.result svg{width:20px;height:20px;color:var(--accent);flex:none;margin-top:2px}
-@media (max-width:760px){.stackwrap{grid-template-columns:1fr}.layer{transform:none}.panel{min-height:0}}
+/* 2 power user */
+.prod{display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px;align-items:stretch}
+.plist{display:grid;gap:6px;align-content:start}
+.pbtn{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;align-items:center;text-align:start;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-weight:600;font-size:14.5px;transition:border-color .2s,background .2s}
+.pbtn .pi{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--soft);color:var(--accent)}
+.pbtn .pi svg{width:20px;height:20px}
+.pbtn[aria-pressed="true"]{border-color:var(--accent);background:var(--soft)}
+.pbtn[aria-pressed="true"] .pi{background:var(--card)}
+.ppanel{border-radius:16px;background:var(--surface);padding:18px;display:grid;gap:14px;align-content:start}
+.pstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pstat{background:var(--card);border-radius:12px;padding:12px;display:grid;gap:4px;animation:pop .4s both;animation-delay:var(--d,0s);min-width:0}
+.pstat b{font:800 clamp(22px,2.6vw,30px)/1 var(--display);color:var(--accent);overflow-wrap:anywhere}
+.pstat span{font-size:13px;color:var(--muted);line-height:1.35}
+.pex{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;line-height:1.5;animation:pop .4s both;animation-delay:.15s}
+.pex svg{width:20px;height:20px;color:var(--accent);flex:none;margin-top:2px}
+.keepup{display:flex;gap:8px;flex-wrap:wrap}
+.keepup span{font-size:13px;padding:7px 10px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+.keepup b{color:var(--accent)}
+@media (max-width:760px){.prod{grid-template-columns:1fr}.plist{grid-template-columns:repeat(2,minmax(0,1fr))}.pbtn{grid-template-columns:30px minmax(0,1fr);padding:8px 10px;font-size:13.5px}.pbtn .pi{width:30px;height:30px}.pstats{grid-template-columns:1fr 1fr 1fr;gap:6px}.pstat{padding:10px}}
 
-/* 3 power user tiles */
-.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.tile{position:relative;border-radius:16px;border:1px solid var(--line);background:var(--surface);padding:18px;display:grid;gap:8px;align-content:start;text-align:start;min-height:200px}
-.tile .tb{font:800 clamp(38px,4.6vw,56px)/1 var(--display)}
-.tile .tl{font-weight:600}
-.tile .td{font-size:14px;color:var(--muted)}
-.tile .ti{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:var(--card);color:var(--accent)}
-.tile.au .ti{color:var(--auto)}
-.tile .ti svg{width:21px;height:21px}
-.meter{display:grid;gap:8px}
-.meter .bar{height:12px;border-radius:999px;background:var(--surface);overflow:hidden}
-.meter .fill{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--auto));border-radius:999px;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
-.slide.on .meter .fill{width:100%}
-.meter .ml{display:flex;justify-content:space-between;font:500 11.5px/1 var(--mono);color:var(--faint)}
-@media (max-width:760px){.tiles{grid-template-columns:1fr}.tile{min-height:0}}
+/* 3 rollout flow */
+.flow3{display:grid;grid-template-columns:minmax(0,1fr) 30px minmax(0,1fr) 30px minmax(0,1fr);gap:8px;align-items:stretch}
+.fstep{border-radius:16px;padding:18px;display:grid;gap:8px;align-content:start;background:var(--surface);animation:pop .45s both;animation-delay:var(--d,0s)}
+.fstep b.n{font:800 clamp(30px,3.6vw,42px)/1 var(--display);color:var(--accent)}
+.fstep .ft{font-weight:600}
+.fstep p{font-size:14px;color:var(--muted)}
+.fstep.v b.n{color:var(--auto)}
+.farr{display:grid;place-items:center;color:var(--faint)}
+.farr svg{width:22px;height:22px}
+.layers{display:flex;flex-wrap:wrap;gap:6px}
+.layers span{font:500 12px/1 var(--mono);padding:7px 9px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
+@media (max-width:760px){.flow3{grid-template-columns:1fr}.farr{transform:rotate(90deg);height:18px}}
 
-/* 4 workshop kit */
-.ws{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
-.ws b{font:700 17px/1.2 var(--display)}
-.roles{display:flex;flex-wrap:wrap;gap:6px}
-.roles span{font:500 12px/1 var(--mono);padding:6px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
-.kit{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.kitem{display:grid;gap:8px;justify-items:start;text-align:start;padding:14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);transition:border-color .2s,background .2s,transform .2s}
-.kitem:hover{transform:translateY(-2px)}
-.kitem .ki{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--soft);color:var(--accent)}
-.kitem .ki svg{width:23px;height:23px}
-.kitem b{font-size:14.5px;font-weight:600;line-height:1.25}
-.kitem[aria-pressed="true"]{border-color:var(--accent);background:var(--soft)}
-.kitem[aria-pressed="true"] .ki{background:var(--card)}
-.kitout{min-height:52px;padding:12px 14px;border-radius:12px;background:var(--surface);font-size:14.5px;display:flex;gap:10px;align-items:center}
-.kitout b{font-weight:600;white-space:nowrap}
-@media (max-width:760px){.kit{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.kitem{grid-template-columns:34px minmax(0,1fr);align-items:center;justify-items:stretch;padding:10px;gap:10px}.kitem:hover{transform:none}.kitem .ki{width:34px;height:34px;border-radius:10px}.kitem .ki svg{width:19px;height:19px}.kitem b{font-size:13px}.kitout{flex-wrap:wrap;gap:4px 10px}.kitout b{white-space:normal}.seg button{padding:7px 11px;font-size:13px}}
+/* 4 training */
+.kitrow{display:flex;flex-wrap:wrap;gap:6px}
+.kitrow span{display:inline-flex;gap:7px;align-items:center;font-size:13.5px;padding:7px 10px;border-radius:10px;background:var(--surface)}
+.kitrow svg{width:16px;height:16px;color:var(--accent)}
+.ladder{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-items:end}
+.rung{text-align:start;border-radius:12px;border:1.5px solid var(--line);background:var(--card);padding:12px;display:grid;gap:4px;align-content:start;transition:border-color .2s,background .2s}
+.rung:nth-child(1){min-height:84px}.rung:nth-child(2){min-height:104px}.rung:nth-child(3){min-height:124px}.rung:nth-child(4){min-height:144px}
+.rung b{font:800 20px/1 var(--display)}
+.rung span{font-size:12.5px;color:var(--muted);line-height:1.3}
+.rung[aria-pressed="true"]{border-color:var(--plan);background:var(--plan-soft)}
+.rungout{font-size:14.5px;min-height:46px}
+.rungout b{font-weight:600}
+@media (max-width:560px){.ladder{grid-template-columns:repeat(2,minmax(0,1fr))}.rung{min-height:0!important}}
 
-/* 5 cases */
-.steps3{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr) 28px minmax(0,1fr);gap:8px;align-items:stretch}
-.st{border-radius:14px;padding:16px;display:grid;gap:8px;align-content:start;animation:pop .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0s)}
-.st .sl{font:500 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase}
-.st p{font-size:15px}
+/* 5 builds */
+.builds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.bld{display:grid;gap:8px;align-content:start;text-align:start;padding:12px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);transition:border-color .2s,background .2s,transform .2s}
+.bld:hover{transform:translateY(-2px)}
+.bld .bi{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:var(--auto-soft);color:var(--auto)}
+.bld.cl .bi{background:var(--soft);color:var(--accent)}
+.bld .bi svg{width:21px;height:21px}
+.bld b{font-size:14px;line-height:1.3}
+.bld small{font:500 10px/1 var(--mono);letter-spacing:.06em;color:var(--faint)}
+.bld[aria-pressed="true"]{border-color:var(--accent);background:var(--soft)}
+.bldout{font-size:14.5px;padding:12px 14px;border-radius:12px;background:var(--surface);min-height:50px}
+.bldout b{font-weight:600}
+.people{display:grid;gap:8px}
+.person{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;align-items:center;font-size:14px}
+.person .pi{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--accent)}
+.person .pi svg{width:19px;height:19px}
+.person b{font-weight:600}
+@media (max-width:760px){.builds{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* 6 cases */
+.steps3{display:grid;grid-template-columns:minmax(0,1fr) 26px minmax(0,1fr) 26px minmax(0,1fr);gap:8px;align-items:stretch}
+.st{border-radius:14px;padding:14px;display:grid;gap:7px;align-content:start;animation:pop .45s both;animation-delay:var(--d,0s)}
+.st .sl{font:500 10.5px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.st p{font-size:14.5px}
 .st.f{background:var(--bad-soft)}.st.f .sl{color:var(--bad)}
 .st.c{background:var(--auto-soft)}.st.c .sl{color:var(--auto)}
 .st.r{background:var(--soft)}.st.r .sl{color:var(--accent)}
-.st .sicon{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--card)}
-.st.f .sicon{color:var(--bad)}.st.c .sicon{color:var(--auto)}.st.r .sicon{color:var(--accent)}
-.st .sicon svg{width:20px;height:20px}
 .arr{display:grid;place-items:center;color:var(--faint);animation:pop .45s both;animation-delay:var(--d,0s)}
-.arr svg{width:22px;height:22px}
-.ba{display:grid;gap:6px;margin-top:4px}
-.ba .row{display:grid;grid-template-columns:52px minmax(0,1fr) 54px;gap:8px;align-items:center;font:500 12px/1 var(--mono);color:var(--muted)}
-.ba .b{height:14px;border-radius:999px;transform-origin:left;animation:grow .9s cubic-bezier(.2,.8,.2,1) both;animation-delay:.35s}
+.arr svg{width:20px;height:20px}
+.ba{display:grid;gap:5px;margin-top:2px}
+.ba .row{display:grid;grid-template-columns:48px minmax(0,1fr) 50px;gap:8px;align-items:center;font:500 12px/1 var(--mono);color:var(--muted)}
+.ba .b{height:12px;border-radius:999px;transform-origin:left;animation:grow .9s cubic-bezier(.2,.8,.2,1) both;animation-delay:.35s}
 .ba .b.o{background:color-mix(in srgb,var(--bad) 55%,var(--card))}
 .ba .b.n{background:var(--accent)}
 .ba .row span:last-child{text-align:end;color:var(--ink)}
 .where{font:500 12px/1.3 var(--mono);color:var(--faint)}
-@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
-@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-@media (max-width:760px){.steps3{grid-template-columns:1fr}.arr{transform:rotate(90deg);height:20px}}
+.plans{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;border:1px dashed var(--line);font-size:14.5px}
+.plans b.n{font:800 28px/1 var(--display);color:var(--accent)}
+@media (max-width:760px){.steps3{grid-template-columns:1fr}.arr{transform:rotate(90deg);height:18px}}
 
-/* 6 built */
-.built{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:18px;align-items:start}
-.blist{display:grid;gap:10px}
-.bcard{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:14px}
-.bcard .bi{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--auto-soft);color:var(--auto)}
-.bcard.cl .bi{background:var(--soft);color:var(--accent)}
-.bcard .bi svg{width:24px;height:24px}
-.bcard b{display:block;font-weight:600}
-.bcard span{font-size:13.5px;color:var(--muted)}
-.bcard .live{font:500 10px/1 var(--mono);letter-spacing:.06em;color:var(--accent);margin-inline-start:6px}
-.dash{border-radius:16px;border:1px solid var(--line);background:var(--surface);padding:16px;display:grid;gap:12px}
-.dash .dh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.dash .dh b{font:700 16px/1.2 var(--display)}
-.indesign{font:500 10.5px/1 var(--mono);letter-spacing:.06em;color:var(--warn);background:var(--warn-soft);padding:5px 8px;border-radius:6px;white-space:nowrap}
-.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.metric{background:var(--card);border-radius:12px;padding:12px;display:grid;gap:8px;animation:pop .4s both;animation-delay:var(--d,0s);min-width:0}
-.metric span{font-size:13.5px;font-weight:500;line-height:1.3}
-.metric svg{width:100%;height:26px}
-.metric .sk{stroke:var(--line);stroke-width:2;fill:none;stroke-dasharray:4 4}
-.dash .foot{font-size:12.5px;color:var(--faint)}
-@media (max-width:760px){.built{grid-template-columns:1fr}}
+/* 7 business sense */
+.inds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.ind{display:grid;gap:6px;padding:12px;border-radius:12px;background:var(--surface);animation:pop .4s both;animation-delay:var(--d,0s);min-width:0}
+.ind svg{width:22px;height:22px;color:var(--accent)}
+.ind b{font-size:13.5px;line-height:1.3}
+.ind span{font-size:12px;color:var(--muted);line-height:1.3}
+.week{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.day{text-align:start;border-radius:10px;border:1.5px solid var(--line);background:var(--card);padding:8px 10px;font:600 13px/1.2 var(--sans);transition:border-color .2s,background .2s}
+.day small{display:block;font:500 10.5px/1 var(--mono);color:var(--faint);margin-bottom:4px}
+.day[aria-pressed="true"]{border-color:var(--plan);background:var(--plan-soft)}
+.dayout{font-size:14.5px;min-height:46px}
+@media (max-width:760px){.inds{grid-template-columns:repeat(2,minmax(0,1fr))}.week{gap:4px}.day{padding:7px 6px;font-size:11.5px}}
 
-/* 7 clients */
-.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:18px;align-items:start}
+/* 8 communication */
 .msg{border-radius:16px;background:var(--surface);padding:16px;display:grid;gap:12px}
 .bubble{background:var(--card);border-radius:14px 14px 14px 4px;padding:14px 16px;font-size:15px;line-height:1.5;border:1px solid var(--line);animation:pop .4s both}
 .bubble .to{display:block;font:500 11px/1 var(--mono);letter-spacing:.05em;color:var(--faint);text-transform:uppercase;margin-bottom:8px}
-.facts{display:grid;gap:8px}
-.fact{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;align-items:center;font-size:14.5px}
+.facts{display:grid;gap:9px}
+.fact{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14.5px}
 .fact .fi{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--soft);color:var(--accent)}
 .fact .fi svg{width:20px;height:20px}
 .fact b{font-weight:600}
-.contact{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-size:15px;border-top:1px solid var(--line);padding-top:14px}
+.cta{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-size:15px;border-top:1px solid var(--line);padding-top:14px}
+.cta .call{font-weight:600}
 .mail{user-select:all;font-weight:500}
-@media (max-width:760px){.two{grid-template-columns:1fr}}
+.tagline{font-size:13.5px;color:var(--muted)}
 
-@media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation:none!important;transition:none!important}
-  .meter .fill{width:100%}
-}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="i-rules" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></symbol>
-  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/></symbol>
-  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
-  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
-  <symbol id="i-box" viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7M12 11v10"/></symbol>
-  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></symbol>
-  <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/><path d="M7.5 15h9"/></symbol>
-  <symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 4v16M7 20h10M6 6h12M3 13l3-7 3 7a3 3 0 0 1-6 0zM15 13l3-7 3 7a3 3 0 0 1-6 0z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/></symbol>
+  <symbol id="i-dash" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 14h3M8 17h6M15 14l2 3 2-5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-desk" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M7 9h5M7 12h8"/></symbol>
+  <symbol id="i-plug" viewBox="0 0 24 24"><path d="M9 3v5M15 3v5M7 8h10v3a5 5 0 0 1-10 0zM12 16v5"/></symbol>
+  <symbol id="i-team" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5a5 5 0 0 1 5 5.5"/></symbol>
   <symbol id="i-slides" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8"/></symbol>
   <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h7"/></symbol>
   <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></symbol>
   <symbol id="i-wand" viewBox="0 0 24 24"><path d="M4 20L15 9M14 4v3M19 9h-3M17.5 5.5l-2 2M18 14v2M20 15h-2"/></symbol>
   <symbol id="i-quiz" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.5V14M12 17.5v.01"/></symbol>
   <symbol id="i-calc" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 18h8"/></symbol>
-  <symbol id="i-code" viewBox="0 0 24 24"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/></symbol>
-  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17v.01"/></symbol>
-  <symbol id="i-tool" viewBox="0 0 24 24"><path d="M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5l-2.5 2.5-2.5-2.5z"/></symbol>
-  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></symbol>
   <symbol id="i-flow" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M7.5 12h4l5-6M11.5 12l5 6"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></symbol>
   <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h7"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></symbol>
+  <symbol id="i-car" viewBox="0 0 24 24"><path d="M5 16V11l2-5h10l2 5v5M3 16h18M7 16v2M17 16v2"/><circle cx="7.5" cy="13" r="1"/><circle cx="16.5" cy="13" r="1"/></symbol>
+  <symbol id="i-crate" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="13" rx="1"/><path d="M4 10h16M9 6v13M15 6v13"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></symbol>
+  <symbol id="i-scissors" viewBox="0 0 24 24"><circle cx="6" cy="7" r="3"/><circle cx="6" cy="17" r="3"/><path d="M8.5 8.5L20 19M8.5 15.5L20 5"/></symbol>
+  <symbol id="i-cart" viewBox="0 0 24 24"><path d="M3 4h2l2.5 11h11l2-8H6.5"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H3z"/><path d="M10 20v-6h4v6"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/></symbol>
   <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.3 7-12a7 7 0 0 0-14 0c0 5.7 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></symbol>
-  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5a5 5 0 0 1 5 5.5"/></symbol>
-  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
   <symbol id="i-go" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
   <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
   <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
@@ -262,62 +283,98 @@ button{font:inherit;color:inherit;cursor:pointer}
 <header class="top"><a class="brand" href="/" aria-label="Zulqarnain Abbas, home page">Zulqarnain Abbas<small>Senior AI Engineer</small></a><a class="more" href="/#work">Case studies</a></header>
 
 <main class="wrap">
-  <div class="deck" id="deck" tabindex="0" aria-roledescription="carousel" aria-label="Your job post, answered with my own work, 7 slides">
+  <div class="deck" id="deck" tabindex="0" aria-roledescription="carousel" aria-label="Your 13 requirements and my proof for each, 8 slides">
 
-    <!-- 1 · the job post as a menu -->
-    <section class="slide s1" aria-label="Slide 1 of 7">
-      <div class="sh">
-        <p class="kick">AI Enablement Consultant &amp; Trainer · your job post, answered</p>
-        <h1>What you're hiring for, and <em>where I've already done it.</em></h1>
+    <!-- 1 · scorecard -->
+    <section class="slide s1" aria-label="Slide 1 of 8">
+      <div style="display:grid;gap:10px">
+        <p class="kick">AI Enablement Consultant &amp; Trainer · Ubiquify Digital</p>
+        <h1>Your 13 requirements. <em>My proof for each.</em></h1>
+        <div class="score"><span><b class="num" id="nProof">7</b>proven by work I've done</span><span><b class="num" id="nPlan">6</b>proven, plus my plan to go further</span></div>
       </div>
       <div class="body">
-        <ul class="asks" id="asks"></ul>
+        <ul class="grid13" id="grid13"></ul>
         <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center">
-          <p class="who"><b>Zulqarnain Abbas</b> · Senior AI Engineer &amp; Tech Lead · Lahore</p>
-          <p class="hint">Tap one, or swipe through</p>
+          <div class="legend"><span><i></i>Proof</span><span><i class="pl"></i>Proof + plan</span></div>
+          <p class="hint">Tap any requirement</p>
+        </div>
+        <p class="who"><b>Zulqarnain Abbas</b> · Senior AI Engineer &amp; Tech Lead · 7+ years · Lahore</p>
+      </div>
+    </section>
+
+    <!-- 2 · Claude power user -->
+    <section class="slide" aria-label="Slide 2 of 8">
+      <div class="req"><span class="rl">Your requirement <span class="tag p">PROOF</span></span><q>A Claude power user who keeps up with new features on their own. You’ll be teaching the tool, so you need to be ahead of it.</q></div>
+      <div class="sh"><h2>I use Claude across the whole product: 222 days this year.</h2></div>
+      <div class="body">
+        <div class="prod">
+          <div class="plist" id="plist"></div>
+          <div class="ppanel" id="ppanel" aria-live="polite"></div>
+        </div>
+        <div class="keepup"><span><b>Ahead of it:</b> I wrote tasks for Terminal Bench 1.0 and 2.0, used to train and judge frontier models. Top performer on both.</span><span><b>Keeping current:</b> I picked replacement models by test scores before the old ones were retired.</span></div>
+      </div>
+    </section>
+
+    <!-- 3 · rollouts -->
+    <section class="slide" aria-label="Slide 3 of 8">
+      <div class="req"><span class="rl">Your requirement <span class="tag p">PROOF</span></span><q>Lead Claude rollouts for client companies, from first setup to everyday use across the business</q></div>
+      <div class="sh"><h2>I've set Claude up for my team and for client codebases, and taken my team to everyday use.</h2></div>
+      <div class="body">
+        <div class="flow3">
+          <div class="fstep" style="--d:0s"><span class="kick">Set up</span><b class="n">My system</b><span class="ft">Claude Code, built to be shared</span><p>Rules, skills, guardrails, review agents, and a one-command install so others can adopt it.</p><div class="layers"><span>CLAUDE.md + 5 rule files</span><span>13 guardrails</span><span>3 skills I wrote</span></div></div>
+          <span class="farr"></span>
+          <div class="fstep" style="--d:.12s"><span class="kick">Everyday use</span><b class="n">My team</b><span class="ft">WOW Webinar</span><p>I drove adoption: Claude Code in daily development, AI-assisted review standards on every pull request, and AI skill assessed in a 20+ candidate hiring round.</p></div>
+          <span class="farr"></span>
+          <div class="fstep v" style="--d:.24s"><span class="kick">Handed over</span><b class="n num">3 + 5</b><span class="ft">Client codebases handed back + products built</span><p>3 existing client codebases made AI-native and handed back. 5 products built AI-native from day one.</p></div>
         </div>
       </div>
     </section>
 
-    <!-- 2 · lead a rollout -->
-    <section class="slide" aria-label="Slide 2 of 7">
-      <div class="sh"><span class="ask">Lead Claude rollouts, from setup to everyday use</span><h2>I built my Claude setup in layers, then drove adoption across my team.</h2></div>
+    <!-- 4 · training + material -->
+    <section class="slide" aria-label="Slide 4 of 8">
+      <div class="req"><span class="rl">Your requirements <span class="tag pl">PROOF + PLAN</span></span><q>Deliver structured training from beginner to advanced: prompting, Skills, Projects, organising work, Claude Code basics, and new features as they ship</q><q>Build and maintain training material, keeping it current as the tools change</q></div>
+      <div class="sh"><h2>I built a Claude workshop for every role and ran it. Here's how I'd grow it.</h2></div>
       <div class="body">
-        <div class="stackwrap">
-          <div class="stack" id="stack"></div>
-          <div class="panel" id="stackPanel" aria-live="polite"></div>
+        <div>
+          <p class="kick" style="margin-bottom:8px">Done · "Adopting Agentic AI to Be 10× Productive" · 60 min · 10 to 25 colleagues · every role</p>
+          <div class="kitrow">
+            <span><svg class="ic"><use href="#i-slides"/></svg>24-slide deck</span><span><svg class="ic"><use href="#i-book"/></svg>Setup guide</span><span><svg class="ic"><use href="#i-list"/></svg>60+ prompts by role</span><span><svg class="ic"><use href="#i-wand"/></svg>CLAUDE.md wizard</span><span><svg class="ic"><use href="#i-quiz"/></svg>Quizzes</span><span><svg class="ic"><use href="#i-calc"/></svg>ROI calculator</span><span><svg class="ic"><use href="#i-code"/></svg>Demo project</span>
+          </div>
         </div>
-        <div class="result"><svg class="ic"><use href="#i-check"/></svg><span>The result at WOW Webinar: <b>Claude Code in daily development</b>, AI-assisted review standards on every pull request, and AI skill assessed in our last hiring round.</span></div>
-      </div>
-    </section>
-
-    <!-- 3 · power user -->
-    <section class="slide" aria-label="Slide 3 of 7">
-      <div class="sh"><span class="ask">A Claude power user who keeps up on their own</span><h2>I live in Claude, and I've written tasks for the benchmarks models are judged on.</h2></div>
-      <div class="body">
-        <div class="tiles">
-          <div class="tile"><span class="ti"><svg class="ic"><use href="#i-chat"/></svg></span><span class="tb num" data-count="8515">8,515</span><span class="tl">prompts to Claude Code</span><span class="td">Over 217 active days, Feb to Nov 2026. About 39 a day.</span></div>
-          <div class="tile au"><span class="ti"><svg class="ic"><use href="#i-flask"/></svg></span><span class="tb num" data-count="2">2</span><span class="tl">AI benchmarks I wrote tasks for</span><span class="td">Terminal Bench 1.0 and 2.0, used to train and judge frontier models. Top performer on both.</span></div>
-          <div class="tile"><span class="ti"><svg class="ic"><use href="#i-scale"/></svg></span><span class="tb num" data-count="1">1</span><span class="tl">scored bake-off to swap models</span><span class="td">When our models were being retired, I picked the replacements by test scores, not by feel.</span></div>
+        <div class="planbox">
+          <div class="ph"><span class="tag pl">PLAN</span>How I'd turn it into your beginner-to-advanced track</div>
+          <div class="ladder" id="ladder"></div>
+          <p class="rungout" id="rungOut" aria-live="polite"></p>
         </div>
-        <div class="meter" aria-hidden="true"><div class="bar"><div class="fill"></div></div><div class="ml"><span>Feb 2026</span><span>Active days</span><span>Nov 2026</span></div></div>
       </div>
     </section>
 
-    <!-- 4 · training -->
-    <section class="slide" aria-label="Slide 4 of 7">
-      <div class="sh"><span class="ask">Structured training, and the material behind it</span><h2>I built a Claude workshop for every role, and ran it.</h2></div>
+    <!-- 5 · sessions, builds, go-to -->
+    <section class="slide" aria-label="Slide 5 of 8">
+      <div class="req"><span class="rl">Your requirements <span class="tag pl">PROOF + PLAN</span></span><q>Run hands-on working sessions with individual departments, and 1:1s with small teams and executives: building dashboards, artifacts and automations around their real work</q><q>Act as the client’s go-to person for AI questions during the engagement</q></div>
+      <div class="sh"><h2>I build around people's real work, and I'm the one they ask.</h2></div>
       <div class="body">
-        <div class="ws"><b>"Adopting Agentic AI to Be 10× Productive"</b><span class="tagline"><b>60 min</b> · hands-on · <b>10 to 25</b> colleagues</span></div>
-        <div class="roles"><span>Engineering</span><span>Business</span><span>Ops</span><span>Leadership</span></div>
-        <div class="kit" id="kit"></div>
-        <div class="kitout" id="kitOut" aria-live="polite"></div>
+        <div class="split">
+          <div style="display:grid;gap:10px">
+            <div class="builds" id="builds"></div>
+            <div class="bldout" id="bldOut" aria-live="polite"></div>
+          </div>
+          <div style="display:grid;gap:12px">
+            <div class="people">
+              <div class="person"><span class="pi"><svg class="ic"><use href="#i-user"/></svg></span><span><b>1:1 with leadership:</b> I report to the CTO and own the technical decisions</span></div>
+              <div class="person"><span class="pi"><svg class="ic"><use href="#i-team"/></svg></span><span><b>Go-to person:</b> ~277 pull requests reviewed, and I mentor the engineers</span></div>
+              <div class="person"><span class="pi"><svg class="ic"><use href="#i-chat"/></svg></span><span><b>Client sessions:</b> I sit in client meetings and turn them into plans</span></div>
+            </div>
+            <div class="planbox"><div class="ph"><span class="tag pl">PLAN</span>How I'd run an engagement</div><p style="font-size:14px">Hands-on sessions with each department, 1:1s with executives on their own work, weekly office hours, one help channel, and every repeated question turned into a short guide.</p></div>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- 5 · find where it breaks -->
-    <section class="slide" aria-label="Slide 5 of 7">
-      <div class="sh"><span class="ask">Map the workflow, find where it breaks, propose the fix</span><h2>I find the real problem first. Three times it mattered.</h2></div>
+    <!-- 6 · find where it breaks -->
+    <section class="slide" aria-label="Slide 6 of 8">
+      <div class="req"><span class="rl">Your requirements <span class="tag p">PROOF</span></span><q>Learn each client’s business quickly, spot the gaps in how it works, and propose practical, end-to-end improvements using AI</q><q>Experience gathering requirements: you know how to ask the right questions, map a workflow, and find where it breaks</q></div>
+      <div class="sh"><h2>I find the real problem before I fix anything.</h2></div>
       <div class="body">
         <div class="seg" role="group" aria-label="Case" id="caseSeg">
           <button type="button" data-c="0" aria-pressed="true">Agent handoffs</button>
@@ -326,38 +383,30 @@ button{font:inherit;color:inherit;cursor:pointer}
         </div>
         <p class="where" id="caseWhere"></p>
         <div class="steps3" id="caseSteps" aria-live="polite"></div>
+        <div class="plans"><b class="n num">93</b><span>plans and design notes at WOW Webinar this year. I write the plan, with options and numbered decisions, before building.</span></div>
       </div>
     </section>
 
-    <!-- 6 · built around real work -->
-    <section class="slide" aria-label="Slide 6 of 7">
-      <div class="sh"><span class="ask">Build automations, dashboards and artifacts around real work</span><h2>I build things that run in production.</h2></div>
+    <!-- 7 · business sense -->
+    <section class="slide" aria-label="Slide 7 of 8">
+      <div class="req"><span class="rl">Your requirement <span class="tag pl">PROOF + PLAN</span></span><q>Business sense: you understand how construction firms, clinics, energy companies and similar businesses operate, and where they usually lose time and money</q></div>
+      <div class="sh"><h2>I've worked across eight industries and learned each one fast.</h2></div>
       <div class="body">
-        <div class="built">
-          <div class="blist">
-            <div class="bcard"><span class="bi"><svg class="ic"><use href="#i-flow"/></svg></span><div><b>~30 AI agents in one pipeline<span class="live">LIVE</span></b><span>One website link in, a whole webinar funnel out (WOW Webinar).</span></div></div>
-            <div class="bcard cl"><span class="bi"><svg class="ic"><use href="#i-chat"/></svg></span><div><b>Studio: chat that runs the whole webinar funnel</b><span>The AI proposes a change; code checks it before it's applied.</span></div></div>
-            <div class="bcard cl"><span class="bi"><svg class="ic"><use href="#i-file"/></svg></span><div><b>JebMap: bank statements explained<span class="live">LIVE</span></b><span>PDFs in, every rupee explained. I use it every day.</span></div></div>
-          </div>
-          <div class="dash">
-            <div class="dh"><b>Views by role</b><span class="indesign">IN DESIGN NOW</span></div>
-            <div class="seg" role="group" aria-label="Role" id="roleSeg">
-              <button type="button" data-r="0" aria-pressed="true">CTO</button>
-              <button type="button" data-r="1" aria-pressed="false">Eng manager</button>
-              <button type="button" data-r="2" aria-pressed="false">Product owner</button>
-            </div>
-            <div class="metrics" id="metrics" aria-live="polite"></div>
-            <p class="foot">Part of the AI operating system I'm designing for a software team: each role sees what it needs, nothing else.</p>
-          </div>
+        <div class="inds" id="inds"></div>
+        <div class="planbox">
+          <div class="ph"><span class="tag pl">PLAN</span>My first week at a construction client</div>
+          <div class="week" id="week"></div>
+          <p class="dayout" id="dayOut" aria-live="polite"></p>
         </div>
       </div>
     </section>
 
-    <!-- 7 · clients and US hours -->
-    <section class="slide" aria-label="Slide 7 of 7">
-      <div class="sh"><span class="ask">Explain AI to everyone, from frontline staff to the C-suite</span><h2>I explain the same change to engineers and to the business.</h2></div>
+    <!-- 8 · communication -->
+    <section class="slide" aria-label="Slide 8 of 8">
+      <div class="req"><span class="rl">Your requirements <span class="tag pl">PROOF + PLAN</span></span><q>Excellent spoken and written English, with a clear accent that US audiences understand easily</q><q>A confident, polished presence on camera and in front of a room, from frontline staff to the C-suite</q><q>Familiarity with the US: you’ve worked with US clients or colleagues before</q><q>An engineering or technical background, ideally followed by product, solutions or consulting experience in a client-facing role</q></div>
+      <div class="sh"><h2>I explain AI to engineers and to the business, and I've worked with US clients for 5 years.</h2></div>
       <div class="body">
-        <div class="two">
+        <div class="split">
           <div class="msg">
             <div class="seg" role="group" aria-label="Audience" id="audSeg">
               <button type="button" data-a="0" aria-pressed="true">To the business</button>
@@ -367,13 +416,13 @@ button{font:inherit;color:inherit;cursor:pointer}
             <p class="tagline">A real WOW Webinar change, explained for both audiences.</p>
           </div>
           <div class="facts">
-            <div class="fact"><span class="fi"><svg class="ic"><use href="#i-pin"/></svg></span><span><b>3+ years with US clients</b> in Austin and Miami</span></div>
-            <div class="fact"><span class="fi"><svg class="ic"><use href="#i-clock"/></svg></span><span><b>Works in any timezone</b>, US hours included</span></div>
-            <div class="fact"><span class="fi"><svg class="ic"><use href="#i-users"/></svg></span><span><b>Client meetings</b>, and delivery for a team split between Pakistan and Vietnam</span></div>
-            <div class="fact"><span class="fi"><svg class="ic"><use href="#i-check"/></svg></span><span><b>Report to the CTO</b> and own the technical decisions</span></div>
+            <div class="fact"><span class="fi"><svg class="ic"><use href="#i-pin"/></svg></span><span><b>5 years with US clients</b></span><span class="tag p">PROOF</span></div>
+            <div class="fact"><span class="fi"><svg class="ic"><use href="#i-code"/></svg></span><span><b>7+ years in engineering</b>, and I sit in client meetings</span><span class="tag p">PROOF</span></div>
+            <div class="fact"><span class="fi"><svg class="ic"><use href="#i-mic"/></svg></span><span><b>Presenting:</b> I ran my workshop live for 10 to 25 colleagues</span><span class="tag p">PROOF</span></div>
+            <div class="fact"><span class="fi"><svg class="ic"><use href="#i-video"/></svg></span><span><b>On camera:</b> a short walkthrough video can follow</span><span class="tag pl">PLAN</span></div>
           </div>
         </div>
-        <div class="contact"><b>Zulqarnain Abbas</b><span class="mail">hello@zulqarnainabbas.dev</span><a href="https://zulqarnainabbas.dev" target="_blank" rel="noopener">zulqarnainabbas.dev</a><a href="https://www.linkedin.com/in/zulqarabbas" target="_blank" rel="noopener">LinkedIn</a></div>
+        <div class="cta"><span class="call">The best test of my English is a 15-minute call.</span><span class="mail">hello@zulqarnainabbas.dev</span><a href="https://zulqarnainabbas.dev" target="_blank" rel="noopener">zulqarnainabbas.dev</a><a href="https://www.linkedin.com/in/zulqarabbas" target="_blank" rel="noopener">LinkedIn</a></div>
       </div>
     </section>
   </div>
@@ -381,7 +430,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div class="nav">
     <button class="navb" type="button" id="prev" aria-label="Previous slide"><svg class="ic"><use href="#i-left"/></svg></button>
     <div class="pips" id="pips"></div>
-    <span class="count num" id="count">1 / 7</span>
+    <span class="count num" id="count">1 / 8</span>
     <button class="navb" type="button" id="next" aria-label="Next slide"><svg class="ic"><use href="#i-right"/></svg></button>
   </div>
 </main>
@@ -389,75 +438,80 @@ button{font:inherit;color:inherit;cursor:pointer}
 <script>
 (function(){
   "use strict";
-  // Every fact below comes from Zulqar's profile, his approved résumé, the application's answers.md, or (role views) ~/AirBridge/ai-native-os/DECISIONS.md. Checked by the verifier 2026-12-03. Keep it that way.
+  // Facts: profile/candidate-profile.md (incl. §9, his words 2026-12-03), the approved résumé, answers.md, approved
+  // portfolio copy, and counts read from his machine on 2026-12-03 (history.jsonl, ~/.claude, artifact list,
+  // scheduled-task list). Anything not done yet is labelled PLAN. Keep it that way.
   var $=function(id){return document.getElementById(id);};
   var ico=function(id){return '<svg class="ic"><use href="#'+id+'"/></svg>';};
   var esc=function(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;");};
+  [].forEach.call(document.querySelectorAll(".farr"),function(a){a.innerHTML=ico("i-go");});
 
-  /* ---- slide 1: the six asks, each a jump link ---- */
-  var ASKS=[
-    ["Lead Claude rollouts","My setup, and my team's adoption",1],
-    ["Be a Claude power user","8,515 prompts this year",2],
-    ["Train every level, build the material","My workshop kit",3],
-    ["Map the workflow, find where it breaks","Three real cases",4],
-    ["Build automations and dashboards","What I've shipped",5],
-    ["Explain it to everyone, on US hours","Clients in Austin and Miami",6]
+  /* ---- slide 1: the 13 requirements [label, slide index, has a plan] ---- */
+  var REQS=[
+    ["Claude power user",1,0],["Lead Claude rollouts",2,0],["Beginner-to-advanced training",3,1],["Keep training material current",3,1],
+    ["Department sessions and exec 1:1s",4,1],["Build dashboards, artifacts, automations",4,0],["Go-to person for AI questions",4,1],
+    ["Learn the business, spot the gaps",5,0],["Ask, map, find where it breaks",5,0],["Business sense: construction, clinics",6,1],
+    ["Clear English for US audiences",7,0],["On camera and in front of a room",7,1],["US clients, engineering background",7,0]
   ];
-  $("asks").innerHTML=ASKS.map(function(a,k){
-    return '<li><button type="button" data-go="'+a[2]+'"><span class="n">'+(k+1)+'</span><span><b>'+a[0]+'</b><small>'+a[1]+'</small></span><svg class="ic go"><use href="#i-go"/></svg></button></li>';
+  var plans=REQS.filter(function(r){return r[2];}).length;
+  $("nPlan").textContent=plans; $("nProof").textContent=REQS.length-plans;
+  $("grid13").innerHTML=REQS.map(function(r,k){
+    return '<li><button type="button" data-go="'+r[1]+'" style="--d:'+(k*.03)+'s"><span>'+r[0]+'</span><span class="ok'+(r[2]?" pl":"")+'" aria-label="'+(r[2]?"Proof plus plan":"Proof")+'">'+ico("i-check")+'</span></button></li>';
   }).join("");
-  $("asks").addEventListener("click",function(e){var b=e.target.closest("button[data-go]"); if(b) go(+b.dataset.go);});
+  $("grid13").addEventListener("click",function(e){var b=e.target.closest("button[data-go]"); if(b) go(+b.dataset.go);});
 
-  /* ---- slide 2: the setup stack ---- */
-  var LAYERS=[
-    {i:"i-rules",n:"Rules",v:"6 files",big:"6 files",t:"My rules Claude follows",d:"A CLAUDE.md plus five rule files: coding style, testing, git, security, and one for risky data work."},
-    {i:"i-spark",n:"Skills",v:"11 skills",big:"11 skills",t:"Repeatable workflows",d:"Three skills I wrote (planning, deep PR review, prototype breakdown), plus eight workflow skills I adapted from a client team's skills."},
-    {i:"i-shield",n:"Guardrails",v:"13 rules",big:"13 rules",t:"Things Claude can't do",d:"No force-push, no auto-merge, no reading secrets. A command guard tested on 21 cases."},
-    {i:"i-eye",n:"Review agents",v:"~277 PRs",big:"~277",t:"Pull requests I reviewed",d:"Using Claude review skills, including my own deep PR-review skill. A verifier agent checks my own work before I call it done."},
-    {i:"i-box",n:"One-command install",v:"dry run",big:"1 command",t:"So others can adopt it",d:"The whole setup installs with one command. It shows what it will change first and backs up the old setup."}
+  /* ---- slide 2: Claude across products ---- */
+  var PRODS=[
+    {n:"Claude Code",i:"i-code",s:[["8,568","prompts in 2026"],["222","active days, Feb to Dec"],["47","skills installed, 3 I wrote"]],
+     x:"My engineering workflow runs on it: my own skills, review commands used 300+ times, a verifier agent, hooks, and 13 guardrail rules that block risky actions."},
+    {n:"Artifacts",i:"i-dash",s:[["38","published artifacts"],["77","versions of my job-search dashboard"],["Daily","dashboard updates by a scheduled task"]],
+     x:"Dashboards, prototypes and pages built as Claude artifacts and kept up to date. This deck is one of them."},
+    {n:"Scheduled tasks",i:"i-clock",s:[["9:00","every morning"],["Gmail","reads only"],["1","dashboard kept current"]],
+     x:"Every morning a scheduled task checks my Gmail for replies to my applications, reading only, and updates my dashboard."},
+    {n:"Cowork",i:"i-desk",s:[["Research",""],["Planning",""],["Documents",""]],
+     x:"I've used Cowork for the work around the code: research, planning and documents."},
+    {n:"Connectors",i:"i-plug",s:[["Gmail","read and draft"],["Chrome","browse and fill"],["Job boards","search and match"]],
+     x:"Claude works inside the tools I already use, through connectors: email, the browser, my site's hosting and job platforms."}
   ];
-  var stack=$("stack"), sp=$("stackPanel");
-  stack.innerHTML=LAYERS.map(function(l,k){
-    return '<button type="button" class="layer" style="--i:'+k+'" data-k="'+k+'" aria-pressed="'+(k===0)+'"><span class="li">'+ico(l.i)+'</span><b>'+l.n+'</b><span class="v num">'+l.v+'</span></button>';
-  }).join("");
-  function pickLayer(k){
-    [].forEach.call(stack.children,function(b,j){b.setAttribute("aria-pressed",String(j===k));});
-    var l=LAYERS[k]; sp.innerHTML='<span class="big num">'+l.big+'</span><span class="t">'+l.t+'</span><p>'+l.d+'</p>';
+  var pl=$("plist"), pp=$("ppanel");
+  pl.innerHTML=PRODS.map(function(p,k){return '<button type="button" class="pbtn" data-k="'+k+'" aria-pressed="'+(k===0)+'"><span class="pi">'+ico(p.i)+'</span>'+p.n+'</button>';}).join("");
+  function pickProd(k){
+    [].forEach.call(pl.children,function(b,j){b.setAttribute("aria-pressed",String(j===k));});
+    var p=PRODS[k];
+    pp.innerHTML='<div class="pstats">'+p.s.map(function(s,j){return '<div class="pstat" style="--d:'+(j*.06)+'s"><b class="num">'+s[0]+'</b>'+(s[1]?'<span>'+s[1]+'</span>':'')+'</div>';}).join("")+'</div><p class="pex">'+ico("i-ok")+'<span>'+esc(p.x)+'</span></p>';
   }
-  stack.addEventListener("click",function(e){var b=e.target.closest(".layer"); if(b) pickLayer(+b.dataset.k);});
-  pickLayer(0);
+  pl.addEventListener("click",function(e){var b=e.target.closest(".pbtn"); if(b) pickProd(+b.dataset.k);});
+  pickProd(0);
 
-  /* ---- slide 3: count-up when the slide opens ---- */
-  function countUp(){
-    var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
-    [].forEach.call(document.querySelectorAll("[data-count]"),function(el){
-      var to=+el.dataset.count, t0=null, dur=1100;
-      if(reduce||to<10){ el.textContent=to.toLocaleString("en-US"); return; }
-      function step(ts){ if(t0===null) t0=ts; var p=Math.min(1,(ts-t0)/dur), e=1-Math.pow(1-p,3); el.textContent=Math.round(to*e).toLocaleString("en-US"); if(p<1) requestAnimationFrame(step); }
-      requestAnimationFrame(step);
-    });
-  }
-
-  /* ---- slide 4: the workshop kit ---- */
-  var KIT=[
-    ["i-slides","24-slide deck","24 slides for a 60-minute, hands-on session."],
-    ["i-book","Setup guide","Step by step: getting Claude Code installed and set up."],
-    ["i-list","Prompt library by role","60+ prompts, sorted by role: engineering, business, ops, leadership."],
-    ["i-wand","CLAUDE.md wizard","Helps a team write its CLAUDE.md, the rules Claude follows."],
-    ["i-quiz","Quizzes","Checks along the way."],
-    ["i-calc","ROI calculator","Puts a number on the time AI saves."],
-    ["i-code","Demo project","A project to practice on."]
+  /* ---- slide 4: training ladder (PLAN) ---- */
+  var RUNGS=[
+    ["101","Prompting and Projects","Write, summarize and analyze with Claude, and keep each piece of work in a Project with its files."],
+    ["201","Skills and organising work","Turn the tasks a team repeats into Skills, and set up shared Projects for each department."],
+    ["301","Claude Code basics","Connectors, scheduled tasks and small automations, for the people ready to build."],
+    ["New","Features as they ship","A short monthly session on what changed, with the training material updated the same week."]
   ];
-  var kit=$("kit"), ko=$("kitOut");
-  kit.innerHTML=KIT.map(function(x,k){return '<button type="button" class="kitem" data-k="'+k+'" aria-pressed="'+(k===2)+'"><span class="ki">'+ico(x[0])+'</span><b>'+x[1]+'</b></button>';}).join("");
-  function pickKit(k){
-    [].forEach.call(kit.children,function(b,j){b.setAttribute("aria-pressed",String(j===k));});
-    ko.innerHTML='<b>'+KIT[k][1]+'</b><span>'+KIT[k][2]+'</span>';
-  }
-  kit.addEventListener("click",function(e){var b=e.target.closest(".kitem"); if(b) pickKit(+b.dataset.k);});
-  pickKit(2);
+  var lad=$("ladder");
+  lad.innerHTML=RUNGS.map(function(r,k){return '<button type="button" class="rung" data-k="'+k+'" aria-pressed="'+(k===0)+'"><b>'+r[0]+'</b><span>'+r[1]+'</span></button>';}).join("");
+  function pickRung(k){ [].forEach.call(lad.children,function(b,j){b.setAttribute("aria-pressed",String(j===k));}); $("rungOut").innerHTML='<b>'+RUNGS[k][0]+' · '+RUNGS[k][1]+':</b> '+esc(RUNGS[k][2]); }
+  lad.addEventListener("click",function(e){var b=e.target.closest(".rung"); if(b) pickRung(+b.dataset.k);});
+  pickRung(0);
 
-  /* ---- slide 5: three cases, found → changed → result ---- */
+  /* ---- slide 5: things built around real work ---- */
+  var BUILDS=[
+    ["i-flow","~30-agent pipeline","LIVE","","One website link in, a whole webinar funnel out. The automation behind WOW Webinar."],
+    ["i-chat","Studio","CHAT","cl","Users run their webinar by chatting. The AI proposes a change; code checks it before it is applied."],
+    ["i-file","JebMap","LIVE","cl","Bank statement PDFs in, every rupee explained. I use it every day."],
+    ["i-dash","Job dashboard","ARTIFACT","cl","A Claude artifact that tracks every application, updated as things change."],
+    ["i-mail","Inbox check","SCHEDULED","","A scheduled task that reads my email each morning and updates the dashboard."],
+    ["i-slides","This deck","ARTIFACT","cl","Built with Claude Code, from the job post and my own records."]
+  ];
+  var bl=$("builds");
+  bl.innerHTML=BUILDS.map(function(b,k){return '<button type="button" class="bld '+b[3]+'" data-k="'+k+'" aria-pressed="'+(k===0)+'"><span class="bi">'+ico(b[0])+'</span><b>'+b[1]+'</b><small>'+b[2]+'</small></button>';}).join("");
+  function pickBuild(k){ [].forEach.call(bl.children,function(b,j){b.setAttribute("aria-pressed",String(j===k));}); $("bldOut").innerHTML='<b>'+BUILDS[k][1]+':</b> '+esc(BUILDS[k][4]); }
+  bl.addEventListener("click",function(e){var b=e.target.closest(".bld"); if(b) pickBuild(+b.dataset.k);});
+  pickBuild(0);
+
+  /* ---- slide 6: three cases ---- */
   var CASES=[
     {w:"WOW Webinar · ~30 AI agents",
      f:"Agents were quietly reading the wrong fields. The output got worse and nothing raised an error.",
@@ -478,30 +532,37 @@ button{font:inherit;color:inherit;cursor:pointer}
     var bars="";
     if(x.ba){ var max=Math.max(x.ba[0][1],x.ba[1][1]); bars='<div class="ba">'+x.ba.map(function(r,k){return '<div class="row"><span>'+r[0]+'</span><div class="b '+(k?"n":"o")+'" style="width:'+(r[1]/max*100)+'%"></div><span>'+esc(r[2])+'</span></div>';}).join("")+'</div>'; }
     $("caseSteps").innerHTML=
-      '<div class="st f" style="--d:0s"><span class="sicon">'+ico("i-alert")+'</span><span class="sl">What I found</span><p>'+esc(x.f)+'</p></div>'+
+      '<div class="st f" style="--d:0s"><span class="sl">What I found</span><p>'+esc(x.f)+'</p></div>'+
       '<span class="arr" style="--d:.1s">'+ico("i-go")+'</span>'+
-      '<div class="st c" style="--d:.15s"><span class="sicon">'+ico("i-tool")+'</span><span class="sl">What I changed</span><p>'+esc(x.c)+'</p></div>'+
+      '<div class="st c" style="--d:.15s"><span class="sl">What I changed</span><p>'+esc(x.c)+'</p></div>'+
       '<span class="arr" style="--d:.25s">'+ico("i-go")+'</span>'+
-      '<div class="st r" style="--d:.3s"><span class="sicon">'+ico("i-check")+'</span><span class="sl">Result</span><p>'+esc(x.r)+'</p>'+bars+'</div>';
+      '<div class="st r" style="--d:.3s"><span class="sl">Result</span><p>'+esc(x.r)+'</p>'+bars+'</div>';
   }
   $("caseSeg").addEventListener("click",function(e){var b=e.target.closest("button"); if(b) setCase(+b.dataset.c);});
   setCase(0);
 
-  /* ---- slide 6: role dashboards (decided design, not built yet) ---- */
-  var ROLES=[
-    ["How often we ship","Time from code to production","How often a release breaks","Time to recover"],
-    ["Items delivered per week","Time from start to delivered","Time PRs wait for review","Blocked and in-progress work"],
-    ["Delivered vs planned this sprint","What shipped, in plain words","Approvals and sign-offs waiting on me"]
+  /* ---- slide 7: industries learned + first-week plan ---- */
+  var INDS=[
+    ["i-car","Car dealerships","Customer engagement platform (US)"],["i-crate","Protein trading","Inventory and accounts (US)"],
+    ["i-gear","Enterprise ERP","Legacy system modernization (US)"],["i-scissors","Salon chain","Membership and queues (Gulf)"],
+    ["i-cart","Online stores","Multi-store storefronts"],["i-home","Property classifieds","Deals and scheduling"],
+    ["i-video","Webinars and marketing","Funnels and ads"],["i-wallet","Personal finance","Bank statements"]
   ];
-  var spark='<svg viewBox="0 0 100 26" preserveAspectRatio="none" aria-hidden="true"><path class="sk" d="M0 20 L20 16 L40 18 L60 10 L80 12 L100 6"/></svg>';
-  function setRole(r){
-    [].forEach.call($("roleSeg").children,function(b){b.setAttribute("aria-pressed",String(+b.dataset.r===r));});
-    $("metrics").innerHTML=ROLES[r].map(function(m,k){return '<div class="metric" style="--d:'+(k*.06)+'s"><span>'+m+'</span>'+spark+'</div>';}).join("");
-  }
-  $("roleSeg").addEventListener("click",function(e){var b=e.target.closest("button"); if(b) setRole(+b.dataset.r);});
-  setRole(0);
+  $("inds").innerHTML=INDS.map(function(d,k){return '<div class="ind" style="--d:'+(k*.04)+'s">'+ico(d[0])+'<b>'+d[1]+'</b><span>'+d[2]+'</span></div>';}).join("");
+  var WEEK=[
+    ["Mon","Ride along","Spend the day with a superintendent and a project manager, on site and in the office."],
+    ["Tue","Map it","Draw the daily report, billing and RFI flows end to end, and note every copy-paste and wait."],
+    ["Wed","Rank it","Rank where the hours go, and pick the first fix with the team that feels it most."],
+    ["Thu","Try it","Build a Claude Project and a Skill for that task, and test it with two or three people."],
+    ["Fri","Show it","Show the owner the time saved, and agree on the next three fixes."]
+  ];
+  var wk=$("week");
+  wk.innerHTML=WEEK.map(function(d,k){return '<button type="button" class="day" data-k="'+k+'" aria-pressed="'+(k===0)+'"><small>'+d[0]+'</small>'+d[1]+'</button>';}).join("");
+  function pickDay(k){ [].forEach.call(wk.children,function(b,j){b.setAttribute("aria-pressed",String(j===k));}); $("dayOut").textContent=WEEK[k][2]; }
+  wk.addEventListener("click",function(e){var b=e.target.closest(".day"); if(b) pickDay(+b.dataset.k);});
+  pickDay(0);
 
-  /* ---- slide 7: one change, two audiences ---- */
+  /* ---- slide 8: one change, two audiences ---- */
   var AUD=[
     ["To the business","Our AI agents can no longer quietly pass each other the wrong data. If they do, it fails at build or startup, not in a customer's webinar."],
     ["To engineers","Every agent now has typed inputs and outputs, and the graph is validated at startup. A schema mismatch fails at build or startup instead of drifting silently in production. Runs are traced."]
@@ -521,8 +582,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     slides.forEach(function(s,j){s.classList.toggle("on",j===i);});
     [].forEach.call(pips.children,function(b,j){b.setAttribute("aria-current",String(j===i));});
     prev.disabled=i===0; next.disabled=i===slides.length-1; $("count").textContent=(i+1)+" / "+slides.length;
-    if(i===2) countUp();
-    if(i===4) setCase(+($("caseSeg").querySelector('[aria-pressed="true"]').dataset.c)); // replay the case animation
+    if(i===5) setCase(+($("caseSeg").querySelector('[aria-pressed="true"]').dataset.c));
   }
   function go(i){ i=Math.max(0,Math.min(slides.length-1,i)); mark(i); deck.scrollTo({left:slides[i].offsetLeft-deck.offsetLeft,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}); }
   prev.addEventListener("click",function(){go(cur-1);});
