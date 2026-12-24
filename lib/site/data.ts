@@ -25,7 +25,7 @@ const raw: unknown = {
     emphasis: "agent systems",
   },
   intro:
-    "Senior AI Engineer and Tech Lead with 7+ years in TypeScript and Node. I lead the engineering team behind WOW Webinar, report to the CTO, and own the agent pipeline from the plan to the release.",
+    "Senior AI Engineer and Tech Lead with 7+ years in TypeScript and Node. Most recently I led the engineering team behind WOW Webinar, reported to the CTO, and owned the agent pipeline from the plan to the release.",
   introEmphasis: "WOW Webinar",
   now: "Based in Lahore. Works in any timezone.",
   numbers: [
@@ -54,12 +54,12 @@ const raw: unknown = {
       company: "WOW AI",
       title: "Senior AI Engineer & Tech Lead",
       start: "2026-02",
-      end: "now",
+      end: "2026-12",
       kind: "lead",
-      flag: "Reports to the CTO",
+      flag: "Reported to the CTO",
       walkedInto: "A founding role on WOW Webinar: turn one website link into a whole webinar funnel.",
       leftBehind:
-        "Around 30 agents, the typed engine I designed to keep them honest, the ads engine and Studio. I lead the team, report to the CTO and run the releases.",
+        "Around 30 agents, the typed engine I designed to keep them honest, the ads engine and Studio. I led the team, reported to the CTO and ran the releases.",
     },
     {
       id: "turing",
